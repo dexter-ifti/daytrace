@@ -31,3 +31,41 @@ def test_pages():
     wait()
     assert win.data["summary"]["active"] == 0
     win.close()
+
+
+@pytest.mark.skipif(not os.getenv("DISPLAY"), reason="Run under Xvfb")
+def test_production(service):
+    from daytrace.ipc import request
+    from daytrace.storage import mono
+    from daytrace.ui.app import Adw, GLib, Window
+
+    service()
+    request("resume")
+    request("observe", state="active", app="example", title=None, tick=mono())
+    time.sleep(0.025)
+    request("observe", state="none", app=None, title=None, tick=mono())
+    app = Adw.Application(application_id="io.github.daytrace.LiveCheck")
+    app.register()
+    app.get_style_manager().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+    win = Window(app, False)
+    win.present()
+    end = time.monotonic() + 5
+    while not win.pause.get_sensitive() and time.monotonic() < end:
+        GLib.MainContext.default().iteration(False)
+    assert win.data["summary"]["apps"]["example"]["duration"] > 0
+    win.navigate(1)
+    win.event(win.data["human"][0])
+    from daytrace.ui.widgets import Gtk
+
+    dialog = next(
+        w
+        for w in Gtk.Window.get_toplevels()
+        if isinstance(w, Adw.MessageDialog) and w.get_transient_for() == win
+    )
+    assert dialog.get_visible() and dialog.get_heading() == "example"
+    dialog.response("yes")
+    while not win.pause.get_sensitive() and time.monotonic() < end:
+        GLib.MainContext.default().iteration(False)
+    assert win.data["human"][0]["source"] == "manual"
+    win.navigate(6)
+    win.close()

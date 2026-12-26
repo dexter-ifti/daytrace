@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -11,6 +12,7 @@ from . import __version__
 from .agents import MARKERS, marker, wrap
 from .core import Error, Paths
 from .ipc import request
+from .privacy import startup
 
 
 def doctor():
@@ -20,10 +22,19 @@ def doctor():
 
         gi.require_version("Adw", "1")
         gi.require_version("Gtk", "4.0")
+        gi.require_foreign("cairo")
         ui = True
     except (ImportError, ValueError):
         ui = False
     shell = shutil.which("gnome-shell")
+    version = (
+        subprocess.run([shell, "--version"], capture_output=True, text=True).stdout.strip()
+        if shell
+        else "unavailable"
+    )
+    target = (
+        bool(re.search(r"\b(49|50|51)\b", version)) and os.getenv("XDG_SESSION_TYPE") == "wayland"
+    )
     try:
         live = request("doctor")
     except Error:
@@ -33,11 +44,14 @@ def doctor():
         "gtk4_adwaita": ui,
         "sqlite": sqlite3.sqlite_version,
         "session": os.getenv("XDG_SESSION_TYPE", "unknown"),
-        "shell": subprocess.run([shell, "--version"], capture_output=True, text=True).stdout.strip()
-        if shell
-        else "unavailable",
+        "shell": version,
+        "desktop_target": target,
+        "os": platform.freedesktop_os_release().get("PRETTY_NAME", "unknown")
+        if os.path.exists("/etc/os-release")
+        else "unknown",
+        "login_service": startup(),
         "database": "offline" if p.db.exists() else "not created",
-        "service": "unchecked" if p.socket.exists() else "offline",
+        "service": "unreachable" if p.socket.exists() else "offline",
         "collector": "unknown",
     } | live
 
@@ -70,7 +84,12 @@ def run():
 
         return transfer(args.operation, args.path)
     if args.action == "ui":
-        from .ui.app import launch
+        try:
+            from .ui.app import launch
+        except (ValueError, ImportError) as e:
+            raise Error(
+                "Install GTK4, Libadwaita and PyGObject with Cairo to open DayTrace."
+            ) from e
 
         return launch(args.demo)
     if args.action == "run":

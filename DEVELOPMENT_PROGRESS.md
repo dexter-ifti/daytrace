@@ -15,4 +15,9 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |8|13 tests pass. Exclusions, no titles, invalid settings, private exports, no clobber, exact date splits and complete reset. Login control depends on installed user unit.|9d9c80a|
 |9|14 tests pass. Remote origin, duplicate and conflict handling, field validation, duration preservation and no re-export verified. Manual SSH transport only.|48e07c5|
 |10|16 tests pass. Measured server and GTK against 90 days. Three GTK stress reruns pass after one Xvfb assertion. See benchmark report for residual risks and native soak gate.|fbf7c67|
-|11|17 tests pass. Installed and removed in isolated HOME, systemd transient run, desktop validation, wheel and RPM extraction check. RPM built on Ubuntu with --nodeps. Shell 50/51 sources inspected. Fedora transaction remains open.|NEXT|
+|11|17 tests pass. Installed and removed in isolated HOME, systemd transient run, desktop validation, wheel and RPM extraction check. RPM built on Ubuntu with --nodeps. Shell 50/51 sources inspected. Fedora transaction remains open.|b4c2722|
+|12|RC evaluation passes 20 automated tests, lint, types, package digest and source equality checks. Local candidate only. Fedora desktop acceptance, provider delivery, native RPM transaction and sustained load remain open.|v0.1.0-rc.1|
+
+## Acceptance decision
+
+The available automated gates pass. The [release report](docs/release-candidate.md) separates synthetic coverage, implementation limits and the outstanding native release blockers. [Benchmark results](docs/benchmark.md) include the earlier GTK stress failure. No production sign-off or publication.

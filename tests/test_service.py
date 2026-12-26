@@ -61,3 +61,23 @@ def test_duplicate_keys_and_second_writer(service):
         assert "error" in json.loads(c.recv(512))
     assert subprocess.call([sys.executable, "-m", "daytrace.daemon"], timeout=3) != 0
     assert not request("status")["settings"]["enabled"]
+
+
+def test_extension_lifecycle(tmp_path):
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("gjs"):
+        pytest.skip("GJS unavailable")
+    base = Path("extensions/gnome-shell")
+    extension = (base / "extension.js").read_text()
+    code = extension[extension.index("export default class") :]
+    prelude = """import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import {snapshot} from './collector.js';
+"""
+    shutil.copy(base / "collector.js", tmp_path)
+    script = tmp_path / "fixture.js"
+    script.write_text(prelude + Path("tests/lifecycle.js").read_text() + code + "\nexercise();")
+    subprocess.run(["gjs", "-m", script], check=True, timeout=5)
