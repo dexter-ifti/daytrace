@@ -78,7 +78,21 @@ def run():
     port = commands.add_parser("sessions")
     port.add_argument("operation", choices=["export", "import"])
     port.add_argument("path")
+    integration = commands.add_parser("integrations")
+    integration.add_argument("verb", choices=["doctor", "setup", "remove"])
+    integration.add_argument("tool", nargs="?", choices=["codex", "claude"])
     args = parser.parse_args()
+    if args.action == "integrations":
+        from . import integrations
+
+        if args.verb == "doctor":
+            print(json.dumps(integrations.doctor(), indent=2))
+        elif args.tool:
+            integrations.manage(args.tool, args.verb == "setup")
+            print("Settings checked. Review hooks and trust prompts in your agent.")
+        else:
+            parser.error("Choose codex or claude")
+        return 0
     if args.action == "sessions":
         from .transfer import transfer
 

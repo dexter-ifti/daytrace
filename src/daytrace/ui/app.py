@@ -591,6 +591,26 @@ class Window(Adw.ApplicationWindow):
         else:
             c = self.section("Recent agent sessions" if not self.page else "Process lifetimes")
             if self.page:
+                from ..timeline import lanes
+
+                c.append(
+                    line(
+                        "Agent coverage",
+                        duration(d["summary"]["agents"]),
+                        f"Peak concurrent sessions · {len(lanes(items))}",
+                    )
+                )
+                c.append(
+                    line(
+                        "Last integration marker",
+                        datetime.fromtimestamp(d["last_marker"] / 1000).strftime("%b %d %H:%M")
+                        if d["last_marker"]
+                        else "None received",
+                        "Wrappers enabled"
+                        if d["settings"]["agents"] and d["settings"]["enabled"]
+                        else "Tracking disabled",
+                    )
+                )
                 c.append(
                     Gtk.Label(
                         label="Wrapper time includes waits. Inference is unknown. Only explicit wait pairs are measured.",
@@ -651,7 +671,7 @@ class Window(Adw.ApplicationWindow):
                 fields
                 + [
                     (
-                        f"{r['status']} · exit {r['code'] if r['code'] is not None else 'unknown'} · {r['origin']}\nWaiting  {duration(r['waiting'])}\n{r['project'] or 'Unassigned'} · {r['source'] or 'unknown'}\n{r['id']}\n{markers[:300]}",
+                        f"{r['status']} · exit {r['code'] if r['code'] is not None else 'unknown'} · {r['origin']}\nDevice {r['device']}\nExecution {duration(r['executing'])} · Waiting {duration(r['waiting'])} · Unknown {duration(r['unknown'])}\n{r['project'] or 'Unassigned'} · {r['source'] or 'unknown'}\n{r['id']}\n{markers[:300]}",
                         None,
                     )
                 ],

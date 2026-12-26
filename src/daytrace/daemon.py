@@ -33,6 +33,16 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "integrations":
+            require(not d)
+            return dict(
+                service="running",
+                enabled=s.settings()["agents"] and s.settings()["enabled"],
+                last_event=s.scalar("SELECT max(at) FROM events"),
+                last_by_agent=s.rows(
+                    "SELECT agent,max(at) AS at FROM events JOIN sessions ON session=id WHERE origin='local' GROUP BY agent LIMIT 100"
+                ),
+            )
         if op == "report":
             require(set(d) == {"first", "last"})
             return report(s, **d) | {

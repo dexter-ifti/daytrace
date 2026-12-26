@@ -11,7 +11,21 @@ from .core import Error, log
 from .ipc import request
 from .storage import Store, label, mono, require
 
-MARKERS = ("submitted", "stopped", "waiting", "continued")
+MARKERS = (
+    "submitted",
+    "stopped",
+    "waiting",
+    "continued",
+    "executing",
+    "finished",
+    "opened",
+    "closed",
+    "interrupted",
+    "failure",
+    "tool_start",
+    "tool_end",
+    "tool_failed",
+)
 
 
 def handle(s: Store, d: dict, at: int):
@@ -112,7 +126,7 @@ def wrap(agent, project, command, directory=False):
                 tracking = request("agent", id=sid, state=state, **extra)
             except Error as e:
                 log("session_update_failed", e)
-                tracking = False
+                tracking = state == "beat"
 
     group = not any(os.isatty(fd) for fd in (0, 1, 2))
     try:

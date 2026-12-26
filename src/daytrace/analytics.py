@@ -90,6 +90,28 @@ def waiting(events, a, b):
     return total
 
 
+def phases(events, a, b):
+    totals: dict = {"waiting": None, "executing": None}
+    current = None
+    start = 0
+    for e in events:
+        state = e["state"]
+        if state in totals:
+            if current is not None and current != state:
+                current = None
+                continue
+            if current is None:
+                current, start = state, e["at"]
+        elif state in ("continued", "finished"):
+            if current and (current == "waiting") == (state == "continued"):
+                totals[current] = (totals[current] or 0) + max(0, min(b, e["at"]) - max(a, start))
+            current = None
+        elif state in ("interrupted", "failure", "closed"):
+            current = None
+    totals["unknown"] = b - a - sum(x or 0 for x in totals.values())
+    return totals
+
+
 def activity(s, a, b, grouped=False):
     order = "project,start" if grouped else "start"
     for r in s.db.execute(
@@ -181,7 +203,7 @@ def report(s: Store, first: str, last: str):
         )
         budget -= len(events)
         require(len(events) <= 10000 and budget >= 0)
-        r["waiting"] = waiting(events, a, b)
+        r.update(phases(events, r["start"], r["end"]))
         r["markers"] = [
             e for e in events if a <= e["at"] < b and e["state"] not in ("start", "end")
         ]
@@ -235,6 +257,7 @@ def report(s: Store, first: str, last: str):
     )
     return dict(
         patterns=patterns_data,
+        last_marker=s.scalar("SELECT max(at) FROM events WHERE state NOT IN ('start','end')"),
         start=a,
         end=b,
         dense=dense,
