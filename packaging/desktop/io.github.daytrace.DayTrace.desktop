@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=DayTrace
+Comment=Explore desktop activity and coding agent sessions
+Type=Application
+Exec=daytrace ui
+Icon=io.github.daytrace.DayTrace
+Terminal=false
+Categories=Utility;GTK;
+Keywords=activity;time;agent;
+StartupNotify=true

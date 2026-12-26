@@ -10,3 +10,10 @@ check:
 	ruff check src tests scripts
 	mypy src
 	$(MAKE) test
+
+.PHONY: rpm benchmark
+rpm:
+	bash scripts/rpm.sh
+benchmark:
+	python scripts/benchmark.py
+	python scripts/ui_benchmark.py

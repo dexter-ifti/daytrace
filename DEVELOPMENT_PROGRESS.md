@@ -14,4 +14,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |7|11 checks pass in Xvfb including async loading, 7 views, category creation and empty dates. Captured demo screenshots. Native theme and accessibility QA remains.|0aefc92|
 |8|13 tests pass. Exclusions, no titles, invalid settings, private exports, no clobber, exact date splits and complete reset. Login control depends on installed user unit.|9d9c80a|
 |9|14 tests pass. Remote origin, duplicate and conflict handling, field validation, duration preservation and no re-export verified. Manual SSH transport only.|48e07c5|
-|10|16 tests pass. Measured server and GTK against 90 days. Three GTK stress reruns pass after one Xvfb assertion. See benchmark report for residual risks and native soak gate.|NEXT|
+|10|16 tests pass. Measured server and GTK against 90 days. Three GTK stress reruns pass after one Xvfb assertion. See benchmark report for residual risks and native soak gate.|fbf7c67|
+|11|17 tests pass. Installed and removed in isolated HOME, systemd transient run, desktop validation, wheel and RPM extraction check. RPM built on Ubuntu with --nodeps. Shell 50/51 sources inspected. Fedora transaction remains open.|NEXT|

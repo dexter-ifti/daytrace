@@ -2,6 +2,6 @@
   "uuid": "daytrace@daytrace.local",
   "name": "DayTrace",
   "description": "Report foreground applications and idle state to the private DayTrace service. Window titles require explicit permission.",
-  "shell-version": ["49"],
+  "shell-version": ["49", "50", "51"],
   "session-modes": ["user", "unlock-dialog"]
 }
