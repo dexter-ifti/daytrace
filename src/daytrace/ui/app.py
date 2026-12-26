@@ -1,11 +1,12 @@
 import weakref
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from .. import __version__
 from ..core import Error, log
 from ..ipc import request
 from ..privacy import startup, write_file
+from ..timeline import viewport
 from .widgets import (
     COLORS,
     Adw,
@@ -91,7 +92,8 @@ class Window(Adw.ApplicationWindow):
         self.first = self.day = date.today()
         self.page = 0
         self.data = {}
-        self.filter = "All"
+        self.filters = {}
+        self.zoom, self.index = 1, 0
         self.count = 40
         self.split = Adw.OverlaySplitView(min_sidebar_width=194, max_sidebar_width=216)
         side = box(spacing=0)
@@ -194,6 +196,8 @@ class Window(Adw.ApplicationWindow):
             self.overlay.add_toast(Adw.Toast(title="Choose 1–366 dates in chronological order"))
             return
         self.first, self.day = first, last
+        self.filters.clear()
+        self.index = 0
         self.count = 40
         self.load()
 
@@ -433,7 +437,19 @@ class Window(Adw.ApplicationWindow):
                 if not self.page
                 else None,
             )
+            if self.page:
+                self.controls(c)
+                d = viewport(d, self.zoom, self.index, self.filters)
             c.append(timeline(d, self.event))
+            if self.page:
+                c.append(
+                    Gtk.Label(
+                        label="Light grey gaps are unknown · Blue grey idle · Purple lock · Amber pause · Rose exclusion",
+                        wrap=True,
+                        xalign=0,
+                        css_classes=["caption", "dim-label"],
+                    )
+                )
         if self.page == 0:
             pair = Gtk.FlowBox(
                 selection_mode=Gtk.SelectionMode.NONE,
@@ -451,7 +467,11 @@ class Window(Adw.ApplicationWindow):
                     c.append(text("No activity recorded", "dim-label"))
                 for k, v in list(items.items())[:5]:
                     amount = v["duration"] if kind == "apps" else v
-                    row = line(k, duration(amount))
+                    row = line(
+                        k,
+                        duration(amount),
+                        action=(lambda k=k: self.inspect_app(k)) if kind == "apps" else None,
+                    )
                     if kind == "categories":
                         dot = text("●")
                         dot.set_markup(
@@ -502,29 +522,71 @@ class Window(Adw.ApplicationWindow):
             Adw.Clamp(child=self.body, maximum_size=1080, tightening_threshold=880)
         )
 
+    def inspect_app(self, name):
+        self.filters = {"app": name}
+        self.zoom, self.index = 1, 0
+        self.navigate(1)
+
+    def controls(self, c):
+        def move(factor, step):
+            self.zoom = max(1, min(1024, int(self.zoom * factor)))
+            self.index = min(self.zoom - 1, max(0, int(self.index * factor) + step))
+            self.count = 40
+            self.render()
+
+        row = box(True)
+        for title, icon, factor, step in [
+            ("Earlier", "go-previous", 1, -1),
+            ("Zoom out", "zoom-out", 0.5, 0),
+            ("Zoom in", "zoom-in", 2, 0),
+            ("Later", "go-next", 1, 1),
+        ]:
+            row.append(button(title, lambda f=factor, s=step: move(f, s), icon + "-symbolic"))
+        row.append(text(f"{self.index + 1} / {self.zoom}", "caption", True))
+
+        def reset():
+            self.filters.clear()
+            self.zoom, self.index = 1, 0
+            self.render()
+
+        row.append(button("Reset", reset))
+        c.append(row)
+        grid = Gtk.Grid(column_spacing=8, row_spacing=6, column_homogeneous=True)
+        for i, (key, label, values) in enumerate(
+            [
+                ("app", "Applications", list(self.data["summary"]["apps"])),
+                ("category", "Categories", self.data["categories"]),
+                ("project", "Projects", [p["name"] for p in self.data["projects"]]),
+                (
+                    "state",
+                    "States",
+                    ["active", "idle", "locked", "paused", "excluded", "unknown", "agents"],
+                ),
+            ]
+        ):
+            menu = dropdown(["All " + label, *values], self.filters.get(key))
+            menu.set_enable_search(True)
+            menu.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+            def change(widget, _, key=key):
+                if widget.get_selected():
+                    self.filters[key] = choice(widget)
+                else:
+                    self.filters.pop(key, None)
+                self.count = 40
+                self.render()
+
+            menu.connect("notify::selected", change)
+            grid.attach(menu, i % 2, i // 2, 1, 1)
+        c.append(grid)
+
     def events(self):
         d = self.data
         items = d["sessions"].copy()
         if self.page == 1:
-            filters = ["All", "Human", "Agents", "Idle", *d["categories"]]
-            menu = dropdown(filters, self.filter)
-
-            def change(widget, *_):
-                self.filter = choice(widget)
-                self.render()
-
-            menu.connect("notify::selected", change)
-            c = self.section("Events", menu)
-            if self.filter != "Agents":
-                if self.filter != "All":
-                    items = []
-                items.extend(
-                    r
-                    for r in d["human"]
-                    if self.filter in ("All", "Human", r["category"])
-                    or self.filter == "Idle"
-                    and r["state"] == "idle"
-                )
+            view = viewport(d, self.zoom, self.index, self.filters)
+            items = view["sessions"] + view["human"]
+            c = self.section("Events")
         else:
             c = self.section("Recent agent sessions" if not self.page else "Process lifetimes")
             if self.page:
@@ -545,14 +607,22 @@ class Window(Adw.ApplicationWindow):
                 else r["category"] or r["state"].title()
             )
             name = r.get("agent") or r.get("app") or r["state"].title()
-            c.append(
-                line(
-                    name,
-                    duration(r["end"] - r["start"]),
-                    f"{clock(r['start'])} – {clock(r['end'])}  ·  {info}  ·  {r['project'] or 'Unassigned'}",
-                    lambda r=r: self.event(r),
-                )
+            event_row = line(
+                name,
+                duration(r["end"] - r["start"]),
+                f"{clock(r['start'])} – {clock(r['end'])}  ·  {info}  ·  {r['project'] or 'Unassigned'}",
+                lambda r=r: self.event(r),
             )
+            if r.get("app"):
+                icon = r["app"].removesuffix(".desktop")
+                event_row.prepend(
+                    Gtk.Image.new_from_icon_name(
+                        icon
+                        if Gtk.IconTheme.get_for_display(self.get_display()).has_icon(icon)
+                        else "application-x-executable-symbolic"
+                    )
+                )
+            c.append(event_row)
         if self.page and len(items) > self.count:
 
             def more():
@@ -562,8 +632,11 @@ class Window(Adw.ApplicationWindow):
             c.append(button("Show more", more))
 
     def event(self, r):
+        def stamp(t):
+            return datetime.fromtimestamp(t / 1000).astimezone().strftime("%b %d %H:%M:%S %z")
+
         fields = [
-            (f"{clock(r['start'])} – {clock(r['end'])} · {duration(r['end'] - r['start'])}", None)
+            (f"{stamp(r['start'])} – {stamp(r['end'])} · {duration(r['end'] - r['start'])}", None)
         ]
         if "agent" in r:
             markers = ", ".join(clock(e["at"]) + " " + e["state"] for e in r["markers"])

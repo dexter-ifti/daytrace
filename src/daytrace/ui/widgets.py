@@ -1,5 +1,7 @@
 import gi
 
+from ..timeline import lanes as partition
+
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from datetime import datetime  # noqa: E402
@@ -12,6 +14,8 @@ COLORS = ["#3584e4", "#2aa88a", "#9767d9", "#e89530", "#dd6285", "#778799", "#a1
 def duration(ms):
     if ms is None:
         return "Unknown"
+    if 0 < abs(ms) < 1000:
+        return f"{ms} ms"
     seconds = abs(ms) // 1000
     h, m = divmod(seconds // 60, 60)
     return ("−" if ms < 0 else "") + (f"{h}h {m:02}m" if h else f"{m}m" if m else f"{seconds}s")
@@ -96,14 +100,24 @@ def timeline(data, open_event):
         return text("No observations on this date", "dim-label")
     start = min(r["start"] for r in rows)
     end = max(max(r["end"] for r in rows), start + 60000)
-    lanes = [data["human"]]
-    for r in data["sessions"]:
-        for lane in lanes[1:]:
-            if lane[-1]["end"] <= r["start"]:
-                lane.append(r)
-                break
-        else:
-            lanes.append([r])
+    start, end = data.get("view", (start, end))
+    lanes = [data["human"], *partition(data["sessions"])]
+    palette: dict = {}
+    for key, value in dict(
+        unknown="#888888",
+        locked="#675b83",
+        paused="#d1903b",
+        excluded="#aa5764",
+        idle="#8498ad",
+        agents="#9b6cd6",
+    ).items():
+        color = Gdk.RGBA()
+        color.parse(value)
+        palette[key] = color
+    for n, category in enumerate(data["categories"]):
+        color = Gdk.RGBA()
+        color.parse(COLORS[(n - 1) % 7])
+        palette["active", category] = color
     if len(lanes) == 1:
         lanes.append([])
     view = box(spacing=6)
@@ -118,11 +132,10 @@ def timeline(data, open_event):
             cr.set_source_rgba(0.5, 0.5, 0.5, 0.11)
             cr.paint()
             for r in lane:
-                color = Gdk.RGBA()
-                idx = (data["categories"].index(r["category"]) - 1) % 7 if r.get("category") else 6
-                color.parse("#9b6cd6" if i else COLORS[idx])
+                state = r.get("state", "agents")
+                color = palette[("active", r["category"]) if state == "active" else state]
                 cr.set_source_rgba(
-                    color.red, color.green, color.blue, 0.96 if i or r["app"] else 0.35
+                    color.red, color.green, color.blue, 0.16 if state == "unknown" else 0.92
                 )
                 cr.rectangle(
                     (r["start"] - start) * w / (end - start),
@@ -153,6 +166,14 @@ def timeline(data, open_event):
     times = box(True)
     times.set_margin_start(74)
     for j in range(5):
-        times.append(text(clock(start + j * (end - start) // 4), "caption dim-label", j != 4))
+        times.append(
+            text(
+                datetime.fromtimestamp((start + j * (end - start) // 4) / 1000).strftime(
+                    "%b %d %H:%M" if end - start > 86400000 else "%H:%M"
+                ),
+                "caption dim-label",
+                j != 4,
+            )
+        )
     view.append(times)
     return view

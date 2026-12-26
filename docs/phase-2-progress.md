@@ -9,3 +9,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | 2 | 28 checks including generated replay, overlap oracle, v1 migration and synthetic year passed. Initial combined coverage 82%, storage 98%, analytics 100%. | `test: expand regression integration and property-based coverage` |
 | 3 | 29 tests and 48 Xvfb window cycles passed. A5 hazards addressed. Original X11 assertion cause remains open. | `fix: harden GTK lifecycle and asynchronous rendering` |
 | 4 | 30 checks including 8,001-row report. Reviewed seven light and seven dark demo screenshots with Xvfb. Native scaling and accessibility pending. | `feat: refine native interface and unified date navigation` |
+| 5 | 31 checks including 10,000 synthetic sessions, pre-filter gaps and short events. Shared chart and list filters, paging and zoom. | `feat: implement interactive multi-stream activity timeline` |

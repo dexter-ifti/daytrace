@@ -17,3 +17,7 @@ Open DayTrace after starting the user service. The header date selects a local d
 The date button selects today, yesterday, this week or month to date, the previous full week or month, or an inclusive ISO range up to 366 dates. Weeks start Monday. Arrows move by the selected number of dates. Comparisons use the immediately preceding equal count of dates, even for a partial month. Missing time, including an unobserved part of today, limits comparability. The header controls all usage views and pre-fills history actions.
 
 For more than 8,000 desktop rows the service streams totals and omits individual desktop details. Choose a shorter range to see those events. Agent detail remains subject to the session and marker limits.
+
+## Investigating a range
+
+Open an application from Overview to filter Timeline. Combine project, application, category and state menus, zoom by powers of two and use Earlier or Later within the range. Reset returns to the complete selection. The chart clips visible bars, while details and list durations refer to the whole selected date range. The list remains keyboard accessible for subpixel events and extra agent lanes. Unknown areas are computed before filtering. Empty space after filtering can also indicate hidden events. Open details for dates and UTC offsets.
