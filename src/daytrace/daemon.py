@@ -4,9 +4,10 @@ import json
 import os
 import signal
 import stat
+from datetime import date
 
 from .agents import handle
-from .analytics import report
+from .analytics import bounds, report
 from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
 from .preferences import category, configure, rule
@@ -33,6 +34,23 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "indicator":
+            require(not d)
+            a, b = bounds(str(date.today()), str(date.today()))
+            return dict(
+                enabled=s.settings()["enabled"],
+                desktop=s.settings()["desktop"],
+                active=s.scalar(
+                    "SELECT coalesce(sum(min(end,?)-max(start,?)),0) FROM activity WHERE start<? AND end>? AND app IS NOT NULL",
+                    b,
+                    a,
+                    b,
+                    a,
+                ),
+                running=s.scalar(
+                    "SELECT count(*) FROM sessions WHERE status='running' AND end>=?", now() - 30000
+                ),
+            )
         if op == "integrations":
             require(not d)
             return dict(

@@ -16,7 +16,7 @@ export function snapshot(cfg, locked, monitor, window, getApp) {
 export function post(event, cancel, done) {
     const client = new Gio.SocketClient({timeout: 3});
     const address = Gio.UnixSocketAddress.new(GLib.get_user_runtime_dir() + '/daytrace/service.sock');
-    const body = JSON.stringify({v: 1, op: 'observe', tick: Math.floor(GLib.get_monotonic_time()/1000),
+    const body = JSON.stringify(event.op ? {v:1, op:event.op} : {v: 1, op: 'observe', tick: Math.floor(GLib.get_monotonic_time()/1000),
         app: null, title: null, ...event}) + '\n';
     let conn;
     function finish(cfg) {

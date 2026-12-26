@@ -13,3 +13,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | 6 | 32 checks including month boundary, hourly allocation, overlap and range summaries. Trend selector limited to 12 leading apps. | `feat: add historical reports heatmaps and activity pattern analytics` |
 | 7 | 33 checks including canonical aliases, conflicts, nested paths, renames, archived matching and manual agent assignment. | `feat: improve project management and transparent activity attribution` |
 | 8 | 36 checks including safe JSON merge and removal, paired phases and diagnostic status. Live provider trust and delivery unverified. | `feat: improve coding agent lifecycle integrations and diagnostics` |
+| 9 | 37 checks with live private IPC and GJS panel doubles. Menu queries only on demand. Native Shell compatibility remains gated. | `feat: add lightweight GNOME Shell status indicator` |

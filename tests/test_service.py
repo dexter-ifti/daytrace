@@ -81,3 +81,10 @@ import {snapshot} from './collector.js';
     script = tmp_path / "fixture.js"
     script.write_text(prelude + Path("tests/lifecycle.js").read_text() + code + "\nexercise();")
     subprocess.run(["gjs", "-m", script], check=True, timeout=5)
+
+
+def test_indicator(service):
+    service()
+    assert request("indicator") == dict(enabled=False, active=0, desktop=True, running=0)
+    request("resume")
+    assert request("indicator")["enabled"]

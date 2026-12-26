@@ -1,5 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import St from 'gi://St';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -9,6 +12,16 @@ import {post, snapshot} from './collector.js';
 export default class DayTrace extends Extension {
     enable() {
         this._cancel = new Gio.Cancellable();
+        this._panel = new PanelMenu.Button(0, 'DayTrace');
+        this._panel.add_child(new St.Icon({icon_name:'preferences-system-time-symbolic',style_class:'system-status-icon'}));
+        const menu = this._panel.menu;
+        this._summary = new PopupMenu.PopupMenuItem('DayTrace · Connecting…', {reactive:false});
+        menu.addMenuItem(this._summary);
+        this._toggle = menu.addAction('Pause tracking', () => this._status(this._enabled ? 'pause' : 'resume'));
+        this._toggle.setSensitive(false);
+        menu.addAction('Open DayTrace', () => Shell.AppSystem.get_default().lookup_app('io.github.daytrace.DayTrace.desktop')?.activate());
+        menu.connect('open-state-changed', (_,open) => { if (open) this._status('indicator'); });
+        Main.panel.addToStatusArea(this.uuid, this._panel);
         this._monitor = global.backend.get_core_idle_monitor();
         this._config = {enabled: false, timeout: 300};
         this._reset = true;
@@ -29,6 +42,33 @@ export default class DayTrace extends Extension {
         this._send();
     }
 
+    _status(op) {
+        const cancel = this._cancel;
+        if (this._checking || Main.sessionMode.isLocked || Main.screenShield?.locked) return;
+        this._checking = true;
+        this._toggle.setSensitive(false);
+        post({op},cancel,data => {
+            if (cancel.is_cancelled()) return;
+            this._checking = false;
+            if (op !== 'indicator' && data) {
+                this._send();
+                this._status('indicator');
+                return;
+            }
+            if (!data || !Number.isSafeInteger(data.active) || !Number.isSafeInteger(data.running) ||
+                typeof data.enabled !== 'boolean') {
+                this._summary.label.text = 'Service unavailable';
+                return;
+            }
+            this._enabled = data.enabled;
+            const mins = Math.floor(data.active / 60000);
+            const state = data.enabled ? (data.desktop ? 'Tracking' : 'Desktop off') : 'Paused';
+            this._summary.label.text = `${state} · Today ${Math.floor(mins/60)}h ${mins%60}m · ${data.running} agents`;
+            this._toggle.label.text = data.enabled ? 'Pause tracking' : 'Resume tracking';
+            this._toggle.setSensitive(true);
+        });
+    }
+
     _unwatch() {
         if (this._idle) this._monitor.remove_watch(this._idle);
         if (this._active) this._monitor.remove_watch(this._active);
@@ -40,6 +80,7 @@ export default class DayTrace extends Extension {
             this._pending = true;
             return;
         }
+        this._panel.visible = !(Main.sessionMode.isLocked || Main.screenShield?.locked);
         const cfg = this._config;
         const win = global.display.focus_window;
         const event = snapshot(cfg, this._sleep || Main.screenShield?.locked ||
@@ -84,6 +125,9 @@ export default class DayTrace extends Extension {
 
     disable() {
         this._cancel.cancel();
+        this._checking = false;
+        this._panel.destroy();
+        this._panel = this._summary = this._toggle = null;
         GLib.Source.remove(this._timer);
         for (const [obj, id] of this._signals) obj.disconnect(id);
         this._signals = [];

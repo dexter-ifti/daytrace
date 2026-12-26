@@ -23,13 +23,22 @@ const monitor = {
     remove_watch(id) { watches.delete(id); },
 };
 const global = {display:{...signals,focus_window:{}}, backend:{get_core_idle_monitor:()=>monitor}};
-const Main = {screenShield:{...signals,locked:false},sessionMode:{isLocked:false}};
+let panels=0;
+const St={Icon:class {}};
+const PopupMenu={PopupMenuItem:class {label={};}};
+const PanelMenu={Button:class {
+    menu={addMenuItem(){}, addAction(){return {label:{},setSensitive(){}};},connect(){}};
+    add_child(){}
+    destroy(){panels--;}
+}};
+const Main = {panel:{addToStatusArea(){panels++;}},screenShield:{...signals,locked:false},sessionMode:{isLocked:false}};
 const LoginManager = {getLoginManager:()=>signals};
 const Shell = {WindowTracker:{get_default:()=>({get_window_app:()=>({get_id:()=>'demo'})})}};
 class Extension {}
 const seen = [];
 let online = true;
 function post(event, cancel, done) {
+    if(event.op) {done({enabled:true,active:60000,running:2,desktop:true});return;}
     seen.push(event.state);
     done(online ? {enabled:true,timeout:60,titles:false,excluded:[]} : null);
 }
@@ -38,6 +47,8 @@ function exercise() {
     for (let i=0;i<2;i++) {
         ext.enable();
         if (seen.at(-1)!=='active') throw Error('enable');
+        ext._status('indicator');
+        if(!ext._summary.label.text.includes('2 agents'))throw Error('indicator');
         fire('prepare-for-sleep',true);
         if(seen.at(-1)!=='locked')throw Error('sleep');
         fire('prepare-for-sleep',false);
@@ -62,6 +73,6 @@ function exercise() {
         fire('notify::focus-window');
         if(seen.at(-1)!=='active')throw Error('reconnect');
         ext.disable();
-        if(watches.size+connections.size!==0)throw Error('leak');
+        if(panels+watches.size+connections.size!==0)throw Error('leak');
     }
 }
