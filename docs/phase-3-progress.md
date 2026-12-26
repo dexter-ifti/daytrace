@@ -1,0 +1,23 @@
+# Public beta release checklist and evidence
+
+Each stage requires make check before commit. Package transactions, synthetic tests and native desktop observations are separate evidence.
+
+- [x] 0. Establish provenance and identify release risks
+- [ ] 1. Map dependencies and stage native packages
+- [ ] 2. Validate extension ZIP and lifecycle
+- [ ] 3. Provide install and removal paths
+- [ ] 4. Verify safe diagnostics and onboarding
+- [ ] 5. Review public landing page
+- [ ] 6. Check guide commands against CLI
+- [ ] 7. Establish feedback and security channels
+- [ ] 8. Validate CI and artifact assembly
+- [ ] 9. Record upgrade, migration and desktop test boundaries
+- [ ] 10. Audit history, contents, version and checksums
+- [ ] 11. Confirm owner, visibility, clean HEAD, successful builds and tests before push. Verify public prerelease, downloads and hashes
+- [ ] 12. Prepare tester handoff
+
+## 0. Baseline
+
+Clean main bffa3e0 matched private dexter-ifti/daytrace on GitHub. Authenticated owner has admin access. MIT and history retained. Local v0.1.0-rc.1 tag predates 0.2.0rc1. RC1 wheel is Python only. Source, noarch and source RPMs exist locally. Previous RPM build skipped dependency checks and cannot qualify. No DEB. Python 3.12+, PyGObject, Cairo, GTK4, Adwaita 1.4+, systemd and Shell 49–51 declared. Local installer supports manifests, upgrade and removal. Remove pre-manifest versions with matching installer. Consent defaults off and persists across updates. Titles require separate permission. Removal retains history.
+
+See [Phase 2](phase-2-release.md) and [native gates](fedora-acceptance.md). Developer reports a Fedora installation. No independent native sign-off. GTK assertion, long runs, provider delivery, SSH, panel, notifications and browser experiment remain open. Ubuntu 24.04 arm64 build host lacks live GNOME and direct Docker permission.
