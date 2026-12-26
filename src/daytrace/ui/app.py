@@ -57,7 +57,7 @@ class Client:
             return self.preview.call(op, **kw)
         return request(op, **kw)
 
-    def work(self, op, kw, day):
+    def work(self, op, kw, first, day):
         if op == "export":
             write_file(
                 kw["path"], self.call("history", first=kw["first"], last=kw["last"]), kw["fmt"]
@@ -69,7 +69,7 @@ class Client:
             self.call(op, **kw)
         if not self.demo and self.startup_status is None:
             self.startup_status = startup()
-        return self.call("report", first=day, last=day), self.startup_status
+        return self.call("report", first=first, last=day), self.startup_status
 
 
 def deliver(ref, serial, op, future):
@@ -88,7 +88,7 @@ class Window(Adw.ApplicationWindow):
         self.serial = 0
         self.pending_read = None
         self.startup_status = None
-        self.day = date.today()
+        self.first = self.day = date.today()
         self.page = 0
         self.data = {}
         self.filter = "All"
@@ -186,25 +186,57 @@ class Window(Adw.ApplicationWindow):
             self.render()
 
     def shift(self, n):
-        self.day += timedelta(days=n)
+        offset = timedelta(days=n * ((self.day - self.first).days + 1))
+        self.select_range(self.first + offset, self.day + offset)
+
+    def select_range(self, first, last):
+        if first.year < 1971 or last.year > 9998 or not 0 <= (last - first).days < 366:
+            self.overlay.add_toast(Adw.Toast(title="Choose 1–366 dates in chronological order"))
+            return
+        self.first, self.day = first, last
+        self.count = 40
         self.load()
 
     def calendar(self):
+        today = date.today()
+        monday = today - timedelta(days=today.weekday())
+        month = today.replace(day=1)
+        yesterday = today - timedelta(days=1)
+        prior = month - timedelta(days=1)
+        options = [
+            ("Today", today, today),
+            ("Yesterday", yesterday, yesterday),
+            ("This week", monday, today),
+            ("Last week", monday - timedelta(days=7), monday - timedelta(days=1)),
+            ("This month", month, today),
+            ("Last month", prior.replace(day=1), prior),
+        ]
         pop = Gtk.Popover()
         pop.set_parent(self.datebutton)
-        cal = Gtk.Calendar()
-        cal.select_day(
-            GLib.DateTime.new_local(self.day.year, self.day.month, self.day.day, 12, 0, 0)
-        )
+        content = box(spacing=4, pad=6)
 
-        def select(*_):
-            self.day = date.fromisoformat(cal.get_date().format("%Y-%m-%d"))
+        def apply(a, b):
             pop.popdown()
-            self.load()
+            self.select_range(a, b)
 
-        cal.connect("day-selected", select)
-        pop.set_child(cal)
-        pop.connect("closed", lambda *_: pop.unparent())
+        for title, a, b in options:
+            content.append(button(title, lambda a=a, b=b: apply(a, b)))
+        start = Gtk.Entry(text=str(self.first))
+        end = Gtk.Entry(text=str(self.day))
+        content.append(text("Custom range · YYYY-MM-DD", "caption"))
+        for field, name in [(start, "First date"), (end, "Last date")]:
+            field.update_property([Gtk.AccessibleProperty.LABEL], [name])
+            content.append(field)
+
+        def custom():
+            try:
+                apply(date.fromisoformat(start.get_text()), date.fromisoformat(end.get_text()))
+            except ValueError:
+                self.overlay.add_toast(Adw.Toast(title="Enter two ISO dates"))
+
+        content.append(button("Apply dates", custom, style="suggested-action"))
+        pop.set_child(content)
+        pop.connect("closed", lambda p: p.unparent())
         pop.popup()
 
     def toggle_tracking(self):
@@ -230,9 +262,18 @@ class Window(Adw.ApplicationWindow):
         serial = self.serial
         day = str(self.day)
         self.datebutton.set_label(
-            ("Today · " if self.day == date.today() else "") + self.day.strftime("%b %-d, %Y")
+            (
+                self.first.strftime("%b %-d") + " – "
+                if self.first != self.day
+                else "Today · "
+                if self.day == date.today()
+                else ""
+            )
+            + self.day.strftime("%b %-d, %Y")
         )
         self.pause.set_sensitive(False)
+        if not op:
+            self.data = {}
         if not self.data:
             self.scroll.set_child(
                 Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
@@ -240,7 +281,7 @@ class Window(Adw.ApplicationWindow):
 
         if self.pending_read:
             self.pending_read.cancel()
-        task = self.pool.submit(self.client.work, op, kw, day)
+        task = self.pool.submit(self.client.work, op, kw, str(self.first), day)
         self.pending_read = None if op else task
         ref = weakref.ref(self)
         task.add_done_callback(
@@ -349,8 +390,42 @@ class Window(Adw.ApplicationWindow):
                         "title-1 " + ["accent", "", "success", "accent"][i],
                     )
                 )
+                prev = d["previous"]
+                inner.append(
+                    text(
+                        "Prior " + duration(prev[key])
+                        if prev["active"] or prev["idle"] or prev["agents"]
+                        else "No prior sample",
+                        "caption dim-label",
+                    )
+                )
                 grid.insert(frame, -1)
             self.body.append(grid)
+            self.body.append(
+                Gtk.Label(
+                    label="Active measures foreground use. Coverage combines simultaneous processes once. Overlap is the time both streams were observed.",
+                    wrap=True,
+                    xalign=0,
+                    css_classes=["dim-label", "caption"],
+                )
+            )
+            self.body.append(
+                text(
+                    "  ·  ".join(
+                        k.title() + " " + duration(d["summary"][k])
+                        for k in ("locked", "paused", "excluded", "unknown")
+                    ),
+                    "caption",
+                )
+            )
+        if d["dense"] and self.page in (0, 1, 4):
+            self.body.append(
+                Gtk.Label(
+                    label="Showing totals only for desktop activity. Choose a shorter range for individual intervals.",
+                    wrap=True,
+                    xalign=0,
+                )
+            )
         if self.page in (0, 1):
             c = self.section(
                 "Activity timeline",
@@ -400,6 +475,19 @@ class Window(Adw.ApplicationWindow):
                             )
                         )
                     c.append(row)
+                    c.append(Gtk.ProgressBar(fraction=amount / max(1, d["summary"]["active"])))
+            c = self.section(
+                "Project activity",
+                button("View projects", lambda: self.navigate(4), "go-next-symbolic"),
+            )
+            for p in sorted(d["projects"], key=lambda p: -p["active"])[:3]:
+                c.append(
+                    line(
+                        p["name"], duration(p["active"]), "Agent coverage " + duration(p["agents"])
+                    )
+                )
+            if not d["projects"]:
+                c.append(text("No projects assigned", "dim-label"))
         if self.page in (0, 1, 3):
             self.events()
         if self.page == 2:
@@ -533,7 +621,7 @@ class Window(Adw.ApplicationWindow):
                 line(
                     k,
                     duration(v["duration"]),
-                    f"{v['runs']} runs · Previous day {duration(prev)} · "
+                    f"{v['runs']} runs · Previous period {duration(prev)} · "
                     + ("Excluded" if r["excluded"] else r["category"]),
                     lambda r=r: self.edit_rule(r),
                 )
@@ -554,7 +642,7 @@ class Window(Adw.ApplicationWindow):
             )
 
         c = self.section(
-            "Daily project activity",
+            "Project activity",
             button("New project", lambda: edit({}), style="suggested-action"),
         )
         if not self.data["projects"]:
@@ -591,7 +679,7 @@ class Window(Adw.ApplicationWindow):
             )
             row.append(text(duration(v["active"])))
             c.append(row)
-        c = self.section("Compared with previous day")
+        c = self.section("Compared with previous period")
         for k in ("active", "idle", "agents", "overlap"):
             c.append(
                 line(k.capitalize(), duration(s[k]), "Previous  " + duration(d["previous"][k]))
@@ -676,7 +764,7 @@ class Window(Adw.ApplicationWindow):
         c = self.section("Manage local history")
 
         def dates(export):
-            a, b = Gtk.Entry(text=str(self.day)), Gtk.Entry(text=str(self.day))
+            a, b = Gtk.Entry(text=str(self.first)), Gtk.Entry(text=str(self.day))
             fields = [("First date (YYYY-MM-DD)", a), ("Last date (inclusive)", b)]
             if export:
                 path = Gtk.Entry()

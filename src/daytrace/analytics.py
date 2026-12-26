@@ -85,6 +85,16 @@ def waiting(events, a, b):
     return total
 
 
+def activity(s, a, b, grouped=False):
+    order = "project,start" if grouped else "start"
+    for r in s.db.execute(
+        f"""SELECT max(start,?) AS start,min(end,?) AS end,app,category,project,state
+        FROM activity WHERE start<? AND end>? AND end>start ORDER BY {order}""",
+        (a, b, b, a),
+    ):
+        yield dict(r)
+
+
 def report(s: Store, first: str, last: str):
     a, b = bounds(first, last)
     day = date.fromisoformat(last)
@@ -93,14 +103,21 @@ def report(s: Store, first: str, last: str):
     )
     week = [midnight(day - timedelta(days=i)) for i in range(6, -2, -1)]
     lower = min(prev, week[0])
-    human = s.rows(
-        "SELECT * FROM activity WHERE end>? AND start<? ORDER BY start LIMIT 100001", lower, b
+    from itertools import groupby
+
+    stamp = now()
+    dense = s.scalar("SELECT count(*) FROM activity WHERE end>? AND start<?", a, b) > 8000
+    h = (
+        []
+        if dense
+        else clip(
+            s.rows("SELECT * FROM activity WHERE end>? AND start<? ORDER BY start", a, b), a, b
+        )
     )
     agents = s.rows(
         "SELECT * FROM sessions WHERE end>=? AND start<? ORDER BY start LIMIT 10001", lower, b
     )
-    require(len(human) <= 100000 and len(agents) <= 10000)
-    h = clip(human, a, b)
+    require(len(agents) <= 10000)
     g = clip(agents, a, b)
     g.extend(r for r in agents if a <= r["start"] == r["end"] < b)
     g.sort(key=lambda r: r["start"])
@@ -126,6 +143,11 @@ def report(s: Store, first: str, last: str):
     for p in projects:
         name = p["name"]
         p.update(metrics(by_app[name], by_agent[name]))
+    if dense:
+        lookup = {p["name"]: p for p in projects}
+        for key, group in groupby(activity(s, a, b, True), lambda r: r["project"]):
+            if key in lookup:
+                lookup[key].update(metrics(group, by_agent[key]))
     rules = s.rows("SELECT * FROM apps ORDER BY app LIMIT 5001")
     categories = [
         r[0] for r in s.db.execute("SELECT name FROM categories ORDER BY rowid LIMIT 501")
@@ -133,16 +155,19 @@ def report(s: Store, first: str, last: str):
     require(len(rules) <= 5000 and len(categories) <= 500)
 
     def period(x, y):
-        rows = clip(human, x, y)
+        rows = h if x == a and y == b and not dense else activity(s, x, y)
         result = metrics(rows, clip(agents, x, y))
-        result["unknown"] += max(
-            0, min(now(), y) - x - sum(max(0, min(now(), r["end"]) - r["start"]) for r in rows)
+        known = sum(
+            result[k] for k in ("idle", "paused", "locked", "excluded", "unknown", "active")
         )
+        result["unknown"] += max(0, min(stamp, y) - x - known)
         return result
 
     return dict(
         start=a,
         end=b,
+        dense=dense,
+        measured_until=min(stamp, b),
         human=h,
         sessions=g,
         projects=projects,

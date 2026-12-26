@@ -73,3 +73,17 @@ def test_directory(store):
         sid = str(uuid.uuid4())
         handle(store, dict(state="start", id=sid, agent="cli", directory=path, project=None), 100)
         assert store.scalar("SELECT project FROM sessions WHERE id=?", sid) == expected
+
+
+def test_dense_report(store):
+    day = "2025-06-01"
+    start, _ = bounds(day, day)
+    store.db.execute("INSERT INTO apps(app) VALUES('editor')")
+    store.db.executemany(
+        "INSERT INTO activity(start,end,app,category) VALUES(?,?,'editor','Research')",
+        [(start + i, start + i + 1) for i in range(8001)],
+    )
+    result = report(store, day, "2025-06-30")
+    assert result["dense"] and not result["human"]
+    assert result["summary"]["active"] == 8001
+    assert result["summary"]["apps"]["editor"]["runs"] == 1

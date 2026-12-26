@@ -11,3 +11,9 @@ Open DayTrace after starting the user service. The header date selects a local d
 7. **Settings** controls desktop and agent sources, login startup, title permission, timeout, categories, retention and history. Changing the idle threshold affects future observations. Review the [data removal guide](privacy.md) before shortening retention. The login preference controls the service, independently of tracking consent.
 
 ![Dark timeline with synthetic sessions](screenshots/timeline-dark.png)
+
+## Range controls in 0.2
+
+The date button selects today, yesterday, this week or month to date, the previous full week or month, or an inclusive ISO range up to 366 dates. Weeks start Monday. Arrows move by the selected number of dates. Comparisons use the immediately preceding equal count of dates, even for a partial month. Missing time, including an unobserved part of today, limits comparability. The header controls all usage views and pre-fills history actions.
+
+For more than 8,000 desktop rows the service streams totals and omits individual desktop details. Choose a shorter range to see those events. Agent detail remains subject to the session and marker limits.
