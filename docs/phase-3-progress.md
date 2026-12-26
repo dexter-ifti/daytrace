@@ -6,7 +6,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 1. Map dependencies and stage native packages
 - [x] 2. Validate extension ZIP and lifecycle
 - [x] 3. Provide install and removal paths
-- [ ] 4. Verify safe diagnostics and onboarding
+- [x] 4. Verify safe diagnostics and onboarding
 - [ ] 5. Review public landing page
 - [ ] 6. Check guide commands against CLI
 - [ ] 7. Establish feedback and security channels
@@ -33,3 +33,7 @@ ZIP CRC and root allowlist passed. Existing GJS lifecycle doubles cover cleanup.
 ## 3
 
 Preflight passed with isolated GTK dependencies. Fixed private directory creation on the default local path. Added regression test and package-specific removal.
+
+## 4
+
+Doctor now selects fixed health fields and reports extension state separately from recent daemon contact. Tested injected private values, permissions and overwrite refusal. No protocol or metric changes.

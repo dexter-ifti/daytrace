@@ -15,7 +15,23 @@ from .ipc import request
 from .privacy import startup
 
 
+def probe(*args):
+    try:
+        result = subprocess.run(
+            args, capture_output=True, timeout=4, env=dict(os.environ, LC_ALL="C")
+        )
+        if result.returncode == 0:
+            return result.stdout.decode(errors="replace").strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return ""
+
+
 def doctor():
+    from pathlib import Path
+
+    from . import integrations
+
     p = Paths.current()
     try:
         import gi
@@ -23,56 +39,127 @@ def doctor():
         gi.require_version("Adw", "1")
         gi.require_version("Gtk", "4.0")
         gi.require_foreign("cairo")
-        from gi.repository import Adw
+        from gi.repository import Adw, Gtk
 
         ui = (Adw.get_major_version(), Adw.get_minor_version()) >= (1, 4)
+        gtk = f"{Gtk.get_major_version()}.{Gtk.get_minor_version()}"
+        adw = f"{Adw.get_major_version()}.{Adw.get_minor_version()}"
     except (ImportError, ValueError):
         ui = False
-    shell = shutil.which("gnome-shell")
-    version = (
-        subprocess.run([shell, "--version"], capture_output=True, text=True).stdout.strip()
-        if shell
-        else "unavailable"
+        gtk = adw = "unavailable"
+
+    def allowed(value, *choices):
+        return value if value in choices else "unknown"
+
+    try:
+        distro = platform.freedesktop_os_release()
+    except OSError:
+        distro = {}
+    release = distro.get("VERSION_ID", "")
+    match = re.fullmatch(
+        r"GNOME Shell (\d{1,3}(?:\.\d{1,3}){0,2})", probe("gnome-shell", "--version")
     )
-    target = (
-        bool(re.search(r"\b(49|50|51)\b", version)) and os.getenv("XDG_SESSION_TYPE") == "wayland"
+    version = match[1] if match else "unknown"
+    session = allowed(os.getenv("XDG_SESSION_TYPE"), "wayland", "x11", "tty")
+    target = version.split(".")[0] in ("49", "50", "51") and session == "wayland"
+    desktop = os.getenv("XDG_CURRENT_DESKTOP", "").upper().split(":")
+    uuid = "daytrace@daytrace.local"
+    info = probe("gnome-extensions", "info", uuid)
+    installed = bool(info) or any(
+        (root / "gnome-shell/extensions" / uuid / "metadata.json").is_file()
+        for root in (p.db.parent.parent, Path("/usr/share"), Path("/usr/local/share"))
+    )
+    state = re.search(r"^\s*State: (\w+)", info, re.M)
+    active = allowed(
+        state[1] if state else "",
+        "ACTIVE",
+        "ENABLED",
+        "DISABLED",
+        "INACTIVE",
+        "ERROR",
+        "OUT_OF_DATE",
+        "INITIALIZED",
     )
     try:
         live = request("doctor")
     except Error:
         live = {}
+    agents = integrations.doctor()
+    collector = allowed(live.get("collector"), "connected", "offline")
+    database = (
+        allowed(live.get("database"), "ok", "failed")
+        if live
+        else ("offline" if p.db.exists() else "not created")
+    )
+    login = allowed(startup(), "enabled", "disabled", "static", "masked")
     return {
+        "daytrace": __version__,
+        "os": allowed(
+            distro.get("ID"), "ubuntu", "fedora", "debian", "arch", "opensuse-tumbleweed"
+        ),
+        "os_version": release if re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,2})?", release) else "unknown",
+        "desktop": next((d for d in ("GNOME", "KDE", "XFCE") if d in desktop), "unknown"),
         "python": platform.python_version(),
         "gtk4_adwaita": ui,
+        "gtk": gtk,
+        "adwaita": adw,
         "sftp_available": bool(shutil.which("sftp")),
+        "systemctl_available": bool(shutil.which("systemctl")),
+        "sqlite": sqlite3.sqlite_version,
+        "session": session,
+        "shell": version,
+        "desktop_target": target,
+        "extension_installed": installed,
+        "extension_state": active,
+        "login_service": login,
+        "database": database,
+        "service": "running"
+        if live.get("service") == "running"
+        else "unreachable"
+        if p.socket.exists()
+        else "offline",
+        "collector": collector,
+        "agents": {
+            k: {"configuration": agents[k]["configuration"], "detected": agents[k]["detected"]}
+            for k in ("claude", "codex")
+        },
         "guidance": [
             msg
             for ok, msg in [
                 (ui, "Install GTK4, Libadwaita 1.4+ and PyGObject with Cairo for desktop views."),
-                (target, "Desktop collection requires supported GNOME Shell on Wayland."),
-                (live, "Start the user service with daytrace service start."),
+                (target, "Desktop collection requires GNOME Shell 49–51 on Wayland."),
+                (live, "Run systemctl --user daemon-reload then daytrace service start."),
+                (
+                    database != "failed",
+                    "Pause, preserve the stopped database and seek recovery help.",
+                ),
+                (installed, "Install the bundled extension or the release ZIP."),
+                (
+                    active in ("ACTIVE", "ENABLED"),
+                    "Log in again and check DayTrace in GNOME Extensions.",
+                ),
+                (
+                    collector == "connected",
+                    "Check extension and service, then wait 15 seconds and retry.",
+                ),
+                (
+                    all(
+                        agents[k]["configuration"] not in ("partial", "unreadable")
+                        for k in ("claude", "codex")
+                    ),
+                    "Review optional hook files with daytrace integrations doctor locally.",
+                ),
             ]
             if not ok
         ],
-        "sqlite": sqlite3.sqlite_version,
-        "session": os.getenv("XDG_SESSION_TYPE", "unknown"),
-        "shell": version,
-        "desktop_target": target,
-        "os": platform.freedesktop_os_release().get("PRETTY_NAME", "unknown")
-        if os.path.exists("/etc/os-release")
-        else "unknown",
-        "login_service": startup(),
-        "database": "offline" if p.db.exists() else "not created",
-        "service": "unreachable" if p.socket.exists() else "offline",
-        "collector": "unknown",
-    } | live
+    }
 
 
 def run():
     parser = argparse.ArgumentParser(prog="daytrace")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("doctor")
+    commands.add_parser("doctor").add_argument("--export", metavar="NEW_FILE")
     for op in ("status", "pause", "resume"):
         commands.add_parser(op)
     commands.add_parser("service").add_argument("verb", choices=["start", "stop"])
@@ -188,7 +275,12 @@ def run():
     if args.action == "mark":
         return marker(args.state)
     if args.action == "doctor":
-        print(json.dumps(doctor(), indent=2))
+        if args.export:
+            from .privacy import write_file
+
+            write_file(args.export, doctor(), "json")
+        else:
+            print(json.dumps(doctor(), indent=2))
     elif args.action == "service":
         return subprocess.call(["systemctl", "--user", args.verb, "daytrace.service"])
     else:

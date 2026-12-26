@@ -343,7 +343,7 @@ class Window(Adw.ApplicationWindow):
             "Welcome to DayTrace",
             [
                 (
-                    "Tracking starts paused. Enable when ready and use Pause in the header or top panel at any time.",
+                    "Tracking starts paused. Run daytrace resume when ready and use Pause in the header or top panel at any time.",
                     None,
                 ),
                 (
@@ -351,7 +351,7 @@ class Window(Adw.ApplicationWindow):
                     None,
                 ),
                 (
-                    "For desktop activity enable daytrace@daytrace.local in GNOME Extensions. Review exclusions and retention in Settings.",
+                    "Desktop installs include the extension. Log in again and enable DayTrace in GNOME Extensions. Check exclusions and retention in Settings. Switch apps and run daytrace doctor. Look for a connected collector and check Timeline.",
                     None,
                 ),
                 (
