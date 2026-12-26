@@ -5,4 +5,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 | Stage | Outcome and gate | Commit |
 |---|---|---|
 |0|Discovery complete. Reviewed staged files, host capabilities, references, threat model and metrics. Native Wayland unavailable.|d4ef339|
-|1|Foundation passes make check (1 test), offline doctor, private XDG and opt-in defaults. Live health follows in stage 3. Dev tools MIT or permissive, GTK stack LGPL runtime.|NEXT|
+|1|Foundation passes make check (1 test), offline doctor, private XDG and opt-in defaults. Live health follows in stage 3. Dev tools MIT or permissive, GTK stack LGPL runtime.|08318b6|
+|2|SQLite migration 1, WAL and checkpoint processor pass 4 tests including clock reversal, duplicates, gaps, pruning and reopen. Calendar clipping gated on stage 6.|NEXT|
