@@ -6,3 +6,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 |---|---|---|
 | 0 | Verified 20 baseline tests and reproduced A1. Prioritized A1–A14. | `docs: complete independent engineering audit and improvement backlog` |
 | 1 | A1–A4 checkpoint safety, controls, migration and retry fixes pass 22 checks. GTK, dense reports and transfer validation continue in dedicated stages. | `fix: resolve critical tracking and event processing defects` |
+| 2 | 28 checks including generated replay, overlap oracle, v1 migration and synthetic year passed. Initial combined coverage 82%, storage 98%, analytics 100%. | `test: expand regression integration and property-based coverage` |

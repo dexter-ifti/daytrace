@@ -17,3 +17,10 @@ rpm:
 benchmark:
 	python scripts/benchmark.py
 	python scripts/ui_benchmark.py
+
+.PHONY: coverage
+coverage:
+	python -m coverage erase
+	python -m coverage run -m pytest -q
+	python -m coverage combine
+	python -m coverage report -m
