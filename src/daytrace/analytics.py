@@ -113,11 +113,11 @@ def phases(events, a, b):
 
 
 def activity(s, a, b, grouped=False):
-    order = "project,start" if grouped else "start"
+    order = "project,activity.start" if grouped else "activity.start"
     for r in s.db.execute(
         f"""SELECT max(start,?) AS start,min(end,?) AS end,app,category,project,state
-        FROM activity WHERE start<? AND end>? AND end>start ORDER BY {order}""",
-        (a, b, b, a),
+        FROM activity WHERE start<? AND end>? AND end>start AND start>=coalesce((SELECT max(start) FROM activity WHERE start<=?),?) ORDER BY {order}""",
+        (a, b, b, a, a, a),
     ):
         yield dict(r)
 
@@ -181,12 +181,29 @@ def report(s: Store, first: str, last: str):
     from itertools import groupby
 
     stamp = now()
-    dense = s.scalar("SELECT count(*) FROM activity WHERE end>? AND start<?", a, b) > 8000
+    # Only the immediate predecessor can cross the lower bound.
+    lo = s.scalar("SELECT coalesce(max(start),?) FROM activity WHERE start<=?", a, a)
+    dense = (
+        s.scalar(
+            "SELECT count(*) FROM (SELECT 1 FROM activity WHERE start>=? AND start<? AND end>? LIMIT 8001)",
+            lo,
+            b,
+            a,
+        )
+        > 8000
+    )
     h = (
         []
         if dense
         else clip(
-            s.rows("SELECT * FROM activity WHERE end>? AND start<? ORDER BY start", a, b), a, b
+            s.rows(
+                "SELECT * FROM activity WHERE start>=? AND start<? AND end>? ORDER BY start",
+                lo,
+                b,
+                a,
+            ),
+            a,
+            b,
         )
     )
     agents = s.rows(
@@ -219,7 +236,7 @@ def report(s: Store, first: str, last: str):
     for path, name in s.db.execute("SELECT path,name FROM directories ORDER BY rowid"):
         directories[name].append(path)
     weekly: dict = defaultdict(int)
-    for r in activity(s, week[0], b):
+    for r in activity(s, week[0], b) if projects else ():
         if r["app"]:
             weekly[r["project"]] += r["end"] - r["start"]
     for p in projects:
@@ -227,7 +244,7 @@ def report(s: Store, first: str, last: str):
         p["directories"] = directories[name]
         p["weekly"] = weekly[name]
         p.update(metrics(by_app[name], by_agent[name]))
-    if dense:
+    if dense and projects:
         lookup = {p["name"]: p for p in projects}
         for key, group in groupby(activity(s, a, b, True), lambda r: r["project"]):
             if key in lookup:

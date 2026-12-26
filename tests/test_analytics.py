@@ -135,3 +135,14 @@ def test_project_aliases(store, tmp_path):
         10,
     )
     assert store.scalar("select count(project) from sessions") == 0
+
+
+def test_index_lower_bound_crossing(store):
+    day = "2025-02-01"
+    a, b = bounds(day, day)
+    for x, y in [(a - 20, a - 15), (a - 10, a + 5), (a + 10, b + 50)]:
+        store.db.execute("INSERT INTO activity(start,end) VALUES(?,?)", (x, y))
+    d = report(store, day, day)
+    assert d["summary"]["idle"] == b - a - 5
+    assert d["summary"]["unknown"] == 5
+    assert d["previous"]["idle"] == 15

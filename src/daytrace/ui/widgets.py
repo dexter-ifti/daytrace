@@ -129,21 +129,7 @@ def timeline(data, open_event):
         area = Gtk.DrawingArea(hexpand=True, content_height=24)
 
         def draw(widget, cr, w, h, lane=lane, i=i):
-            cr.set_source_rgba(0.5, 0.5, 0.5, 0.11)
-            cr.paint()
-            for r in lane:
-                state = r.get("state", "agents")
-                color = palette[("active", r["category"]) if state == "active" else state]
-                cr.set_source_rgba(
-                    color.red, color.green, color.blue, 0.16 if state == "unknown" else 0.92
-                )
-                cr.rectangle(
-                    (r["start"] - start) * w / (end - start),
-                    0,
-                    max(1, (r["end"] - r["start"]) * w / (end - start) - 1),
-                    h,
-                )
-                cr.fill()
+            draw_lane(cr, w, h, lane, palette, start, end)
 
         area.set_draw_func(draw)
         gesture = Gtk.GestureClick()
@@ -177,3 +163,29 @@ def timeline(data, open_event):
         )
     view.append(times)
     return view
+
+
+def draw_lane(cr, w, h, lane, palette, start, end):
+    cr.set_source_rgba(0.5, 0.5, 0.5, 0.11)
+    cr.paint()
+    previous = None
+    scale = w / (end - start)
+    for r in lane:
+        # A subpixel cluster has only one drawable column. The complete list
+        # and hit testing keep every event available at higher zoom levels.
+        left = (r["start"] - start) * scale
+        width = (r["end"] - r["start"]) * scale
+        column = int(left)
+        if width < 1 and previous == column:
+            continue
+        previous = column
+        state = r.get("state", "agents")
+        color = palette[("active", r["category"]) if state == "active" else state]
+        cr.set_source_rgba(color.red, color.green, color.blue, 0.16 if state == "unknown" else 0.92)
+        cr.rectangle(
+            left,
+            0,
+            max(1, width - 1),
+            h,
+        )
+        cr.fill()
