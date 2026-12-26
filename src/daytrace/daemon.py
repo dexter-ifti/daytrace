@@ -5,6 +5,7 @@ import os
 import signal
 import stat
 
+from .agents import handle
 from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
 from .storage import Store, mono, now, require
@@ -20,11 +21,15 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "agent":
+            return handle(s, d, now())
         if op in ("status", "doctor", "pause", "resume"):
             require(not d)
             if op in ("pause", "resume"):
                 s.stop(now(), mono())
                 s.set("enabled", op == "resume")
+                if op == "pause":
+                    s.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
             result = {
                 "service": "running",
                 "collector": "connected" if mono() - self.seen < 30000 else "offline",
@@ -90,6 +95,10 @@ class Service:
 
     def maintain(self):
         with self.s.db:
+            self.s.db.execute(
+                "UPDATE sessions SET status='interrupted' WHERE status='running' AND end<?",
+                (now() - 30000,),
+            )
             days = self.s.settings()["retention"]
             if days:
                 self.s.prune(now() - days * 86400000)
@@ -116,7 +125,7 @@ async def serve():
             while not stop.is_set():
                 api.maintain()
                 try:
-                    await asyncio.wait_for(stop.wait(), 3600)
+                    await asyncio.wait_for(stop.wait(), 30)
                 except TimeoutError:
                     continue
             server.close()

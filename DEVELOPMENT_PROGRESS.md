@@ -8,4 +8,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |1|Foundation passes make check (1 test), offline doctor, private XDG and opt-in defaults. Live health follows in stage 3. Dev tools MIT or permissive, GTK stack LGPL runtime.|08318b6|
 |2|SQLite migration 1, WAL and checkpoint processor pass 4 tests including clock reversal, duplicates, gaps, pruning and reopen. Calendar clipping gated on stage 6.|1c67485|
 |3|5 tests pass. Private peer-checked socket, concurrent clients, bad frames, crash/reconnect, health and graceful exit verified. User unit install gated on packaging.|adfd0a7|
-|4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|NEXT|
+|4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|7d43311|
+|5|7 tests pass. Concurrent children, PTY, exit 7, SIGTERM, marker and content omission. Official hook configuration reviewed, provider delivery pending.|NEXT|

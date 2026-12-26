@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from . import __version__
+from .agents import MARKERS, marker, wrap
 from .core import Error, Paths
 from .ipc import request
 
@@ -49,7 +50,16 @@ def run():
     for op in ("status", "pause", "resume"):
         commands.add_parser(op)
     commands.add_parser("service").add_argument("verb", choices=["start", "stop"])
+    runner = commands.add_parser("run")
+    runner.add_argument("--agent", required=True)
+    runner.add_argument("--project")
+    runner.add_argument("command", nargs=argparse.REMAINDER)
+    commands.add_parser("mark").add_argument("state", choices=MARKERS)
     args = parser.parse_args()
+    if args.action == "run":
+        return wrap(args.agent, args.project, args.command)
+    if args.action == "mark":
+        return marker(args.state)
     if args.action == "doctor":
         print(json.dumps(doctor(), indent=2))
     elif args.action == "service":
