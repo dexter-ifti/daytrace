@@ -4,7 +4,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 
 - [x] 0. Establish provenance and identify release risks
 - [x] 1. Map dependencies and stage native packages
-- [ ] 2. Validate extension ZIP and lifecycle
+- [x] 2. Validate extension ZIP and lifecycle
 - [ ] 3. Provide install and removal paths
 - [ ] 4. Verify safe diagnostics and onboarding
 - [ ] 5. Review public landing page
@@ -25,3 +25,7 @@ See [Phase 2](phase-2-release.md) and [native gates](fedora-acceptance.md). Deve
 ## 1
 
 Shared staged installer for RPM and DEB. Checked Ubuntu control version, launcher, icons, unit and extension. Removed RPM flag forwarding. Native transactions pending. See compatibility.md.
+
+## 2
+
+ZIP CRC and root allowlist passed. Existing GJS lifecycle doubles cover cleanup. No schema or CSS required. Live Shell still pending.
