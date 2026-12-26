@@ -87,3 +87,21 @@ def test_dense_report(store):
     assert result["dense"] and not result["human"]
     assert result["summary"]["active"] == 8001
     assert result["summary"]["apps"]["editor"]["runs"] == 1
+
+
+def test_patterns():
+    from daytrace.analytics import patterns, trends
+
+    d = dt.date(2025, 1, 31)
+    t = midnight(d + dt.timedelta(days=1))
+    p = patterns(
+        [dict(start=t - 1200, end=t + 500, state="active", app="A")],
+        [dict(start=t - 700, end=t + 50)],
+        d,
+        d + dt.timedelta(days=1),
+        {"A"},
+    )
+    assert p["hours"][23] == 1200 and p["hours"][0] == 500
+    assert sum(r["overlap"] for r in p["days"].values()) == 750
+    assert list(trends(p["days"], "Month", "A").values()) == [1200, 500]
+    assert sum(p["weekdays"]) == 1700

@@ -30,6 +30,7 @@ def metrics(human, sessions):
     cats: dict = defaultdict(int)
     states = dict(idle=0, locked=0, paused=0, excluded=0, unknown=0)
     active = switches = longest = run = overlap = idx = 0
+    continuous = streak = 0
     last = previous = None
     spans = union(sessions)
     for r in human:
@@ -37,6 +38,8 @@ def metrics(human, sessions):
         if not app:
             states[r.get("state", "idle")] += b - a
             continue
+        streak = (streak if last == a else 0) + b - a
+        continuous = max(continuous, streak)
         active += b - a
         cats[r["category"]] += b - a
         apps[app]["duration"] += b - a
@@ -60,6 +63,8 @@ def metrics(human, sessions):
         overlap=overlap,
         switches=switches,
         rate=round(switches * 3600000 / active, 2) if active else None,
+        continuous=continuous,
+        mean_run=active // sum(x["runs"] for x in apps.values()) if active else None,
         longest=longest,
         apps=dict(sorted(apps.items(), key=lambda i: -i[1]["duration"])),
         categories=dict(sorted(cats.items(), key=lambda i: -i[1])),
@@ -93,6 +98,54 @@ def activity(s, a, b, grouped=False):
         (a, b, b, a),
     ):
         yield dict(r)
+
+
+def patterns(rows, sessions, first, last, top):
+    days: dict = {}
+    hours = [0] * 24
+    weekdays = [0] * 7
+    day = first
+    while day <= last:
+        days[str(day)] = dict(active=0, overlap=0, apps={}, observed=0)
+        day += timedelta(days=1)
+    spans = union(sessions)
+    idx = 0
+    for r in rows:
+        t = r["start"]
+        while t < r["end"]:
+            local = datetime.fromtimestamp(t / 1000)
+            end = min(r["end"], t + 3600000 - (local.minute * 60 + local.second) * 1000 - t % 1000)
+            day = local.date()
+            slot = days[str(day)]
+            n = end - t
+            if r["state"] in ("idle", "active"):
+                slot["observed"] += n
+            if r["app"]:
+                slot["active"] += n
+                if r["app"] in top:
+                    apps = slot["apps"]
+                    apps[r["app"]] = apps.get(r["app"], 0) + n
+                hours[local.hour] += n
+                weekdays[day.weekday()] += n
+                while idx < len(spans) and spans[idx][1] <= t:
+                    idx += 1
+                j = idx
+                while j < len(spans) and spans[j][0] < end:
+                    slot["overlap"] += min(end, spans[j][1]) - max(t, spans[j][0])
+                    j += 1
+            t = end
+    return dict(days=days, hours=hours, weekdays=weekdays)
+
+
+def trends(days, period, app=None):
+    groups: dict = defaultdict(int)
+    for key, row in days.items():
+        d = date.fromisoformat(key)
+        bucket = {"Day": key, "Week": str(d - timedelta(days=d.weekday())), "Month": key[:7]}[
+            period
+        ]
+        groups[bucket] += row["apps"].get(app, 0) if app else row["active"]
+    return groups
 
 
 def report(s: Store, first: str, last: str):
@@ -163,7 +216,16 @@ def report(s: Store, first: str, last: str):
         result["unknown"] += max(0, min(stamp, y) - x - known)
         return result
 
+    summary = period(a, b)
+    patterns_data = patterns(
+        activity(s, a, b) if dense else h,
+        g,
+        date.fromisoformat(first),
+        day,
+        set(list(summary["apps"])[:12]),
+    )
     return dict(
+        patterns=patterns_data,
         start=a,
         end=b,
         dense=dense,
@@ -171,7 +233,7 @@ def report(s: Store, first: str, last: str):
         human=h,
         sessions=g,
         projects=projects,
-        summary=period(a, b),
+        summary=summary,
         previous=period(prev, a),
         week=[period(x, y) for x, y in zip(week[:-1], week[1:], strict=True)],
         rules=rules,

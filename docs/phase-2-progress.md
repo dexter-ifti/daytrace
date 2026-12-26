@@ -10,3 +10,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | 3 | 29 tests and 48 Xvfb window cycles passed. A5 hazards addressed. Original X11 assertion cause remains open. | `fix: harden GTK lifecycle and asynchronous rendering` |
 | 4 | 30 checks including 8,001-row report. Reviewed seven light and seven dark demo screenshots with Xvfb. Native scaling and accessibility pending. | `feat: refine native interface and unified date navigation` |
 | 5 | 31 checks including 10,000 synthetic sessions, pre-filter gaps and short events. Shared chart and list filters, paging and zoom. | `feat: implement interactive multi-stream activity timeline` |
+| 6 | 32 checks including month boundary, hourly allocation, overlap and range summaries. Trend selector limited to 12 leading apps. | `feat: add historical reports heatmaps and activity pattern analytics` |

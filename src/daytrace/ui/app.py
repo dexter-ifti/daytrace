@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 
 from .. import __version__
+from ..analytics import trends
 from ..core import Error, log
 from ..ipc import request
 from ..privacy import startup, write_file
@@ -742,16 +743,113 @@ class Window(Adw.ApplicationWindow):
     def insights(self):
         d = self.data
         s = d["summary"]
-        c = self.section("Seven days · Active time")
-        peak = max(x["active"] for x in d["week"]) or 1
-        for i, v in enumerate(d["week"]):
-            row = box(True)
-            row.append(text((self.day - timedelta(days=6 - i)).strftime("%a %d")))
-            row.append(
-                Gtk.ProgressBar(fraction=v["active"] / peak, hexpand=True, valign=Gtk.Align.CENTER)
+        patterns = d["patterns"]
+        days = patterns["days"]
+        sampled = sum(1 for r in days.values() if r["observed"])
+        c = self.section("Activity calendar")
+        c.append(
+            Gtk.Label(
+                label=f"{sampled} of {len(days)} dates with active or idle samples. Missing time limits comparisons. Select a date to inspect it.",
+                wrap=True,
+                xalign=0,
             )
-            row.append(text(duration(v["active"])))
-            c.append(row)
+        )
+        grid = Gtk.Grid(row_spacing=4, column_spacing=4, column_homogeneous=True)
+        for i, name in enumerate(["M", "T", "W", "T", "F", "S", "S"]):
+            grid.attach(text(name, "caption dim-label"), i, 0, 1, 1)
+        peak = max(r["active"] for r in days.values()) or 1
+        for key, r in days.items():
+            day = date.fromisoformat(key)
+
+            def select(day=day):
+                self.select_range(day, day)
+                self.navigate(1)
+
+            cell = button(str(day.day), select, style="flat")
+            hint = (
+                key
+                + " · "
+                + (
+                    duration(r["active"]) + " active · " + duration(r["overlap"]) + " overlap"
+                    if r["observed"]
+                    else "No samples"
+                )
+            )
+            cell.set_tooltip_text(hint)
+            cell.update_property([Gtk.AccessibleProperty.LABEL], [hint])
+            if r["active"]:
+                cell.add_css_class("suggested-action")
+                cell.set_opacity(0.5 + 0.5 * r["active"] / peak)
+            elif not r["observed"]:
+                cell.set_label("· " + str(day.day))
+            grid.attach(
+                cell, day.weekday(), 1 + ((day - self.first).days + self.first.weekday()) // 7, 1, 1
+            )
+        c.append(grid)
+        c = self.section("Work patterns")
+        c.append(
+            line(
+                "Daily average",
+                duration(s["active"] // sampled if sampled else None),
+                "Dates with active or idle samples",
+            )
+        )
+        c.append(line("Longest continuous activity", duration(s["continuous"])))
+        c.append(line("Average application run", duration(s["mean_run"])))
+        for name, values, labels in [
+            ("Hours", patterns["hours"], [f"{i:02}:00" for i in range(24)]),
+            ("Weekdays", patterns["weekdays"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
+        ]:
+            peak = max(values)
+            if peak:
+                c.append(
+                    line(
+                        name,
+                        labels[values.index(peak)],
+                        "Most observed active time · " + duration(peak),
+                    )
+                )
+                bars = box(True, 3)
+                for label, value in zip(labels, values, strict=True):
+                    bar = Gtk.ProgressBar(
+                        orientation=Gtk.Orientation.VERTICAL,
+                        inverted=True,
+                        hexpand=True,
+                        fraction=value / peak,
+                    )
+                    bar.set_tooltip_text(label + " · " + duration(value))
+                    bar.update_property([Gtk.AccessibleProperty.LABEL], [bar.get_tooltip_text()])
+                    bars.append(bar)
+                c.append(bars)
+        c = self.section("Usage trends")
+        controls = box(True)
+        periods = dropdown(["Day", "Week", "Month"])
+        apps = dropdown(["All applications", *list(s["apps"])[:12]])
+        controls.append(periods)
+        controls.append(apps)
+        c.append(controls)
+        chart = box()
+        c.append(chart)
+
+        def update(*_):
+            while chart.get_first_child():
+                chart.remove(chart.get_first_child())
+            series = trends(days, choice(periods), choice(apps) if apps.get_selected() else None)
+            maximum = max(series.values()) or 1
+            for key, v in series.items():
+                row = box(True)
+                row.append(text(key))
+                row.append(
+                    Gtk.ProgressBar(fraction=v / maximum, hexpand=True, valign=Gtk.Align.CENTER)
+                )
+                row.append(text(duration(v)))
+                if choice(periods) == "Day" and not apps.get_selected():
+                    row.append(text(duration(days[key]["overlap"]) + " overlap", "caption"))
+                chart.append(row)
+
+        periods.connect("notify::selected", update)
+        apps.connect("notify::selected", update)
+        update()
         c = self.section("Compared with previous period")
         for k in ("active", "idle", "agents", "overlap"):
             c.append(
