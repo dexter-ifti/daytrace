@@ -79,6 +79,22 @@ def run():
     port.add_argument("operation", choices=["export", "import"])
     port.add_argument("path")
     port.add_argument("--device")
+    admin = commands.add_parser("database")
+    admin.add_argument(
+        "verb",
+        choices=[
+            "validate",
+            "stats",
+            "retention",
+            "backup",
+            "backups",
+            "restore",
+            "auto-on",
+            "auto-off",
+        ],
+    )
+    admin.add_argument("--name")
+    admin.add_argument("--confirm")
     goal = commands.add_parser("goals")
     goal.add_argument("verb", choices=["add", "remove", "list"])
     goal.add_argument("--kind", choices=["category", "project", "limit", "continuous"])
@@ -105,6 +121,14 @@ def run():
             print("Settings checked. Review hooks and trust prompts in your agent.")
         else:
             parser.error("Choose codex or claude")
+        return 0
+    if args.action == "database":
+        print(
+            json.dumps(
+                request("database", action=args.verb, name=args.name, confirm=args.confirm),
+                indent=2,
+            )
+        )
         return 0
     if args.action == "goals":
         print(

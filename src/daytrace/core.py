@@ -23,6 +23,7 @@ class State(StrEnum):
 
 DEFAULTS = {
     "enabled": False,
+    "automatic_backups": False,
     "titles": False,
     "timeout": 300,
     "retention": 90,

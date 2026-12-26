@@ -34,6 +34,10 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "database":
+            from .admin import administer
+
+            return administer(s, **d)
         if op == "goals":
             from .goals import goals
 
@@ -186,6 +190,16 @@ class Service:
             self.clients -= 1
 
     def maintain(self):
+        cfg = self.s.settings()
+        if cfg["automatic_backups"] and now() - cfg.get("last_backup", 0) >= 86400000:
+            from .admin import backup
+
+            try:
+                backup(self.s, "daily")
+                with self.s.db:
+                    self.s.set("last_backup", now())
+            except Exception as exc:
+                log("backup_failed", exc)
         with self.s.transaction():
             self.s.db.execute(
                 "UPDATE sessions SET status='interrupted' WHERE status='running' AND end<?",
