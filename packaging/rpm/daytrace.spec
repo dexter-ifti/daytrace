@@ -3,6 +3,7 @@ Version: 0.2.0
 Release: 0.1.rc1%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
+URL: https://github.com/dexter-ifti/daytrace
 Source0: daytrace-%{version}.tar.gz
 BuildArch: noarch
 BuildRequires: python3 >= 3.12
@@ -12,7 +13,9 @@ Requires: python3-cairo
 Requires: gtk4
 Requires: libadwaita >= 1.4
 Requires: systemd
-Recommends: gnome-shell
+Requires: tzdata
+Suggests: gnome-shell >= 49
+Suggests: openssh-clients
 
 %description
 Private foreground and wrapped agent activity timelines for GNOME.

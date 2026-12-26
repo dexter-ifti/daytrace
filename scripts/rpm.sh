@@ -11,5 +11,5 @@ tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owne
     --exclude=__pycache__ --transform="s,^,daytrace-$version/," -cf - \
     LICENSE src/daytrace extensions/gnome-shell packaging scripts/install.py |
     gzip -n > "$top/SOURCES/daytrace-$version.tar.gz"
-rpmbuild "$@" --define "_topdir $top" --define "use_source_date_epoch_as_buildtime 1" --define "clamp_mtime_to_source_date_epoch 1" --define "_buildhost localhost" -ba packaging/rpm/daytrace.spec
+rpmbuild --define "_topdir $top" --define "use_source_date_epoch_as_buildtime 1" --define "clamp_mtime_to_source_date_epoch 1" --define "_buildhost localhost" -ba packaging/rpm/daytrace.spec
 cp "$top"/RPMS/noarch/daytrace-$version-*.rpm "$top"/SRPMS/daytrace-$version-*.rpm dist/
