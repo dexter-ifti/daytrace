@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "daytrace"
-version = "0.1.0rc1"
+dynamic = ["version"]
 description = "Private desktop and coding agent timelines"
 requires-python = ">=3.12"
 license = {text = "MIT"}
@@ -31,3 +31,6 @@ source = ["daytrace"]
 patch = ["subprocess"]
 parallel = true
 sigterm = true
+
+[tool.setuptools.dynamic]
+version = {attr = "daytrace.__version__"}

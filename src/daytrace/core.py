@@ -44,6 +44,7 @@ class State(StrEnum):
 DEFAULTS = {
     "enabled": False,
     "automatic_backups": False,
+    "onboarded": False,
     "titles": False,
     "timeout": 300,
     "retention": 90,

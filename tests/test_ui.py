@@ -82,3 +82,31 @@ def test_close_pending():
         check=True,
         timeout=30,
     )
+
+
+@pytest.mark.skipif(not os.getenv("DISPLAY"), reason="Run under Xvfb")
+def test_first_run(service):
+    from daytrace.ipc import request
+    from daytrace.ui.app import Adw, GLib, Gtk, Window
+
+    service()
+    app = Adw.Application(application_id="io.github.daytrace.Welcome")
+    app.register()
+    win = Window(app, False)
+    win.present()
+    deadline = time.monotonic() + 5
+    while not win.welcomed:
+        GLib.MainContext.default().iteration(False)
+        assert time.monotonic() < deadline
+    dialog = next(
+        w
+        for w in Gtk.Window.get_toplevels()
+        if isinstance(w, Adw.MessageDialog) and w.get_transient_for() == win
+    )
+    dialog.response("yes")
+    while not win.pause.get_sensitive():
+        GLib.MainContext.default().iteration(False)
+        assert time.monotonic() < deadline
+    assert not request("status")["settings"]["enabled"]
+    assert win.data["settings"]["onboarded"]
+    win.close()

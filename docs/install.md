@@ -46,3 +46,11 @@ systemctl --user daemon-reload
 ```
 
 For headless installations skip the first command and use the same --headless option on removal. For RPM installations replace the Python removal step with `dnf remove daytrace`. Log out and back in. Uninstallation preserves data. For a local upgrade uninstall from the original checkout before installing a newer version. A different file at a target path stops installation or removal to protect local changes.
+
+## Upgrading to 0.2
+
+Exit the UI and stop the user service. Keep a private offline copy of the data directory before migrating. Remove the 0.1 local install using its original checkout. It predates file manifests. Install 0.2 as above. Consent is preserved. Opening the new database upgrades its schema. Do not open it with an older binary.
+
+For subsequent local upgrades from a manifest-based install use `python3 scripts/install.py --upgrade` in the same installation mode. This checks previous file hashes and replaces program files individually. If the layout has removed files, use the matching old uninstaller first. Removal preserves settings, history, backups, hook configurations and exports. Remove optional hooks before uninstalling. Never mix RPM and user installations.
+
+A paused first run offers a guide. Acknowledging it does not start collection. Reopen it from Settings. Run `daytrace doctor` for dependency guidance. SFTP is optional. The browser experiment is not installed.

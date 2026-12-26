@@ -1,9 +1,9 @@
 Name: daytrace
-Version: 0.1.0
+Version: 0.2.0
 Release: 0.1.rc1%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
-Source0: daytrace-0.1.0.tar.gz
+Source0: daytrace-%{version}.tar.gz
 BuildArch: noarch
 BuildRequires: python3 >= 3.12
 Requires: python3 >= 3.12
@@ -35,3 +35,5 @@ Tracking is initially disabled.
 %{_datadir}/gnome-shell/extensions/daytrace@daytrace.local
 %{_datadir}/applications/io.github.daytrace.DayTrace.desktop
 %{_datadir}/icons/hicolor/scalable/apps/io.github.daytrace.DayTrace.svg
+%{_datadir}/icons/hicolor/symbolic/apps/io.github.daytrace.DayTrace-symbolic.svg
+%{_datadir}/metainfo/io.github.daytrace.DayTrace.metainfo.xml

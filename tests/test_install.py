@@ -6,6 +6,8 @@ import pytest
 
 
 def test_install(tmp_path):
+    from daytrace import __version__
+
     env = dict(
         os.environ,
         HOME=str(tmp_path),
@@ -15,8 +17,15 @@ def test_install(tmp_path):
     cmd = [sys.executable, "scripts/install.py"]
     subprocess.run(cmd, check=True, env=env)
     exe = tmp_path / ".local/bin/daytrace"
-    assert subprocess.check_output([exe, "--version"], env=env).strip() == b"0.1.0rc1"
+    assert subprocess.check_output([exe, "--version"], env=env).strip() == __version__.encode()
     assert not (tmp_path / "data").exists()
+    subprocess.run([*cmd, "--upgrade"], check=True, env=env)
+    original = exe.read_bytes()
+    exe.write_bytes(b"edited")
+    with pytest.raises(subprocess.CalledProcessError):
+        subprocess.run([*cmd, "--upgrade"], check=True, env=env)
+    assert exe.read_bytes() == b"edited"
+    exe.write_bytes(original)
     other = exe.parent / "keep"
     other.write_text("keep")
     subprocess.run([*cmd, "--uninstall"], check=True, env=env)

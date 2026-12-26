@@ -1,7 +1,11 @@
 """Build a private installation tree or install into ~/.local. No activation."""
 
 import argparse
+import hashlib
+import json
 import os
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +38,12 @@ runpy.run_module('{module}',run_name='__main__')
             (ROOT / "extensions/gnome-shell" / f).read_bytes(),
             0o644,
         )
+    for suffix, folder in [
+        (".metainfo.xml", "metainfo"),
+        ("-symbolic.svg", "icons/hicolor/symbolic/apps"),
+    ]:
+        file = ID + suffix
+        yield f"share/{folder}/{file}", (ROOT / "packaging/desktop" / file).read_bytes(), 0o644
     desktop = (ROOT / f"packaging/desktop/{ID}.desktop").read_text()
     if not system:
         desktop = desktop.replace("Exec=daytrace", f'Exec="{Path.home()}/.local/bin/daytrace"')
@@ -48,11 +58,46 @@ runpy.run_module('{module}',run_name='__main__')
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--system-root", type=Path, help="RPM staging directory")
-    parser.add_argument("--uninstall", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--uninstall", action="store_true")
+    modes.add_argument("--upgrade", action="store_true")
     parser.add_argument("--headless", action="store_true")
     args = parser.parse_args()
     prefix = args.system_root / "usr" if args.system_root else Path.home() / ".local"
+    if sys.version_info < (3, 12):  # noqa: UP036 - installer runs before package checks
+        raise SystemExit("DayTrace requires Python 3.12 or newer")
+    if not args.system_root and any(c in str(Path.home()) for c in '\\"%$`\n\r'):
+        raise SystemExit("Home path cannot be safely represented in a desktop launcher")
     entries = list(files(bool(args.system_root), args.headless))
+    manifest = prefix / "share/daytrace/installed.json"
+    previous = {}
+    if not args.system_root:
+        if manifest.is_symlink() or any(p.is_symlink() for p in manifest.parents):
+            raise SystemExit("Refusing linked installation path")
+        expected = {name: hashlib.sha256(body).hexdigest() for name, body, _ in entries}
+        if manifest.exists():
+            if not manifest.is_file() or manifest.stat().st_size > 65536:
+                raise SystemExit("Invalid installation manifest")
+            previous = json.loads(manifest.read_bytes())
+            if not isinstance(previous, dict) or not set(previous) <= set(expected):
+                raise SystemExit("Use matching installer mode or remove with original checkout")
+        if args.upgrade and not previous:
+            raise SystemExit("No manifest. Remove RC1 using its original installer first.")
+        entries.append(
+            ("share/daytrace/installed.json", json.dumps(expected, sort_keys=True).encode(), 0o600)
+        )
+
+    def upgrade_ok(name, target):
+        return (
+            args.upgrade
+            and target.is_file()
+            and target.stat().st_size <= 1048576
+            and (
+                target == manifest
+                or previous.get(name) == hashlib.sha256(target.read_bytes()).hexdigest()
+            )
+        )
+
     for name, body, _mode in entries:
         target = prefix / name
         if (
@@ -60,6 +105,7 @@ def main():
             or target.is_symlink()
             or (
                 target.exists()
+                and not upgrade_ok(name, target)
                 and (
                     not target.is_file()
                     or target.stat().st_size != len(body)
@@ -76,6 +122,11 @@ def main():
                 if parent == prefix or not parent.exists() or any(parent.iterdir()):
                     break
                 parent.rmdir()
+        elif args.upgrade and target.exists():
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as out:
+                os.fchmod(out.fileno(), mode)
+                out.write(body)
+            os.replace(out.name, target)
         elif not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as out:

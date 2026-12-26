@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.daytrace.DayTrace</id>
+  <name>DayTrace</name>
+  <developer id="io.github.daytrace"><name>DayTrace contributors</name></developer>
+  <summary>Explore foreground activity and coding sessions</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Inspect measured foreground activity, idle periods and explicitly wrapped coding processes on your own machine. Collection starts paused.</p>
+    <p>Explore a timeline, compare local dates and group applications by project. Desktop observations require the optional GNOME Shell extension.</p>
+  </description>
+  <launchable type="desktop-id">io.github.daytrace.DayTrace.desktop</launchable>
+  <provides><binary>daytrace</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.2.0rc1" date="2026-12-26" type="development"/></releases>
+</component>

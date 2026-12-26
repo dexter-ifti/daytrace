@@ -90,6 +90,7 @@ class Window(Adw.ApplicationWindow):
         self.pool = ThreadPoolExecutor(1)
         self.client = Client(demo)
         self.closed = False
+        self.welcomed = False
         self.serial = 0
         self.pending_read = None
         self.startup_status = None
@@ -328,6 +329,43 @@ class Window(Adw.ApplicationWindow):
             self.scroll.set_child(page)
             return
         self.render()
+        if (
+            not self.demo
+            and not self.welcomed
+            and not self.data["settings"]["onboarded"]
+            and not self.data["settings"]["enabled"]
+        ):
+            self.welcomed = True
+            self.welcome()
+
+    def welcome(self):
+        self.form(
+            "Welcome to DayTrace",
+            [
+                (
+                    "Tracking starts paused. Enable when ready and use Pause in the header or top panel at any time.",
+                    None,
+                ),
+                (
+                    "Foreground app IDs, idle periods and wrapped process lifetimes stay in your local XDG data folder under daytrace/history.sqlite. Titles default off. No keystrokes, prompts or command output.",
+                    None,
+                ),
+                (
+                    "For desktop activity enable daytrace@daytrace.local in GNOME Extensions. Review exclusions and retention in Settings.",
+                    None,
+                ),
+                (
+                    "For coding sessions use daytrace run --agent NAME -- COMMAND. Review optional hooks with daytrace integrations doctor.",
+                    None,
+                ),
+                (
+                    "Remote imports require an explicit transfer. Browser attribution is experimental and unavailable in this build.",
+                    None,
+                ),
+            ],
+            lambda: self.load("configure", key="onboarded", value=True),
+            "Got it",
+        )
 
     def form(self, title, fields, save=None, accept="Save"):
         dialog = Adw.MessageDialog(transient_for=self, heading=title, modal=True)
@@ -1076,6 +1114,7 @@ class Window(Adw.ApplicationWindow):
             )
         )
         c = self.section("About DayTrace")
+        c.append(button("Getting started", self.welcome))
         c.append(line("Version", __version__, "GNOME collector · " + self.data["collector"]))
         c.append(text("Local only · No accounts or telemetry", "dim-label"))
 

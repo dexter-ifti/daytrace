@@ -23,7 +23,9 @@ def doctor():
         gi.require_version("Adw", "1")
         gi.require_version("Gtk", "4.0")
         gi.require_foreign("cairo")
-        ui = True
+        from gi.repository import Adw
+
+        ui = (Adw.get_major_version(), Adw.get_minor_version()) >= (1, 4)
     except (ImportError, ValueError):
         ui = False
     shell = shutil.which("gnome-shell")
@@ -42,6 +44,16 @@ def doctor():
     return {
         "python": platform.python_version(),
         "gtk4_adwaita": ui,
+        "sftp_available": bool(shutil.which("sftp")),
+        "guidance": [
+            msg
+            for ok, msg in [
+                (ui, "Install GTK4, Libadwaita 1.4+ and PyGObject with Cairo for desktop views."),
+                (target, "Desktop collection requires supported GNOME Shell on Wayland."),
+                (live, "Start the user service with daytrace service start."),
+            ]
+            if not ok
+        ],
         "sqlite": sqlite3.sqlite_version,
         "session": os.getenv("XDG_SESSION_TYPE", "unknown"),
         "shell": version,

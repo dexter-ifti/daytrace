@@ -6,5 +6,5 @@ Exec=daytrace ui
 Icon=io.github.daytrace.DayTrace
 Terminal=false
 Categories=Utility;GTK;
-Keywords=activity;time;agent;
+Keywords=activity;time;agent;timeline;projects;privacy;
 StartupNotify=true
