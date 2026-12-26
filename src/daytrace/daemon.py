@@ -11,7 +11,7 @@ from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
 from .preferences import category, configure, rule
 from .privacy import delete, history
-from .projects import assign, project
+from .projects import assign, assign_agent, project
 from .storage import Store, mono, now, require
 from .transfer import portable, receive
 
@@ -55,6 +55,8 @@ class Service:
             return category(s, **d)
         if op == "project":
             return project(s, **d)
+        if op == "assign_agent":
+            return assign_agent(s, **d)
         if op == "assign":
             return assign(s, **d)
         if op == "agent":

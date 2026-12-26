@@ -16,7 +16,7 @@ class Demo:
         self.api = Service(s)
         with s.db:
             s.set("enabled", True)
-            s.db.execute("INSERT INTO projects VALUES('DayTrace','/projects/daytrace')")
+            s.db.execute("INSERT INTO projects(name,path) VALUES('DayTrace','/projects/daytrace')")
             for i in range(8):
                 start = midnight(date.today() - timedelta(days=i))
                 minute = 8 * 60 + 24 + i * 3

@@ -640,6 +640,11 @@ class Window(Adw.ApplicationWindow):
             (f"{stamp(r['start'])} – {stamp(r['end'])} · {duration(r['end'] - r['start'])}", None)
         ]
         if "agent" in r:
+            project = dropdown(
+                ["Unassigned", *[p["name"] for p in self.data["projects"]]], r["project"]
+            )
+            if r["origin"] == "local":
+                fields.append(("Assign project", project))
             markers = ", ".join(clock(e["at"]) + " " + e["state"] for e in r["markers"])
             self.form(
                 r["agent"],
@@ -650,6 +655,15 @@ class Window(Adw.ApplicationWindow):
                         None,
                     )
                 ],
+                (
+                    lambda: self.load(
+                        "assign_agent",
+                        id=r["id"],
+                        project=choice(project) if project.get_selected() else None,
+                    )
+                )
+                if r["origin"] == "local"
+                else None,
             )
         elif r["app"]:
             self.edit_rule(r, True, fields)
@@ -706,12 +720,28 @@ class Window(Adw.ApplicationWindow):
     def projects(self):
         def edit(r):
             name = Gtk.Entry(text=r.get("name", ""))
-            path = Gtk.Entry(text=r.get("path") or "")
+            path = Gtk.Entry(text=" | ".join(r.get("directories", []) or [r.get("path") or ""]))
+            description = Gtk.Entry(text=r.get("description", ""))
+            color = Gtk.Entry(text=r.get("color", "#3584e4"))
+            archived = Gtk.CheckButton(active=bool(r.get("archived")))
             self.form(
                 "Project",
-                [("Name", name), ("Approved absolute directory (optional)", path)],
+                [
+                    ("Name", name),
+                    ("Description", description),
+                    ("Color (#RRGGBB)", color),
+                    ("Absolute directories separated by |", path),
+                    ("Archived", archived),
+                ],
                 lambda: self.load(
-                    "project", name=name.get_text(), path=path.get_text() or None, old=r.get("name")
+                    "project",
+                    name=name.get_text(),
+                    path=None,
+                    extra=[x.strip() for x in path.get_text().split("|") if x.strip()],
+                    description=description.get_text(),
+                    color=color.get_text(),
+                    archived=archived.get_active(),
+                    old=r.get("name"),
                 ),
             )
 
@@ -721,7 +751,21 @@ class Window(Adw.ApplicationWindow):
         )
         if not self.data["projects"]:
             c.append(text("Create a project to group related activity.", "dim-label"))
+        from collections import defaultdict
+
+        grouped = defaultdict(list)
+        for r in self.data["human"] + self.data["sessions"]:
+            grouped[r["project"]].append(r)
         for p in self.data["projects"]:
+            dot = text("●")
+            dot.set_markup(f'<span foreground="{p["color"]}">●</span>')
+            row = line(
+                ("Archived · " if p["archived"] else "") + p["name"],
+                duration(p["weekly"]) + " · last 7 days",
+                p["description"] or "No description",
+            )
+            row.prepend(dot)
+            c.append(row)
             c.append(
                 line(
                     p["name"],
@@ -730,7 +774,7 @@ class Window(Adw.ApplicationWindow):
                     lambda p=p: edit(p),
                 )
             )
-            for r in self.data["human"] + self.data["sessions"]:
+            for r in grouped[p["name"]][:12]:
                 if r["project"] == p["name"]:
                     c.append(
                         line(

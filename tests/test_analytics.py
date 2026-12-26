@@ -105,3 +105,33 @@ def test_patterns():
     assert sum(r["overlap"] for r in p["days"].values()) == 750
     assert list(trends(p["days"], "Month", "A").values()) == [1200, 500]
     assert sum(p["weekdays"]) == 1700
+
+
+def test_project_aliases(store, tmp_path):
+    import uuid
+
+    import pytest
+
+    from daytrace.agents import handle
+    from daytrace.core import Error
+    from daytrace.projects import assign_agent
+
+    real = tmp_path / "real"
+    real.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(real)
+    project(store, "P", str(alias), extra=["/other"])
+    with pytest.raises(Error):
+        project(store, "duplicate", str(real))
+    sid = str(uuid.uuid4())
+    handle(store, dict(id=sid, state="start", agent="demo", project=None, directory=str(real)), 1)
+    project(store, "New", str(real), "P", archived=True)
+    assert store.scalar("select project from sessions") == "New"
+    assign_agent(store, sid, None)
+    assert store.scalar("select source from sessions") == "manual"
+    handle(
+        store,
+        dict(id=str(uuid.uuid4()), state="start", agent="demo", project=None, directory=str(real)),
+        10,
+    )
+    assert store.scalar("select count(project) from sessions") == 0

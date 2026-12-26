@@ -31,9 +31,9 @@ def handle(s: Store, d: dict, at: int):
             matches = [
                 (len(path), name)
                 for path, name in s.db.execute(
-                    "SELECT path,name FROM projects WHERE path IS NOT NULL"
+                    "SELECT directories.path,name FROM directories JOIN projects USING(name) WHERE archived=0 AND directories.path IS NOT NULL"
                 )
-                if directory.is_relative_to(path)
+                if directory.resolve().is_relative_to(path)
             ]
             if matches:
                 project, source = max(matches)[1], "directory"

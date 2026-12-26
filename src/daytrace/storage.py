@@ -68,8 +68,10 @@ class Store:
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         version = self.scalar("PRAGMA user_version")
-        require(version in (0, 1, 2))
+        require(version in (0, 1, 2, 3))
         with self.db:
+            if version:
+                self.db.execute("BEGIN")
             if not version:
                 self.db.executescript(SCHEMA)
                 self.defaults()
@@ -81,6 +83,17 @@ class Store:
                 self.db.execute("""CREATE TRIGGER app_state AFTER INSERT ON activity WHEN new.app IS NOT NULL AND new.state!='active'
                     BEGIN UPDATE activity SET state='active' WHERE id=new.id; END""")
                 self.db.execute("PRAGMA user_version=2")
+            if version < 3:
+                self.db.execute("ALTER TABLE projects ADD COLUMN color TEXT DEFAULT '#3584e4'")
+                self.db.execute("ALTER TABLE projects ADD COLUMN description TEXT DEFAULT ''")
+                self.db.execute("ALTER TABLE projects ADD COLUMN archived INTEGER DEFAULT 0")
+                self.db.execute(
+                    "CREATE TABLE directories(path TEXT PRIMARY KEY,name TEXT REFERENCES projects(name) ON UPDATE CASCADE ON DELETE CASCADE)"
+                )
+                self.db.execute(
+                    "INSERT INTO directories SELECT path,name FROM projects WHERE path IS NOT NULL"
+                )
+                self.db.execute("PRAGMA user_version=3")
             self.db.execute("DELETE FROM activity WHERE start=end")
             require(
                 not self.scalar("""SELECT EXISTS(SELECT 1 FROM
@@ -182,7 +195,8 @@ class Store:
             if state == State.ACTIVE:
                 self.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,))
                 category, project, excluded = self.db.execute(
-                    "SELECT category,project,excluded FROM apps WHERE app=?", (app,)
+                    "SELECT category,CASE WHEN archived=0 THEN project END,excluded FROM apps LEFT JOIN projects ON project=name WHERE app=?",
+                    (app,),
                 ).fetchone()
                 if excluded:
                     state = State.EXCLUDED

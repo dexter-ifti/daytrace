@@ -193,8 +193,17 @@ def report(s: Store, first: str, last: str):
         by_app[r["project"]].append(r)
     for r in g:
         by_agent[r["project"]].append(r)
+    directories: dict = defaultdict(list)
+    for path, name in s.db.execute("SELECT path,name FROM directories ORDER BY rowid"):
+        directories[name].append(path)
+    weekly: dict = defaultdict(int)
+    for r in activity(s, week[0], b):
+        if r["app"]:
+            weekly[r["project"]] += r["end"] - r["start"]
     for p in projects:
         name = p["name"]
+        p["directories"] = directories[name]
+        p["weekly"] = weekly[name]
         p.update(metrics(by_app[name], by_agent[name]))
     if dense:
         lookup = {p["name"]: p for p in projects}
