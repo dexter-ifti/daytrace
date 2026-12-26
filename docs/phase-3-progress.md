@@ -13,7 +13,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 8. Validate CI and artifact assembly
 - [x] 9. Record upgrade, migration and desktop test boundaries
 - [x] 10. Audit history, contents, version and checksums
-- [ ] 11. Confirm owner, visibility, clean HEAD, successful builds and tests before push. Verify public prerelease, downloads and hashes
+- [x] 11. Confirm owner, visibility, clean HEAD, successful builds and tests before push. Verify public prerelease, downloads and hashes
 - [ ] 12. Prepare tester handoff
 
 ## 0. Baseline
@@ -67,3 +67,5 @@ RC2 wheel, sdist, ZIP, guide and DEB built. Checked SHA256SUMS, desktop validati
 [Private staging run](https://github.com/dexter-ifti/daytrace/actions/runs/52007669968) used Fedora 44 and Ubuntu 26.04 x86_64 containers. Both native package managers resolved dependencies, installed, removed and reinstalled RC2. Both passed staged desktop validation, paused default and direct daemon checks. No systemd login or real Shell observed. Local coverage with branches was 86% with 54 tests. Created the compatibility label. Rechecked guide destinations before tagging.
 
 Staging bundle hashes, RPM digests, extracted Python trees and Shell files matched. Gitleaks reported no findings for the extracted bundle. Used versioned release filenames with simple punctuation for stable download links. Debian control metadata retains the prerelease tilde and Shell metadata retains the original UUID.
+
+[Tagged build](https://github.com/dexter-ifti/daytrace/actions/runs/52007936271) passed at 6a9edbe. Published [RC2](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.2) on the existing public repository. Confirmed anonymous page access, prerelease status, all eight attachments byte-for-byte, seven checksum entries and README contents. Enabled private vulnerability reporting. Follow-up CI pins replace deprecated Node 20 action versions for future builds. The tagged artifacts are unchanged.
