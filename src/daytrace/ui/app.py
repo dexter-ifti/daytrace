@@ -1,0 +1,629 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+
+from .. import __version__
+from ..core import Error, log
+from ..ipc import request
+from .widgets import (
+    COLORS,
+    Adw,
+    Gdk,
+    GLib,
+    Gtk,
+    box,
+    button,
+    card,
+    choice,
+    clock,
+    dropdown,
+    duration,
+    line,
+    text,
+    timeline,
+)
+
+PAGES = ["Overview", "Timeline", "Applications", "AI Agents", "Projects", "Insights", "Settings"]
+ICONS = [
+    "view-grid-symbolic",
+    "view-list-symbolic",
+    "application-x-executable-symbolic",
+    "utilities-terminal-symbolic",
+    "folder-symbolic",
+    "starred-symbolic",
+    "preferences-system-symbolic",
+]
+
+
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app, demo):
+        super().__init__(application=app, title="DayTrace", default_width=1120, default_height=830)
+        self.demo = demo
+        self.pool = ThreadPoolExecutor(1)
+        self.preview = None
+        self.serial = 0
+        self.day = date.today()
+        self.page = 0
+        self.data = {}
+        self.filter = "All"
+        self.count = 40
+        self.split = Adw.OverlaySplitView(min_sidebar_width=194, max_sidebar_width=216)
+        side = box(spacing=0)
+        side.add_css_class("sidebar")
+        head = Adw.HeaderBar(show_end_title_buttons=False)
+        head.set_title_widget(text("DayTrace", "title-3"))
+        side.append(head)
+        self.nav = Gtk.ListBox(css_classes=["navigation-sidebar"], vexpand=True)
+        for i, title in enumerate(PAGES):
+            row = box(True, 14, 9)
+            row.append(Gtk.Image.new_from_icon_name(ICONS[i]))
+            row.append(text(title))
+            self.nav.append(row)
+        self.nav.select_row(self.nav.get_row_at_index(0))
+        self.nav.connect("row-selected", lambda _, r: self.show_page(r.get_index()) if r else None)
+        side.append(self.nav)
+        self.health = text("Demo data" if demo else "Connecting…", "dim-label caption")
+        foot = box(pad=18)
+        foot.append(self.health)
+        side.append(foot)
+        self.split.set_sidebar(side)
+        body = box(spacing=0)
+        header = Adw.HeaderBar()
+        header.pack_start(button("Toggle sidebar", self.toggle, "sidebar-show-symbolic"))
+        controls = box(True, 0, css="linked")
+        controls.append(
+            button("Previous date", lambda: self.shift(-1), "go-previous-symbolic", style="")
+        )
+        self.datebutton = button("Choose date", self.calendar, style="")
+        controls.append(self.datebutton)
+        controls.append(button("Next date", lambda: self.shift(1), "go-next-symbolic", style=""))
+        header.set_title_widget(controls)
+        header.pack_end(button("Refresh", self.load, "view-refresh-symbolic"))
+        self.pause = button("Tracking", self.toggle_tracking, style="pill")
+        header.pack_end(self.pause)
+        body.append(header)
+        if demo:
+            body.append(Adw.Banner(title="Demo mode · Synthetic data only", revealed=True))
+        self.scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        body.append(self.scroll)
+        self.split.set_content(body)
+        self.overlay = Adw.ToastOverlay(child=self.split)
+        self.set_content(self.overlay)
+        self.set_size_request(480, 420)
+        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 800px"))
+        bp.add_setter(self.split, "collapsed", True)
+        self.add_breakpoint(bp)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self.key)
+        self.add_controller(keys)
+        self.connect("close-request", self.close_pool)
+        self.load()
+
+    def close_pool(self, *_):
+        self.pool.shutdown(wait=False, cancel_futures=True)
+        return False
+
+    def key(self, _, key, code, state):
+        if state & Gdk.ModifierType.CONTROL_MASK:
+            if Gdk.KEY_1 <= key <= Gdk.KEY_7:
+                self.navigate(key - Gdk.KEY_1)
+            elif key == Gdk.KEY_r:
+                self.load()
+            elif key == Gdk.KEY_Left:
+                self.shift(-1)
+            elif key == Gdk.KEY_Right:
+                self.shift(1)
+            else:
+                return False
+            return True
+        return False
+
+    def toggle(self):
+        self.split.set_show_sidebar(not self.split.get_show_sidebar())
+
+    def navigate(self, i):
+        self.nav.select_row(self.nav.get_row_at_index(i))
+
+    def show_page(self, i):
+        self.page = i
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(False)
+        self.count = 40
+        if self.data:
+            self.render()
+
+    def shift(self, n):
+        self.day += timedelta(days=n)
+        self.load()
+
+    def calendar(self):
+        pop = Gtk.Popover()
+        pop.set_parent(self.datebutton)
+        cal = Gtk.Calendar()
+        cal.select_day(
+            GLib.DateTime.new_local(self.day.year, self.day.month, self.day.day, 12, 0, 0)
+        )
+
+        def select(*_):
+            self.day = date.fromisoformat(cal.get_date().format("%Y-%m-%d"))
+            pop.popdown()
+            self.load()
+
+        cal.connect("day-selected", select)
+        pop.set_child(cal)
+        pop.connect("closed", lambda *_: pop.unparent())
+        pop.popup()
+
+    def call(self, op, **kw):
+        if self.demo:
+            from .demo import Demo
+
+            if self.preview is None:
+                self.preview = Demo()
+            return self.preview.call(op, **kw)
+        return request(op, **kw)
+
+    def toggle_tracking(self):
+        if self.data["settings"]["enabled"]:
+            self.load("pause")
+        else:
+            self.form(
+                "Enable tracking?",
+                [
+                    (
+                        "Record foreground application IDs, idle time and wrapped agent metadata. Titles follow your settings.",
+                        None,
+                    )
+                ],
+                lambda: self.load("resume"),
+                "Enable",
+            )
+
+    def load(self, op=None, **kw):
+        self.serial += 1
+        serial = self.serial
+        day = str(self.day)
+        self.datebutton.set_label(
+            ("Today · " if self.day == date.today() else "") + self.day.strftime("%b %-d, %Y")
+        )
+        self.pause.set_sensitive(False)
+        if not self.data:
+            self.scroll.set_child(
+                Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            )
+
+        def work():
+            if op:
+                self.call(op, **kw)
+            return self.call("report", first=day, last=day)
+
+        def finish(f):
+            if serial != self.serial:
+                return
+            try:
+                self.data = f.result()
+            except Exception as e:
+                log("load_failed", e)
+                msg = (
+                    str(e)
+                    if isinstance(e, Error)
+                    else "Could not complete request. Check your entries."
+                )
+                if self.data and op:
+                    self.overlay.add_toast(Adw.Toast(title=msg))
+                    self.pause.set_sensitive(True)
+                    return
+                self.data = {}
+                page = Adw.StatusPage(
+                    title="DayTrace unavailable",
+                    description=msg,
+                    icon_name="dialog-warning-symbolic",
+                )
+                page.set_child(button("Try again", self.load, style="suggested-action"))
+                self.scroll.set_child(page)
+                return
+            self.render()
+
+        self.pool.submit(work).add_done_callback(
+            lambda f: GLib.idle_add(finish, f, priority=GLib.PRIORITY_DEFAULT)
+        )
+
+    def form(self, title, fields, save=None, accept="Save"):
+        dialog = Adw.MessageDialog(transient_for=self, heading=title, modal=True)
+        content = box()
+        for name, widget in fields:
+            t = Gtk.Label(label=name, wrap=True, xalign=0)
+            content.append(t)
+            if widget is not None:
+                widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
+                content.append(widget)
+        dialog.set_extra_child(content)
+        dialog.add_response("cancel", "Cancel" if save else "Close")
+        if save:
+            dialog.add_response("yes", accept)
+            dialog.set_response_appearance(
+                "yes",
+                Adw.ResponseAppearance.DESTRUCTIVE
+                if accept == "Delete"
+                else Adw.ResponseAppearance.SUGGESTED,
+            )
+            dialog.connect("response", lambda _, r: save() if r == "yes" else None)
+        dialog.present()
+
+    def section(self, title, action=None, parent=None):
+        frame, inside = card(title, action)
+        (parent or self.body).append(frame)
+        return inside
+
+    def render(self):
+        d = self.data
+        enabled = d["settings"]["enabled"]
+        self.health.set_label("Demo · Synthetic" if self.demo else "Desktop " + d["collector"])
+        self.pause.set_label("Pause" if enabled else "Enable")
+        self.pause.set_sensitive(True)
+        if enabled:
+            self.pause.remove_css_class("suggested-action")
+        else:
+            self.pause.add_css_class("suggested-action")
+        self.body = box(spacing=18, pad=24)
+        self.body.append(text(PAGES[self.page], "title-1"))
+        if self.page == 0:
+            if not self.demo and (not enabled or d["collector"] != "connected"):
+                self.body.append(
+                    text(
+                        "Tracking paused"
+                        if not enabled
+                        else "Desktop offline · Check the GNOME extension",
+                        "warning",
+                    )
+                )
+            grid = Gtk.FlowBox(
+                selection_mode=Gtk.SelectionMode.NONE,
+                homogeneous=True,
+                min_children_per_line=2,
+                max_children_per_line=4,
+                column_spacing=6,
+                row_spacing=6,
+            )
+            for i, (key, name) in enumerate(
+                [
+                    ("active", "Active time"),
+                    ("idle", "Idle time"),
+                    ("agents", "Agent coverage"),
+                    ("overlap", "Overlap"),
+                ]
+            ):
+                frame = box(css="card")
+                inner = box(pad=16)
+                frame.append(inner)
+                inner.append(text(name, "dim-label"))
+                inner.append(
+                    text(
+                        duration(d["summary"][key]),
+                        "title-1 " + ["accent", "", "success", "accent"][i],
+                    )
+                )
+                grid.insert(frame, -1)
+            self.body.append(grid)
+        if self.page in (0, 1):
+            c = self.section(
+                "Activity timeline",
+                button("Explore", lambda: self.navigate(1), "go-next-symbolic")
+                if not self.page
+                else None,
+            )
+            c.append(timeline(d, self.event))
+        if self.page == 0:
+            pair = Gtk.FlowBox(
+                selection_mode=Gtk.SelectionMode.NONE,
+                homogeneous=True,
+                min_children_per_line=1,
+                max_children_per_line=2,
+                column_spacing=12,
+                row_spacing=12,
+            )
+            self.body.append(pair)
+            for kind, title in [("apps", "Top applications"), ("categories", "Categories")]:
+                c = self.section(title, parent=pair)
+                items = d["summary"][kind]
+                if not items:
+                    c.append(text("No activity recorded", "dim-label"))
+                for k, v in list(items.items())[:5]:
+                    amount = v["duration"] if kind == "apps" else v
+                    row = line(k, duration(amount))
+                    if kind == "categories":
+                        dot = text("●")
+                        dot.set_markup(
+                            f'<span foreground="{COLORS[(d["categories"].index(k) - 1) % 7]}">●</span>'
+                        )
+                        row.prepend(dot)
+                    else:
+                        row.prepend(
+                            Gtk.Image.new_from_icon_name(
+                                k.removesuffix(".desktop")
+                                if Gtk.IconTheme.get_for_display(self.get_display()).has_icon(
+                                    k.removesuffix(".desktop")
+                                )
+                                else {
+                                    "Builder": "text-editor-symbolic",
+                                    "Console": "utilities-terminal-symbolic",
+                                    "Firefox": "web-browser-symbolic",
+                                    "Slack": "mail-unread-symbolic",
+                                    "Files": "folder-symbolic",
+                                }.get(k, "application-x-executable-symbolic")
+                            )
+                        )
+                    c.append(row)
+        if self.page in (0, 1, 3):
+            self.events()
+        if self.page == 2:
+            self.applications()
+        if self.page == 4:
+            self.projects()
+        if self.page == 5:
+            self.insights()
+        if self.page == 6:
+            self.settings()
+        self.scroll.set_child(
+            Adw.Clamp(child=self.body, maximum_size=1080, tightening_threshold=880)
+        )
+
+    def events(self):
+        d = self.data
+        items = d["sessions"].copy()
+        if self.page == 1:
+            filters = ["All", "Human", "Agents", "Idle", *d["categories"]]
+            menu = dropdown(filters, self.filter)
+
+            def change(*_):
+                self.filter = choice(menu)
+                self.render()
+
+            menu.connect("notify::selected", change)
+            c = self.section("Events", menu)
+            if self.filter != "Agents":
+                if self.filter != "All":
+                    items = []
+                items.extend(
+                    r
+                    for r in d["human"]
+                    if self.filter in ("All", "Human", r["category"])
+                    or self.filter == "Idle"
+                    and not r["app"]
+                )
+        else:
+            c = self.section("Recent agent sessions" if not self.page else "Process lifetimes")
+            if self.page:
+                c.append(
+                    Gtk.Label(
+                        label="Wrapper time includes waits. Inference is unknown. Only explicit wait pairs are measured.",
+                        wrap=True,
+                        xalign=0,
+                    )
+                )
+        if not items:
+            c.append(text("No matching events", "dim-label"))
+        items.sort(key=lambda r: (r.get("status") == "running", r["start"]), reverse=True)
+        for r in items[: self.count if self.page else 3]:
+            info = r["status"] + " · " + r["origin"] if "agent" in r else r["category"] or "Idle"
+            name = r.get("agent") or r.get("app") or "Idle"
+            c.append(
+                line(
+                    name,
+                    duration(r["end"] - r["start"]),
+                    f"{clock(r['start'])} – {clock(r['end'])}  ·  {info}  ·  {r['project'] or 'Unassigned'}",
+                    lambda r=r: self.event(r),
+                )
+            )
+        if self.page and len(items) > self.count:
+
+            def more():
+                self.count += 40
+                self.render()
+
+            c.append(button("Show more", more))
+
+    def event(self, r):
+        fields = [
+            (f"{clock(r['start'])} – {clock(r['end'])} · {duration(r['end'] - r['start'])}", None)
+        ]
+        if "agent" in r:
+            markers = ", ".join(clock(e["at"]) + " " + e["state"] for e in r["markers"])
+            self.form(
+                r["agent"],
+                fields
+                + [
+                    (
+                        f"{r['status']} · exit {r['code'] if r['code'] is not None else 'unknown'} · {r['origin']}\nWaiting  {duration(r['waiting'])}\n{r['project'] or 'Unassigned'} · {r['source'] or 'unknown'}\n{r['id']}\n{markers[:300]}",
+                        None,
+                    )
+                ],
+            )
+        elif r["app"]:
+            self.edit_rule(r, True, fields)
+        else:
+            self.form("Idle", fields)
+
+    def edit_rule(self, r, manual=False, fields=None):
+        fields = fields or []
+        app = Gtk.Entry(text=r.get("app", ""))
+        if not r:
+            fields.append(("Application ID", app))
+        if r.get("title"):
+            fields.append((r["title"], None))
+        cat = dropdown(self.data["categories"], r.get("category"))
+        project = dropdown(
+            ["Unassigned"] + [p["name"] for p in self.data["projects"]], r.get("project")
+        )
+        fields.extend([("Category", cat), ("Project · " + (r.get("source") or "unknown"), project)])
+        exclude = Gtk.CheckButton(active=bool(r.get("excluded")))
+        if not manual:
+            fields.append(("Exclude from future collection", exclude))
+
+        def save():
+            args = dict(
+                category=choice(cat), project=choice(project) if project.get_selected() else None
+            )
+            if manual:
+                self.load("assign", id=r["id"], **args)
+            else:
+                self.load("rule", app=app.get_text(), excluded=exclude.get_active(), **args)
+
+        self.form(r.get("app", "New rule"), fields, save)
+
+    def applications(self):
+        c = self.section("Usage and future rules", button("New rule", lambda: self.edit_rule({})))
+        d = self.data
+        rules = {r["app"]: r for r in d["rules"]}
+        for k in dict.fromkeys([*d["summary"]["apps"], *rules]):
+            r = rules[k]
+            v = d["summary"]["apps"].get(k, {"duration": 0, "runs": 0})
+            prev = d["previous"]["apps"].get(k, {}).get("duration", 0)
+            c.append(
+                line(
+                    k,
+                    duration(v["duration"]),
+                    f"{v['runs']} runs · Previous day {duration(prev)} · "
+                    + ("Excluded" if r["excluded"] else r["category"]),
+                    lambda r=r: self.edit_rule(r),
+                )
+            )
+        if not rules:
+            c.append(text("No applications yet", "dim-label"))
+
+    def projects(self):
+        def edit(r):
+            name = Gtk.Entry(text=r.get("name", ""))
+            path = Gtk.Entry(text=r.get("path") or "")
+            self.form(
+                "Project",
+                [("Name", name), ("Approved absolute directory (optional)", path)],
+                lambda: self.load(
+                    "project", name=name.get_text(), path=path.get_text() or None, old=r.get("name")
+                ),
+            )
+
+        c = self.section(
+            "Daily project activity",
+            button("New project", lambda: edit({}), style="suggested-action"),
+        )
+        if not self.data["projects"]:
+            c.append(text("Create a project to group related activity.", "dim-label"))
+        for p in self.data["projects"]:
+            c.append(
+                line(
+                    p["name"],
+                    duration(p["active"]),
+                    f"Agents {duration(p['agents'])} · Overlap {duration(p['overlap'])} · {p['path'] or 'No directory'}",
+                    lambda p=p: edit(p),
+                )
+            )
+            for r in self.data["human"] + self.data["sessions"]:
+                if r["project"] == p["name"]:
+                    c.append(
+                        line(
+                            "    " + clock(r["start"]) + "   " + (r.get("agent") or r.get("app")),
+                            duration(r["end"] - r["start"]),
+                            action=lambda r=r: self.event(r),
+                        )
+                    )
+
+    def insights(self):
+        d = self.data
+        s = d["summary"]
+        c = self.section("Seven days · Active time")
+        peak = max(x["active"] for x in d["week"]) or 1
+        for i, v in enumerate(d["week"]):
+            row = box(True)
+            row.append(text((self.day - timedelta(days=6 - i)).strftime("%a %d")))
+            row.append(
+                Gtk.ProgressBar(fraction=v["active"] / peak, hexpand=True, valign=Gtk.Align.CENTER)
+            )
+            row.append(text(duration(v["active"])))
+            c.append(row)
+        c = self.section("Compared with previous day")
+        for k in ("active", "idle", "agents", "overlap"):
+            c.append(
+                line(k.capitalize(), duration(s[k]), "Previous  " + duration(d["previous"][k]))
+            )
+        c.append(
+            line(
+                "Application switches",
+                str(s["switches"]),
+                f"{s['rate']} per active hour" if s["rate"] is not None else "No active time",
+            )
+        )
+        c.append(line("Longest uninterrupted run", duration(s["longest"])))
+        for k in dict.fromkeys([*s["apps"], *d["previous"]["apps"]]):
+            c.append(
+                line(
+                    k,
+                    duration(s["apps"].get(k, {}).get("duration", 0)),
+                    "Previous  " + duration(d["previous"]["apps"].get(k, {}).get("duration", 0)),
+                )
+            )
+
+    def settings(self):
+        cfg = self.data["settings"]
+        c = self.section(
+            "Tracking", button("Pause" if cfg["enabled"] else "Enable", self.toggle_tracking)
+        )
+        for key, title in [
+            ("desktop", "Desktop collection"),
+            ("agents", "Agent wrappers"),
+            ("titles", "Save window titles (sensitive)"),
+        ]:
+            row = line(title, "")
+            switch = Gtk.Switch(active=cfg[key], valign=Gtk.Align.CENTER)
+            switch.update_property([Gtk.AccessibleProperty.LABEL], [title])
+            switch.connect(
+                "notify::active",
+                lambda w, _, key=key: self.load("configure", key=key, value=w.get_active()),
+            )
+            row.append(switch)
+            c.append(row)
+
+        def number(key, title, low, high):
+            n = Gtk.SpinButton.new_with_range(low, high, 1)
+            n.set_value(cfg[key])
+            self.form(
+                title,
+                [("Value", n)],
+                lambda: self.load("configure", key=key, value=n.get_value_as_int()),
+            )
+
+        for key, title, low, high in [
+            ("timeout", "Idle timeout in seconds", 10, 3600),
+            ("retention", "Retention in days · 0 keeps all", 0, 3650),
+        ]:
+            c.append(
+                line(
+                    title,
+                    str(cfg[key]),
+                    action=lambda k=key, t=title, lo=low, hi=high: number(k, t, lo, hi),
+                )
+            )
+        c.append(button("Application rules and exclusions", lambda: self.navigate(2)))
+
+        def category():
+            name = Gtk.Entry()
+            self.form(
+                "New category",
+                [("Name", name)],
+                lambda: self.load("category", name=name.get_text()),
+            )
+
+        c.append(button("Add category", category))
+        c = self.section("About DayTrace")
+        c.append(line("Version", __version__, "GNOME collector · " + self.data["collector"]))
+        c.append(text("Local only · No accounts or telemetry", "dim-label"))
+
+
+def launch(demo=False):
+    app = Adw.Application(application_id="io.github.daytrace.DayTrace" + ("Demo" if demo else ""))
+
+    def activate(a):
+        win = a.get_active_window() or Window(a, demo)
+        win.present()
+
+    app.connect("activate", activate)
+    return app.run([])

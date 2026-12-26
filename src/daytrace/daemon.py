@@ -9,6 +9,7 @@ from .agents import handle
 from .analytics import report
 from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
+from .preferences import category, configure, rule
 from .projects import assign, project
 from .storage import Store, mono, now, require
 
@@ -28,6 +29,12 @@ class Service:
             return report(s, **d) | {
                 "collector": "connected" if mono() - self.seen < 30000 else "offline"
             }
+        if op == "configure":
+            return configure(s, **d)
+        if op == "rule":
+            return rule(s, **d)
+        if op == "category":
+            return category(s, **d)
         if op == "project":
             return project(s, **d)
         if op == "assign":

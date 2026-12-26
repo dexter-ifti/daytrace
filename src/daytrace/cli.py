@@ -60,7 +60,12 @@ def run():
     )
     runner.add_argument("command", nargs=argparse.REMAINDER)
     commands.add_parser("mark").add_argument("state", choices=MARKERS)
+    commands.add_parser("ui").add_argument("--demo", action="store_true")
     args = parser.parse_args()
+    if args.action == "ui":
+        from .ui.app import launch
+
+        return launch(args.demo)
     if args.action == "run":
         return wrap(args.agent, args.project, args.command, args.directory)
     if args.action == "mark":

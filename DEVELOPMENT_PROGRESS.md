@@ -10,4 +10,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |3|5 tests pass. Private peer-checked socket, concurrent clients, bad frames, crash/reconnect, health and graceful exit verified. User unit install gated on packaging.|adfd0a7|
 |4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|7d43311|
 |5|7 tests pass. Concurrent children, PTY, exit 7, SIGTERM, marker and content omission. Official hook configuration reviewed, provider delivery pending.|bfee0cd|
-|6|10 tests pass. Verified 120 active / 60 agent / 45 overlap, concurrent union, switching, midnight, DST, project edits and approved directory match.|NEXT|
+|6|10 tests pass. Verified 120 active / 60 agent / 45 overlap, concurrent union, switching, midnight, DST, project edits and approved directory match.|69edba8|
+|7|11 checks pass in Xvfb including async loading, 7 views, category creation and empty dates. Captured demo screenshots. Native theme and accessibility QA remains.|NEXT|
