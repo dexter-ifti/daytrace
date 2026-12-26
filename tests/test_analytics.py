@@ -1,0 +1,75 @@
+import datetime as dt
+import os
+import time
+
+from daytrace.analytics import bounds, midnight, report, waiting
+from daytrace.projects import assign, project
+
+
+def test_overlap(store):
+    d = dt.date(2025, 2, 1)
+    t = midnight(d)
+    m = 60000
+    for _i, (a, b, app) in enumerate(
+        [(-60, 30, "A"), (30, 60, "A"), (60, 120, "B"), (120, 130, None)]
+    ):
+        if app:
+            store.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,))
+        store.db.execute(
+            "INSERT INTO activity(start,end,app,category) VALUES(?,?,?,'Research')",
+            (t + a * m, t + b * m, app),
+        )
+    for i, (a, b) in enumerate([(75, 135), (80, 100)]):
+        store.db.execute(
+            "INSERT INTO sessions(id,start,end,status) VALUES(?,?,?,'interrupted')",
+            (str(i), t + a * m, t + b * m),
+        )
+    project(store, "test", "/work")
+    assign(store, 1, "Research", "test")
+    project(store, "renamed", None, "test")
+    result = report(store, str(d), str(d))
+    assert result["projects"][0]["active"] == 30 * m
+    r = result["summary"]
+    assert [r[k] // m for k in ("active", "idle", "agents", "overlap", "longest")] == [
+        120,
+        10,
+        60,
+        45,
+        60,
+    ]
+    assert r["apps"]["A"] == {"runs": 1, "duration": 60 * m}
+    assert r["categories"] == {"Research": 120 * m}
+    assert r["switches"] == 1 and r["rate"] == 0.5
+    assert result["previous"]["active"] == result["week"][-2]["active"] == 60 * m
+
+
+def test_dates():
+    old = os.environ.get("TZ")
+    try:
+        os.environ["TZ"] = "America/New_York"
+        time.tzset()
+        for day, hours in [("2025-03-09", 23), ("2025-11-02", 25)]:
+            a, b = bounds(day, day)
+            assert b - a == hours * 3600000
+    finally:
+        if old is None:
+            del os.environ["TZ"]
+        else:
+            os.environ["TZ"] = old
+        time.tzset()
+    events = [dict(at=1, state="waiting"), dict(at=8, state="continued")]
+    assert waiting(events, 3, 10) == 5
+    assert waiting(events[:1], 0, 10) is None
+
+
+def test_directory(store):
+    import uuid
+
+    from daytrace.agents import handle
+
+    project(store, "base", "/work")
+    project(store, "nested", "/work/x")
+    for path, expected in [("/work/x/src", "nested"), ("/workers", None)]:
+        sid = str(uuid.uuid4())
+        handle(store, dict(state="start", id=sid, agent="cli", directory=path, project=None), 100)
+        assert store.scalar("SELECT project FROM sessions WHERE id=?", sid) == expected

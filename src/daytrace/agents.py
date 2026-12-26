@@ -5,6 +5,7 @@ import signal
 import subprocess
 import sys
 import uuid
+from pathlib import Path
 
 from .core import Error, log
 from .ipc import request
@@ -23,13 +24,26 @@ def handle(s: Store, d: dict, at: int):
     if state == "start":
         agent = label(d.pop("agent"), 64)
         project = d.pop("project")
+        source = "explicit" if project else None
+        if "directory" in d:
+            directory = Path(label(d.pop("directory"), 1024))
+            require(directory.is_absolute() and project is None and ".." not in directory.parts)
+            matches = [
+                (len(path), name)
+                for path, name in s.db.execute(
+                    "SELECT path,name FROM projects WHERE path IS NOT NULL"
+                )
+                if directory.is_relative_to(path)
+            ]
+            if matches:
+                project, source = max(matches)[1], "directory"
         require(not d)
         if project is not None:
             label(project)
             s.db.execute("INSERT OR IGNORE INTO projects(name) VALUES(?)", (project,))
         s.db.execute(
             "INSERT INTO sessions VALUES(?,?,?,?,?,'running',NULL,?,?,'local')",
-            (sid, cfg["device"], agent, at, at, project, "explicit" if project else None),
+            (sid, cfg["device"], agent, at, at, project, source),
         )
     else:
         require(state in (*MARKERS, "beat", "end"))
@@ -61,11 +75,18 @@ def marker(state):
     return 0
 
 
-def wrap(agent, project, command):
+def wrap(agent, project, command, directory=False):
     if not command or command[0] != "--" or len(command) < 2:
         raise Error("Expected -- COMMAND [ARGS]")
     sid = str(uuid.uuid4())
-    request("agent", id=sid, state="start", agent=agent, project=project)
+    request(
+        "agent",
+        id=sid,
+        state="start",
+        agent=agent,
+        project=project,
+        **({"directory": os.getcwd()} if directory else {}),
+    )
     tracking = True
 
     def send(state, **extra):

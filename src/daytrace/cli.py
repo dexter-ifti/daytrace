@@ -53,11 +53,16 @@ def run():
     runner = commands.add_parser("run")
     runner.add_argument("--agent", required=True)
     runner.add_argument("--project")
+    runner.add_argument(
+        "--directory",
+        action="store_true",
+        help="Allow matching current directory against saved projects",
+    )
     runner.add_argument("command", nargs=argparse.REMAINDER)
     commands.add_parser("mark").add_argument("state", choices=MARKERS)
     args = parser.parse_args()
     if args.action == "run":
-        return wrap(args.agent, args.project, args.command)
+        return wrap(args.agent, args.project, args.command, args.directory)
     if args.action == "mark":
         return marker(args.state)
     if args.action == "doctor":

@@ -9,4 +9,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |2|SQLite migration 1, WAL and checkpoint processor pass 4 tests including clock reversal, duplicates, gaps, pruning and reopen. Calendar clipping gated on stage 6.|1c67485|
 |3|5 tests pass. Private peer-checked socket, concurrent clients, bad frames, crash/reconnect, health and graceful exit verified. User unit install gated on packaging.|adfd0a7|
 |4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|7d43311|
-|5|7 tests pass. Concurrent children, PTY, exit 7, SIGTERM, marker and content omission. Official hook configuration reviewed, provider delivery pending.|NEXT|
+|5|7 tests pass. Concurrent children, PTY, exit 7, SIGTERM, marker and content omission. Official hook configuration reviewed, provider delivery pending.|bfee0cd|
+|6|10 tests pass. Verified 120 active / 60 agent / 45 overlap, concurrent union, switching, midnight, DST, project edits and approved directory match.|NEXT|

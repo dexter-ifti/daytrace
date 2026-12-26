@@ -6,8 +6,10 @@ import signal
 import stat
 
 from .agents import handle
+from .analytics import report
 from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
+from .projects import assign, project
 from .storage import Store, mono, now, require
 
 
@@ -21,6 +23,15 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "report":
+            require(set(d) == {"first", "last"})
+            return report(s, **d) | {
+                "collector": "connected" if mono() - self.seen < 30000 else "offline"
+            }
+        if op == "project":
+            return project(s, **d)
+        if op == "assign":
+            return assign(s, **d)
         if op == "agent":
             return handle(s, d, now())
         if op in ("status", "doctor", "pause", "resume"):

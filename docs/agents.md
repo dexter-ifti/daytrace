@@ -22,3 +22,5 @@ The wrapper requires tracking at launch. A pause, loss of service or 30-second g
 ```
 
 Markers read only DAYTRACE_SESSION from the wrapper. No stdin, file parsing, responses, arguments or environment dumps. Submission and stop are point observations, never treated as proof of waiting. For a custom agent explicitly call `daytrace mark waiting` and `daytrace mark continued` at actual wait boundaries. Only paired markers count. Protocol v1 op agent takes id, state, and only for start, agent and nullable project, or for end, integer code. Send beat every 10 seconds. Test hooks with synthetic commands before enabling. No provider account was used to test delivery.
+
+Use `--directory` instead of `--project NAME` to explicitly allow the service to match the current directory against the longest saved project path prefix on component boundaries. Only the resolved project and attribution source are saved on the session. Unmatched directories remain unassigned.
