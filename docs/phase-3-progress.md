@@ -11,7 +11,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 6. Check guide commands against CLI
 - [x] 7. Establish feedback and security channels
 - [x] 8. Validate CI and artifact assembly
-- [ ] 9. Record upgrade, migration and desktop test boundaries
+- [x] 9. Record upgrade, migration and desktop test boundaries
 - [ ] 10. Audit history, contents, version and checksums
 - [ ] 11. Confirm owner, visibility, clean HEAD, successful builds and tests before push. Verify public prerelease, downloads and hashes
 - [ ] 12. Prepare tester handoff
@@ -53,3 +53,7 @@ Added three issue forms, PR checklist, triage guidance and conduct and security 
 ## 8
 
 Parsed workflow and checked smoke script syntax. Fixed RC1 CI test race where a sample could share the resume tick. Checks build only, publication requires explicit reviewed CLI action.
+
+## 9
+
+Historical daemon upgrade script passed both source installations with retained synthetic activity after reinstallation. See distribution-tests.md for remaining native gates.
