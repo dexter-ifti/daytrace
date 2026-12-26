@@ -1,3 +1,4 @@
+import weakref
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
@@ -35,12 +36,55 @@ ICONS = [
 ]
 
 
+class Client:
+    def __init__(self, demo):
+        self.demo = demo
+        self.preview = None
+        self.startup_status = None
+
+    def close(self):
+        if self.preview:
+            self.preview.api.s.db.close()
+            self.preview.temp.cleanup()
+            self.preview = None
+
+    def call(self, op, **kw):
+        if self.demo:
+            from .demo import Demo
+
+            if self.preview is None:
+                self.preview = Demo()
+            return self.preview.call(op, **kw)
+        return request(op, **kw)
+
+    def work(self, op, kw, day):
+        if op == "export":
+            write_file(
+                kw["path"], self.call("history", first=kw["first"], last=kw["last"]), kw["fmt"]
+            )
+        elif op == "startup" and not self.demo:
+            startup(kw["enabled"])
+            self.startup_status = None
+        elif op:
+            self.call(op, **kw)
+        if not self.demo and self.startup_status is None:
+            self.startup_status = startup()
+        return self.call("report", first=day, last=day), self.startup_status
+
+
+def deliver(ref, serial, op, future):
+    window = ref()
+    if window and not window.closed and serial == window.serial:
+        window.finish(op, future)
+
+
 class Window(Adw.ApplicationWindow):
     def __init__(self, app, demo):
         super().__init__(application=app, title="DayTrace", default_width=1120, default_height=830)
         self.demo = demo
         self.pool = ThreadPoolExecutor(1)
-        self.preview = None
+        self.client = Client(demo)
+        self.closed = False
         self.serial = 0
         self.pending_read = None
         self.startup_status = None
@@ -102,7 +146,14 @@ class Window(Adw.ApplicationWindow):
         self.load()
 
     def close_pool(self, *_):
-        self.pool.shutdown(wait=False, cancel_futures=True)
+        if self.closed:
+            return False
+        self.closed = True
+        self.serial += 1
+        if self.pending_read:
+            self.pending_read.cancel()
+        self.pool.submit(self.client.close)
+        self.pool.shutdown(wait=False)
         return False
 
     def key(self, _, key, code, state):
@@ -156,15 +207,6 @@ class Window(Adw.ApplicationWindow):
         pop.connect("closed", lambda *_: pop.unparent())
         pop.popup()
 
-    def call(self, op, **kw):
-        if self.demo:
-            from .demo import Demo
-
-            if self.preview is None:
-                self.preview = Demo()
-            return self.preview.call(op, **kw)
-        return request(op, **kw)
-
     def toggle_tracking(self):
         if self.data["settings"]["enabled"]:
             self.load("pause")
@@ -182,6 +224,8 @@ class Window(Adw.ApplicationWindow):
             )
 
     def load(self, op=None, **kw):
+        if self.closed:
+            return
         self.serial += 1
         serial = self.serial
         day = str(self.day)
@@ -194,54 +238,41 @@ class Window(Adw.ApplicationWindow):
                 Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
             )
 
-        def work():
-            if op == "export":
-                write_file(
-                    kw["path"], self.call("history", first=kw["first"], last=kw["last"]), kw["fmt"]
-                )
-            elif op == "startup" and not self.demo:
-                startup(kw["enabled"])
-                self.startup_status = None
-            elif op:
-                self.call(op, **kw)
-            if not self.demo and self.startup_status is None:
-                self.startup_status = startup()
-            return self.call("report", first=day, last=day)
-
-        def finish(f):
-            if serial != self.serial:
-                return
-            try:
-                self.data = f.result()
-                if op == "export":
-                    self.overlay.add_toast(Adw.Toast(title="Export saved"))
-            except Exception as e:
-                log("load_failed", e)
-                msg = (
-                    str(e)
-                    if isinstance(e, Error)
-                    else "Could not complete request. Check your entries."
-                )
-                if self.data and op:
-                    self.overlay.add_toast(Adw.Toast(title=msg))
-                    self.pause.set_sensitive(True)
-                    return
-                self.data = {}
-                page = Adw.StatusPage(
-                    title="DayTrace unavailable",
-                    description=msg,
-                    icon_name="dialog-warning-symbolic",
-                )
-                page.set_child(button("Try again", self.load, style="suggested-action"))
-                self.scroll.set_child(page)
-                return
-            self.render()
-
         if self.pending_read:
             self.pending_read.cancel()
-        task = self.pool.submit(work)
+        task = self.pool.submit(self.client.work, op, kw, day)
         self.pending_read = None if op else task
-        task.add_done_callback(lambda f: GLib.idle_add(finish, f, priority=GLib.PRIORITY_DEFAULT))
+        ref = weakref.ref(self)
+        task.add_done_callback(
+            lambda f: GLib.idle_add(deliver, ref, serial, op, f, priority=GLib.PRIORITY_DEFAULT)
+        )
+
+    def finish(self, op, f):
+        try:
+            self.data, self.startup_status = f.result()
+            if op == "export":
+                self.overlay.add_toast(Adw.Toast(title="Export saved"))
+        except Exception as e:
+            log("load_failed", e)
+            msg = (
+                str(e)
+                if isinstance(e, Error)
+                else "Could not complete request. Check your entries."
+            )
+            if self.data and op:
+                self.overlay.add_toast(Adw.Toast(title=msg))
+                self.pause.set_sensitive(True)
+                return
+            self.data = {}
+            page = Adw.StatusPage(
+                title="DayTrace unavailable",
+                description=msg,
+                icon_name="dialog-warning-symbolic",
+            )
+            page.set_child(button("Try again", self.load, style="suggested-action"))
+            self.scroll.set_child(page)
+            return
+        self.render()
 
     def form(self, title, fields, save=None, accept="Save"):
         dialog = Adw.MessageDialog(transient_for=self, heading=title, modal=True)

@@ -25,7 +25,7 @@ spin()
 
 
 def seed():
-    s = w.preview.api.s
+    s = w.client.preview.api.s
     with s.db:
         for i in range(8, 90):
             t = midnight(dt.date.today() - dt.timedelta(days=i))

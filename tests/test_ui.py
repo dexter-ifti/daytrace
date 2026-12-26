@@ -69,3 +69,16 @@ def test_production(service):
     assert win.data["human"][0]["source"] == "manual"
     win.navigate(6)
     win.close()
+
+
+@pytest.mark.skipif(not os.getenv("DISPLAY"), reason="Run under Xvfb")
+def test_close_pending():
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, "scripts/stress.py"],
+        env=dict(os.environ, CYCLES="2"),
+        check=True,
+        timeout=30,
+    )
