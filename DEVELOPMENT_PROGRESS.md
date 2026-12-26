@@ -11,4 +11,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|7d43311|
 |5|7 tests pass. Concurrent children, PTY, exit 7, SIGTERM, marker and content omission. Official hook configuration reviewed, provider delivery pending.|bfee0cd|
 |6|10 tests pass. Verified 120 active / 60 agent / 45 overlap, concurrent union, switching, midnight, DST, project edits and approved directory match.|69edba8|
-|7|11 checks pass in Xvfb including async loading, 7 views, category creation and empty dates. Captured demo screenshots. Native theme and accessibility QA remains.|NEXT|
+|7|11 checks pass in Xvfb including async loading, 7 views, category creation and empty dates. Captured demo screenshots. Native theme and accessibility QA remains.|0aefc92|
+|8|13 tests pass. Exclusions, no titles, invalid settings, private exports, no clobber, exact date splits and complete reset. Login control depends on installed user unit.|NEXT|

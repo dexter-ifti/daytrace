@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from .. import __version__
 from ..core import Error, log
 from ..ipc import request
+from ..privacy import startup, write_file
 from .widgets import (
     COLORS,
     Adw,
@@ -41,6 +42,7 @@ class Window(Adw.ApplicationWindow):
         self.pool = ThreadPoolExecutor(1)
         self.preview = None
         self.serial = 0
+        self.startup_status = None
         self.day = date.today()
         self.page = 0
         self.data = {}
@@ -192,8 +194,17 @@ class Window(Adw.ApplicationWindow):
             )
 
         def work():
-            if op:
+            if op == "export":
+                write_file(
+                    kw["path"], self.call("history", first=kw["first"], last=kw["last"]), kw["fmt"]
+                )
+            elif op == "startup" and not self.demo:
+                startup(kw["enabled"])
+                self.startup_status = None
+            elif op:
                 self.call(op, **kw)
+            if not self.demo and self.startup_status is None:
+                self.startup_status = startup()
             return self.call("report", first=day, last=day)
 
         def finish(f):
@@ -201,6 +212,8 @@ class Window(Adw.ApplicationWindow):
                 return
             try:
                 self.data = f.result()
+                if op == "export":
+                    self.overlay.add_toast(Adw.Toast(title="Export saved"))
             except Exception as e:
                 log("load_failed", e)
                 msg = (
@@ -613,6 +626,68 @@ class Window(Adw.ApplicationWindow):
             )
 
         c.append(button("Add category", category))
+        if not self.demo:
+            enabled = self.startup_status == "enabled"
+            c.append(
+                line(
+                    "Start service on login",
+                    self.startup_status,
+                    action=lambda: self.load("startup", enabled=not enabled),
+                )
+            )
+        c = self.section("Manage local history")
+
+        def dates(export):
+            a, b = Gtk.Entry(text=str(self.day)), Gtk.Entry(text=str(self.day))
+            fields = [("First date (YYYY-MM-DD)", a), ("Last date (inclusive)", b)]
+            if export:
+                path = Gtk.Entry()
+                fmt = dropdown(["json", "csv"])
+                fields.extend(
+                    [("New file path · may contain sensitive titles", path), ("Format", fmt)]
+                )
+                self.form(
+                    "Export history",
+                    fields,
+                    lambda: self.load(
+                        "export",
+                        first=a.get_text(),
+                        last=b.get_text(),
+                        path=path.get_text(),
+                        fmt=choice(fmt),
+                    ),
+                    "Export",
+                )
+            else:
+                self.form(
+                    "Delete activity and sessions in this range?",
+                    fields,
+                    lambda: self.load(
+                        "delete", first=a.get_text(), last=b.get_text(), confirm="DELETE RANGE"
+                    ),
+                    "Delete",
+                )
+
+        if not self.demo:
+            c.append(button("Export JSON or CSV", lambda: dates(True)))
+        c.append(button("Delete date range", lambda: dates(False), style="flat error"))
+        c.append(
+            button(
+                "Erase all data",
+                lambda: self.form(
+                    "Erase all DayTrace data?",
+                    [
+                        (
+                            "Removes all history, projects, rules, preferences and device identity. Tracking will pause. Existing exports and the login service are unchanged.",
+                            None,
+                        )
+                    ],
+                    lambda: self.load("delete", confirm="DELETE ALL"),
+                    "Delete",
+                ),
+                style="flat error",
+            )
+        )
         c = self.section("About DayTrace")
         c.append(line("Version", __version__, "GNOME collector · " + self.data["collector"]))
         c.append(text("Local only · No accounts or telemetry", "dim-label"))

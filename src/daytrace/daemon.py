@@ -10,6 +10,7 @@ from .analytics import report
 from .core import Error, Paths, log, private
 from .ipc import LIMIT, MAX_REPLY, peer
 from .preferences import category, configure, rule
+from .privacy import delete, history
 from .projects import assign, project
 from .storage import Store, mono, now, require
 
@@ -29,6 +30,10 @@ class Service:
             return report(s, **d) | {
                 "collector": "connected" if mono() - self.seen < 30000 else "offline"
             }
+        if op == "delete":
+            return delete(s, **d)
+        if op == "history":
+            return history(s, **d)
         if op == "configure":
             return configure(s, **d)
         if op == "rule":
@@ -85,10 +90,13 @@ class Service:
                     d = json.loads(raw.decode())
                     require(isinstance(d, dict))
                     with self.s.db:
+                        deleting = d.get("op") == "delete"
                         data = self.dispatch(d)
                         out = json.dumps({"data": data}).encode() + b"\n"
                         if len(out) > MAX_REPLY:
                             raise Error("Result too large. Select a shorter period.")
+                    if deleting:
+                        self.s.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
                 except Error as e:
                     out = json.dumps({"error": str(e)}).encode() + b"\n"
                 except (
