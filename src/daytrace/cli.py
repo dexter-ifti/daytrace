@@ -61,7 +61,14 @@ def run():
     runner.add_argument("command", nargs=argparse.REMAINDER)
     commands.add_parser("mark").add_argument("state", choices=MARKERS)
     commands.add_parser("ui").add_argument("--demo", action="store_true")
+    port = commands.add_parser("sessions")
+    port.add_argument("operation", choices=["export", "import"])
+    port.add_argument("path")
     args = parser.parse_args()
+    if args.action == "sessions":
+        from .transfer import transfer
+
+        return transfer(args.operation, args.path)
     if args.action == "ui":
         from .ui.app import launch
 

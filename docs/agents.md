@@ -24,3 +24,13 @@ The wrapper requires tracking at launch. A pause, loss of service or 30-second g
 Markers read only DAYTRACE_SESSION from the wrapper. No stdin, file parsing, responses, arguments or environment dumps. Submission and stop are point observations, never treated as proof of waiting. For a custom agent explicitly call `daytrace mark waiting` and `daytrace mark continued` at actual wait boundaries. Only paired markers count. Protocol v1 op agent takes id, state, and only for start, agent and nullable project, or for end, integer code. Send beat every 10 seconds. Test hooks with synthetic commands before enabling. No provider account was used to test delivery.
 
 Use `--directory` instead of `--project NAME` to explicitly allow the service to match the current directory against the longest saved project path prefix on component boundaries. Only the resolved project and attribution source are saved on the session. Unmatched directories remain unassigned.
+
+## Remote collection
+
+Install the headless service on both machines. Start it and explicitly enable tracking on the source. Wrap commands there. Collect from the destination over an existing trusted SSH connection.
+
+```
+ssh my-vps '~/.local/bin/daytrace sessions export -' | daytrace sessions import -
+```
+
+Or use `daytrace sessions export transfer.json`, copy securely and run `daytrace sessions import transfer.json`. No network listener or background synchronization. JSON version 1 carries only finished or interrupted local sessions. Each includes device and session UUIDs, UTC millisecond start/end, agent label, project label, status and exit code. Use non-sensitive labels. Review files before importing. Identity is descriptive, not authenticated. Same-name projects merge. Remote sessions are never re-exported. Repeats are ignored and conflicting IDs rejected. Transfers are limited to 20,000 sessions and 16 MiB on import. Import commits in batches of 20, so earlier valid batches survive a later error. Reimporting after deletion may restore deleted observations. Detailed wait markers remain on the source.

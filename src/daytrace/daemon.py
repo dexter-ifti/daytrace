@@ -13,6 +13,7 @@ from .preferences import category, configure, rule
 from .privacy import delete, history
 from .projects import assign, project
 from .storage import Store, mono, now, require
+from .transfer import portable, receive
 
 
 class Service:
@@ -34,6 +35,10 @@ class Service:
             return delete(s, **d)
         if op == "history":
             return history(s, **d)
+        if op == "portable":
+            return portable(s, **d)
+        if op == "receive":
+            return receive(s, **d)
         if op == "configure":
             return configure(s, **d)
         if op == "rule":
