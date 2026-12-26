@@ -15,6 +15,9 @@ class State(StrEnum):
     ACTIVE = "active"
     IDLE = "idle"
     LOCKED = "locked"
+    UNKNOWN = "unknown"
+    EXCLUDED = "excluded"
+    PAUSED = "paused"
     NONE = "none"
 
 

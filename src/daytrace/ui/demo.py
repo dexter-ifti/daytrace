@@ -67,5 +67,5 @@ class Demo:
                     )
 
     def call(self, op, **d):
-        with self.api.s.db:
+        with self.api.s.transaction():
             return self.api.dispatch(dict(v=1, op=op, **d))

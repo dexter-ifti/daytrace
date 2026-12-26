@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .core import Error, log
 from .ipc import request
-from .storage import Store, label, require
+from .storage import Store, label, mono, require
 
 MARKERS = ("submitted", "stopped", "waiting", "continued")
 
@@ -38,6 +38,12 @@ def handle(s: Store, d: dict, at: int):
             if matches:
                 project, source = max(matches)[1], "directory"
         require(not d)
+        existing = s.db.execute(
+            "SELECT agent,project,origin,status FROM sessions WHERE id=?", (sid,)
+        ).fetchone()
+        if existing:
+            require(tuple(existing) == (agent, project, "local", "running"))
+            return True
         if project is not None:
             label(project)
             s.db.execute("INSERT OR IGNORE INTO projects(name) VALUES(?)", (project,))
@@ -53,14 +59,24 @@ def handle(s: Store, d: dict, at: int):
             "SELECT end FROM sessions WHERE id=? AND status='running' AND origin='local'", (sid,)
         ).fetchone()
         if not row:
+            if state == "end" and s.scalar(
+                "SELECT count(*) FROM sessions WHERE id=? AND origin='local' AND code=?", sid, code
+            ):
+                return True
             raise Error("Session no longer tracked")
-        if not 0 <= at - row[0] <= 30000:
+        last, tick = s.beats.get(sid, (at, mono()))
+        if not 0 <= at - row[0] <= 30000 or abs(at - last - (mono() - tick)) >= 1500:
+            s.beats.pop(sid, None)
             s.db.execute("UPDATE sessions SET status='interrupted' WHERE id=?", (sid,))
             return False
         status = "running" if code is None else "signaled" if code < 0 else "exited"
         s.db.execute(
             "UPDATE sessions SET end=?,code=?,status=? WHERE id=?", (at, code, status, sid)
         )
+    if state == "end":
+        s.beats.pop(sid, None)
+    else:
+        s.beats[sid] = (at, mono())
     if state != "beat":
         s.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?)", (sid, at, state))
     return True

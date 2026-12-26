@@ -11,6 +11,7 @@ export default class DayTrace extends Extension {
         this._cancel = new Gio.Cancellable();
         this._monitor = global.backend.get_core_idle_monitor();
         this._config = {enabled: false, timeout: 300};
+        this._reset = true;
         this._sleep = this._pending = this._busy = false;
         this._signals = [];
         const connect = (obj, signal, cb) => this._signals.push([obj, obj.connect(signal, cb)]);
@@ -57,8 +58,10 @@ export default class DayTrace extends Extension {
         }
         this._busy = true;
         const cancel = this._cancel;
+        event.reset = this._reset;
         post(event, cancel, next => {
             if (cancel.is_cancelled()) return;
+            this._reset = !next;
             this._busy = false;
             this._config = next ?? {enabled: false, timeout: 300};
             const changed = JSON.stringify(cfg) !== JSON.stringify(this._config);

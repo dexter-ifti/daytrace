@@ -404,7 +404,7 @@ class Window(Adw.ApplicationWindow):
                     for r in d["human"]
                     if self.filter in ("All", "Human", r["category"])
                     or self.filter == "Idle"
-                    and not r["app"]
+                    and r["state"] == "idle"
                 )
         else:
             c = self.section("Recent agent sessions" if not self.page else "Process lifetimes")
@@ -420,8 +420,12 @@ class Window(Adw.ApplicationWindow):
             c.append(text("No matching events", "dim-label"))
         items.sort(key=lambda r: (r.get("status") == "running", r["start"]), reverse=True)
         for r in items[: self.count if self.page else 3]:
-            info = r["status"] + " · " + r["origin"] if "agent" in r else r["category"] or "Idle"
-            name = r.get("agent") or r.get("app") or "Idle"
+            info = (
+                r["status"] + " · " + r["origin"]
+                if "agent" in r
+                else r["category"] or r["state"].title()
+            )
+            name = r.get("agent") or r.get("app") or r["state"].title()
             c.append(
                 line(
                     name,
@@ -457,7 +461,7 @@ class Window(Adw.ApplicationWindow):
         elif r["app"]:
             self.edit_rule(r, True, fields)
         else:
-            self.form("Idle", fields)
+            self.form(r["state"].title(), fields)
 
     def edit_rule(self, r, manual=False, fields=None):
         fields = fields or []

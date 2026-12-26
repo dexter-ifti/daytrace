@@ -1,5 +1,5 @@
 from .core import DEFAULTS
-from .storage import Store, label, mono, now, require
+from .storage import Store, label, require
 
 
 def configure(s: Store, key, value):
@@ -8,7 +8,7 @@ def configure(s: Store, key, value):
         require(10 <= value <= 3600)
     if key == "retention":
         require(0 <= value <= 3650)
-    s.stop(now(), mono())
+    s.disconnect()
     s.set(key, value)
     if key == "agents" and not value:
         s.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
@@ -23,7 +23,7 @@ def rule(s: Store, app, category, project, excluded):
     )
     if project is not None:
         require(s.scalar("SELECT count(*) FROM projects WHERE name=?", label(project)))
-    s.stop(now(), mono())
+    s.disconnect()
     s.db.execute(
         """INSERT INTO apps VALUES(?,?,?,?) ON CONFLICT(app) DO UPDATE SET
         category=excluded.category,project=excluded.project,excluded=excluded.excluded""",

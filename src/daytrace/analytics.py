@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 
-from .storage import Store, label, require
+from .storage import Store, label, now, require
 
 
 def midnight(day: date) -> int:
@@ -28,13 +28,14 @@ def union(rows):
 def metrics(human, sessions):
     apps: dict = defaultdict(lambda: {"duration": 0, "runs": 0})
     cats: dict = defaultdict(int)
-    active = idle = switches = longest = run = overlap = idx = 0
+    states = dict(idle=0, locked=0, paused=0, excluded=0, unknown=0)
+    active = switches = longest = run = overlap = idx = 0
     last = previous = None
     spans = union(sessions)
     for r in human:
         a, b, app = r["start"], r["end"], r["app"]
         if not app:
-            idle += b - a
+            states[r.get("state", "idle")] += b - a
             continue
         active += b - a
         cats[r["category"]] += b - a
@@ -54,7 +55,7 @@ def metrics(human, sessions):
             j += 1
     return dict(
         active=active,
-        idle=idle,
+        **states,
         agents=sum(b - a for a, b in spans),
         overlap=overlap,
         switches=switches,
@@ -132,7 +133,12 @@ def report(s: Store, first: str, last: str):
     require(len(rules) <= 5000 and len(categories) <= 500)
 
     def period(x, y):
-        return metrics(clip(human, x, y), clip(agents, x, y))
+        rows = clip(human, x, y)
+        result = metrics(rows, clip(agents, x, y))
+        result["unknown"] += max(
+            0, min(now(), y) - x - sum(max(0, min(now(), r["end"]) - r["start"]) for r in rows)
+        )
+        return result
 
     return dict(
         start=a,
@@ -140,7 +146,7 @@ def report(s: Store, first: str, last: str):
         human=h,
         sessions=g,
         projects=projects,
-        summary=metrics(h, g),
+        summary=period(a, b),
         previous=period(prev, a),
         week=[period(x, y) for x, y in zip(week[:-1], week[1:], strict=True)],
         rules=rules,

@@ -2,6 +2,7 @@ import json
 import sqlite3
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -67,18 +68,69 @@ class Store:
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         version = self.scalar("PRAGMA user_version")
-        require(version in (0, 1))
+        require(version in (0, 1, 2))
         with self.db:
             if not version:
                 self.db.executescript(SCHEMA)
                 self.defaults()
+            if version < 2:
+                self.db.execute(
+                    "ALTER TABLE activity ADD COLUMN state TEXT DEFAULT 'idle' CHECK(state IN ('active','idle','locked','paused','excluded','unknown'))"
+                )
+                self.db.execute("UPDATE activity SET state='active' WHERE app IS NOT NULL")
+                self.db.execute("""CREATE TRIGGER app_state AFTER INSERT ON activity WHEN new.app IS NOT NULL AND new.state!='active'
+                    BEGIN UPDATE activity SET state='active' WHERE id=new.id; END""")
+                self.db.execute("PRAGMA user_version=2")
             self.db.execute("DELETE FROM activity WHERE start=end")
+            require(
+                not self.scalar("""SELECT EXISTS(SELECT 1 FROM
+                (SELECT start,lag(end) OVER (ORDER BY start) AS prior FROM activity)
+                WHERE prior>start)""")
+            )
             self.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
         self.current: int | None = None
         self.focus: tuple | None = None
         self.last = 0
         self.tick = -1
         self.high = self.scalar("SELECT coalesce(max(end),0) FROM activity")
+
+        self.beats: dict[str, tuple[int, int]] = {}
+        self.paused: tuple[int, int] | None = None
+
+    @contextmanager
+    def transaction(self):
+        saved = (
+            self.current,
+            self.focus,
+            self.last,
+            self.tick,
+            self.high,
+            self.paused,
+            self.beats.copy(),
+        )
+        try:
+            with self.db:
+                yield
+        except BaseException:
+            self.current, self.focus, self.last, self.tick, self.high, self.paused, self.beats = (
+                saved
+            )
+            raise
+
+    def disconnect(self):
+        if self.current is not None:
+            self.db.execute("DELETE FROM activity WHERE id=? AND start=end", (self.current,))
+        self.current = self.focus = None
+
+    def checkpoint_pause(self, at, tick):
+        if self.paused:
+            start, t = self.paused
+            if at > start >= self.high and abs(at - start - (tick - t)) < 1500:
+                self.db.execute(
+                    "INSERT INTO activity(start,end,state) VALUES(?,?,'paused')", (start, at)
+                )
+                self.high = at
+            self.paused = None
 
     def defaults(self):
         self.db.executemany("INSERT INTO categories VALUES(?)", [(c,) for c in CATEGORIES])
@@ -123,14 +175,18 @@ class Store:
         if tick <= self.tick:
             return
         cfg = self.settings()
-        focus = None
+        focus: tuple | None = None
+        if state == State.NONE:
+            state = State.UNKNOWN
         if cfg["enabled"] and cfg["desktop"]:
             if state == State.ACTIVE:
                 self.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,))
                 category, project, excluded = self.db.execute(
                     "SELECT category,project,excluded FROM apps WHERE app=?", (app,)
                 ).fetchone()
-                if not excluded:
+                if excluded:
+                    state = State.EXCLUDED
+                else:
                     focus = (
                         app,
                         title if cfg["titles"] else None,
@@ -138,8 +194,7 @@ class Store:
                         project,
                         "rule" if project else None,
                     )
-            if state == State.IDLE:
-                focus = (None,) * 5
+            focus = (*(focus or (None,) * 5), str(state))
         self.advance(at, tick)
         if focus == self.focus and self.current is not None:
             return
@@ -150,7 +205,7 @@ class Store:
         if focus and at >= self.high:
             self.db.execute("DELETE FROM activity WHERE start=? AND start=end", (at,))
             self.current = self.db.execute(
-                "INSERT INTO activity(start,end,app,title,category,project,source) VALUES(?,?,?,?,?,?,?)",
+                "INSERT INTO activity(start,end,app,title,category,project,source,state) VALUES(?,?,?,?,?,?,?,?)",
                 (at, at, *focus),
             ).lastrowid
             self.high = at

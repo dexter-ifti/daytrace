@@ -70,7 +70,9 @@ def test_installed_workflow(tmp_path, monkeypatch):
         for fmt in ["json", "csv"]:
             target = tmp_path / f"data.{fmt}"
             write_file(target, records, fmt)
-            assert not any(x in target.read_text() for x in ("private", "ignored", "excluded"))
+            assert not any(
+                x in target.read_text() for x in ("private", "ignored", '"app": "excluded"')
+            )
         cli("sessions", "export", str(tmp_path / "portable"))
         assert len(json.loads((tmp_path / "portable").read_text())["sessions"]) == 2
         request("delete", confirm="DELETE RANGE", **dates)

@@ -5,3 +5,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | Stage | Gate and result | Commit |
 |---|---|---|
 | 0 | Verified 20 baseline tests and reproduced A1. Prioritized A1–A14. | `docs: complete independent engineering audit and improvement backlog` |
+| 1 | A1–A4 checkpoint safety, controls, migration and retry fixes pass 22 checks. GTK, dense reports and transfer validation continue in dedicated stages. | `fix: resolve critical tracking and event processing defects` |

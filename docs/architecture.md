@@ -33,3 +33,9 @@ Shell 49, 50 and 51 are targeted, based on [49 screen shield and monitor use](ht
 ## Operating limits
 
 Requests time out after five seconds, with at most 32 concurrent handlers. The reply ceiling is 8 MiB. Reports reject oversized input sets (100,000 activity intervals across the query horizon, 10,000 sessions, 20,000 markers, 2,000 projects, 5,000 apps, 500 categories). History export supports 20,000 records per stream per request. Use smaller dates for large exports. Local service ownership is guarded by locks in both data and runtime directories. Current reports end at the latest committed checkpoint. Refresh after a heartbeat for ongoing activity.
+
+## Phase 2 checkpoint contract
+
+Schema 2 migrates schema 1 in place. A legacy application record is active and a legacy null application means idle. Existing holes stay unknown. Intersect half-open states active, idle, locked, paused, excluded and unknown with the requested range. Count uncovered elapsed time as unknown, never future time. A paused record is a service control interval between an explicit pause and resume or clean stop, without any desktop identifier. A fresh disabled install records nothing. Unconfirmed pauses after a crash stay unknown.
+
+Protocol 1 accepts excluded without app or title and an optional boolean reset on observe. A reconnect must set reset to discard continuity. None means unknown. Shutdown, edits and broken clocks never extend focus. Lost checkpoints may undercount. Transactions restore the in-memory cursor on failure. A duplicate start for an identical running agent or end with identical exit code is safe. Beats compare elapsed and monotonic clocks. Legacy time ranges are interpreted in the daemon's current local timezone. Restart clients and service after timezone changes if the runtime caches local rules.

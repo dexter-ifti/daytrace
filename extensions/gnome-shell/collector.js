@@ -6,7 +6,8 @@ export function snapshot(cfg, locked, monitor, window, getApp) {
     if (!cfg.enabled) return {state: 'none'};
     if (monitor.get_idletime() >= cfg.timeout * 1000) return {state: 'idle'};
     const app = window && getApp(window)?.get_id();
-    if (!app || cfg.excluded.includes(app) || app.length > 256) return {state: 'none'};
+    if (cfg.excluded.includes(app)) return {state: 'excluded'};
+    if (!app || app.length > 256) return {state: 'none'};
     const title = cfg.titles ? window.get_title()?.replace(/[\p{C}\p{Z}]/gu, ' ').trim().slice(0, 512) : null;
     return {state: 'active', app, title: title || null};
 }

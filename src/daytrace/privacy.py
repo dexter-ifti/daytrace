@@ -6,13 +6,13 @@ import uuid
 
 from .analytics import bounds
 from .core import Error
-from .storage import Store, mono, now, require
+from .storage import Store, require
 
 
 def delete(s: Store, confirm, first=None, last=None):
     if first is None and last is None:
         require(confirm == "DELETE ALL")
-        s.stop(now(), mono())
+        s.disconnect()
         for table in (
             "events",
             "sessions",
@@ -26,14 +26,17 @@ def delete(s: Store, confirm, first=None, last=None):
             s.db.execute(f"DELETE FROM {table}")
         s.defaults()
         s.high = 0
+        s.paused = None
+        s.beats.clear()
         return
     a, b = bounds(first, last)
     require(confirm == "DELETE RANGE")
-    s.stop(now(), mono())
+    s.disconnect()
+    s.paused = None
     # Keep independent fragments. A truncated process has no observed exit.
     s.db.execute(
-        """INSERT INTO activity(start,end,app,title,category,project,source)
-        SELECT ?,end,app,title,category,project,source FROM activity WHERE start<? AND end>?""",
+        """INSERT INTO activity(start,end,app,title,category,project,source,state)
+        SELECT ?,end,app,title,category,project,source,state FROM activity WHERE start<? AND end>?""",
         (b, a, b),
     )
     for r in s.rows("SELECT id FROM sessions WHERE start<? AND end>?", a, b):

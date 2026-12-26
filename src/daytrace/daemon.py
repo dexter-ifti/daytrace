@@ -62,7 +62,13 @@ class Service:
         if op in ("status", "doctor", "pause", "resume"):
             require(not d)
             if op in ("pause", "resume"):
-                s.stop(now(), mono())
+                s.disconnect()
+                at, tick = now(), mono()
+                if op == "pause" and s.settings()["enabled"]:
+                    s.paused = (at, tick)
+                if op == "resume":
+                    s.checkpoint_pause(at, tick)
+                s.tick = tick
                 s.set("enabled", op == "resume")
                 if op == "pause":
                     s.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
@@ -75,11 +81,15 @@ class Service:
                 result["database"] = s.scalar("PRAGMA quick_check(1)")
             return result
         if op == "observe":
+            reset = d.pop("reset", False)
+            require(type(reset) is bool)
             require(set(d) == {"state", "app", "title", "tick"})
             tick = d["tick"]
             require(
                 type(tick) is int and 0 <= mono() - tick <= 5000 and isinstance(d["state"], str)
             )
+            if reset and tick > s.tick:
+                s.disconnect()
             s.observe(d["state"], d["app"], d["title"], now(), tick)
             self.seen = mono()
             cfg = s.settings()
@@ -102,7 +112,7 @@ class Service:
                     raw = await r.readuntil(b"\n")
                     d = json.loads(raw.decode(), object_pairs_hook=unique)
                     require(isinstance(d, dict) and isinstance(d.get("op"), str))
-                    with self.s.db:
+                    with self.s.transaction():
                         deleting = d.get("op") == "delete"
                         data = self.dispatch(d)
                         out = json.dumps({"data": data}).encode() + b"\n"
@@ -126,18 +136,24 @@ class Service:
                     out = b'{"error":"Storage operation failed"}\n'
                 w.write(out)
                 await w.drain()
-        except (OSError, asyncio.IncompleteReadError):
+        except (TimeoutError, OSError, asyncio.IncompleteReadError):
             pass  # peer left
         finally:
             w.close()
             self.clients -= 1
 
     def maintain(self):
-        with self.s.db:
+        with self.s.transaction():
             self.s.db.execute(
                 "UPDATE sessions SET status='interrupted' WHERE status='running' AND end<?",
                 (now() - 30000,),
             )
+            if self.s.beats:
+                self.s.beats = {
+                    r[0]: self.s.beats[r[0]]
+                    for r in self.s.db.execute("SELECT id FROM sessions WHERE status='running'")
+                    if r[0] in self.s.beats
+                }
             days = self.s.settings()["retention"]
             if days and mono() >= self.next_prune:
                 self.next_prune = mono() + 3600000
@@ -176,7 +192,9 @@ async def serve():
             server.close()
             p.socket.unlink(missing_ok=True)
             with s.db:
-                s.stop(now(), mono())
+                s.disconnect()
+                s.checkpoint_pause(now(), mono())
+                s.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
             s.db.close()
 
 
