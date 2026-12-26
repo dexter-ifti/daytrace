@@ -78,6 +78,12 @@ def run():
     port = commands.add_parser("sessions")
     port.add_argument("operation", choices=["export", "import"])
     port.add_argument("path")
+    port.add_argument("--device")
+    dev = commands.add_parser("devices")
+    dev.add_argument("verb", choices=["list", "add", "remove"])
+    dev.add_argument("name", nargs="?")
+    dev.add_argument("--ssh-host")
+    commands.add_parser("sync").add_argument("name")
     integration = commands.add_parser("integrations")
     integration.add_argument("verb", choices=["doctor", "setup", "remove"])
     integration.add_argument("tool", nargs="?", choices=["codex", "claude"])
@@ -93,10 +99,22 @@ def run():
         else:
             parser.error("Choose codex or claude")
         return 0
+    if args.action == "devices":
+        print(
+            json.dumps(
+                request("devices", action=args.verb, name=args.name, ssh_host=args.ssh_host),
+                indent=2,
+            )
+        )
+        return 0
+    if args.action == "sync":
+        from .devices import sync
+
+        return sync(args.name)
     if args.action == "sessions":
         from .transfer import transfer
 
-        return transfer(args.operation, args.path)
+        return transfer(args.operation, args.path, args.device)
     if args.action == "ui":
         try:
             from .ui.app import launch

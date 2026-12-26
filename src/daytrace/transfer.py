@@ -22,7 +22,8 @@ def portable(s: Store, after: int):
     )
 
 
-def receive(s: Store, records):
+def receive(s: Store, records, alias=None, final=False):
+    require(type(final) is bool)
     require(isinstance(records, list) and len(records) <= 50)
     own = s.settings()["device"]
     count = 0
@@ -60,10 +61,15 @@ def receive(s: Store, records):
             r,
         )
         count += 1
+    if alias is not None:
+        from .devices import bind
+
+        require(records and all(r["device"] == records[0]["device"] for r in records))
+        bind(s, alias, records[0]["device"], final)
     return count
 
 
-def transfer(action, path):
+def transfer(action, path, alias=None):
     if action == "export":
         after = 0
         output = []
@@ -86,7 +92,9 @@ def transfer(action, path):
                 raw = stream.read(16777217)
         require(len(raw) <= 16777216)
         try:
-            payload = json.loads(raw)
+            from .daemon import unique
+
+            payload = json.loads(raw, object_pairs_hook=unique)
         except (ValueError, RecursionError) as e:
             raise Error("Invalid JSON") from e
         require(
@@ -97,6 +105,18 @@ def transfer(action, path):
         )
         rows = payload["sessions"]
         require(isinstance(rows, list) and len(rows) <= 20000)
-        total = sum(request("receive", records=list(batch)) for batch in batched(rows, 20))
+        if alias:
+            require(
+                rows
+                and all(
+                    isinstance(row, dict) and row.get("device") == rows[0].get("device")
+                    for row in rows
+                )
+            )
+        batches = list(batched(rows, 20))
+        total = sum(
+            request("receive", records=list(batch), alias=alias, final=i == len(batches) - 1)
+            for i, batch in enumerate(batches)
+        )
         print(f"Imported {total} new sessions")
     return 0

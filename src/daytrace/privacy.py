@@ -14,6 +14,7 @@ def delete(s: Store, confirm, first=None, last=None):
         require(confirm == "DELETE ALL")
         s.disconnect()
         for table in (
+            "devices",
             "events",
             "sessions",
             "activity",

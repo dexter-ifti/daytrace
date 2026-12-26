@@ -33,3 +33,44 @@ def test_transfer(store, tmp_path):
     with pytest.raises(Error):
         receive(other, [row | dict(code=3)])
     other.db.close()
+
+
+def test_device_sync(service, monkeypatch):
+    import json
+    import subprocess
+    from pathlib import Path
+
+    from daytrace.devices import sync
+    from daytrace.ipc import request
+
+    service()
+    for bad in ("-oProxyCommand", "a;b", "user@host", "a\nb", "a b"):
+        with pytest.raises(Error):
+            request("devices", action="add", name="lab", ssh_host=bad)
+    request("devices", action="add", name="lab", ssh_host="lab-vps")
+    row = dict(
+        id=str(uuid.uuid4()),
+        device=str(uuid.uuid4()),
+        agent="demo",
+        start=100,
+        end=200,
+        status="exited",
+        code=0,
+        project=None,
+    )
+
+    def fetch(argv, **kw):
+        assert argv[-2:] == ["--", "lab-vps"]
+        assert "shell" not in kw
+        Path(kw["cwd"], "events.json").write_text(json.dumps(dict(version=1, sessions=[row])))
+
+    monkeypatch.setattr(subprocess, "run", fetch)
+    for _ in range(2):
+        sync("lab")
+    device = request("devices", action="list")[0]
+    assert device["uuid"] == row["device"] and device["imported"]
+    row["device"] = str(uuid.uuid4())
+    row["id"] = str(uuid.uuid4())
+    with pytest.raises(Error):
+        sync("lab")
+    assert request("devices", action="list")[0]["health"] == "incomplete"

@@ -68,7 +68,7 @@ class Store:
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         version = self.scalar("PRAGMA user_version")
-        require(version in (0, 1, 2, 3))
+        require(version in (0, 1, 2, 3, 4))
         with self.db:
             if version:
                 self.db.execute("BEGIN")
@@ -94,6 +94,11 @@ class Store:
                     "INSERT INTO directories SELECT path,name FROM projects WHERE path IS NOT NULL"
                 )
                 self.db.execute("PRAGMA user_version=3")
+            if version < 4:
+                self.db.execute(
+                    "CREATE TABLE devices(name TEXT PRIMARY KEY,host TEXT,uuid TEXT UNIQUE,imported INTEGER,health TEXT DEFAULT 'new')"
+                )
+                self.db.execute("PRAGMA user_version=4")
             self.db.execute("DELETE FROM activity WHERE start=end")
             require(
                 not self.scalar("""SELECT EXISTS(SELECT 1 FROM

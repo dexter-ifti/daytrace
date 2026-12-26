@@ -34,6 +34,10 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "devices":
+            from .devices import devices
+
+            return devices(s, **d)
         if op == "indicator":
             require(not d)
             a, b = bounds(str(date.today()), str(date.today()))
