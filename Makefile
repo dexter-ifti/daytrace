@@ -1,0 +1,12 @@
+export PYTHONPATH := $(CURDIR)/src:$(PYTHONPATH)
+.PHONY: check fmt test
+fmt:
+	ruff format src tests scripts
+	ruff check --fix src tests scripts
+test:
+	python -m pytest -q
+check:
+	ruff format --check src tests scripts
+	ruff check src tests scripts
+	mypy src
+	$(MAKE) test
