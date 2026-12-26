@@ -1,13 +1,95 @@
 name: checks
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  check:
+  test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3-venv python3-gi-cairo gir1.2-adw-1 xvfb gjs
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y python3-venv python3-gi-cairo gir1.2-adw-1 xvfb gjs dbus-x11
       - run: |
-          python3 -m venv --system-site-packages .venv
+          /usr/bin/python3 -m venv --system-site-packages .venv
           source .venv/bin/activate
           pip install -e '.[dev]'
+          export GSK_RENDERER=cairo XDG_DATA_HOME="$RUNNER_TEMP/data" XDG_RUNTIME_DIR="$RUNNER_TEMP/run"
+          mkdir -m700 -p "$XDG_RUNTIME_DIR"
           dbus-run-session -- xvfb-run -a make check
+          dbus-run-session -- xvfb-run -a make coverage
+          python -m build
+          python scripts/extension.py
+          cp docs/USER_SETUP_GUIDE.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: dist/
+          if-no-files-found: error
+  fedora:
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    steps:
+      - run: dnf install -y git rpm-build python3 tar gzip desktop-file-utils
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash scripts/rpm.sh
+          rpm -K dist/*.rpm
+          dnf install -y ./dist/*.noarch.rpm
+          bash scripts/package-smoke.sh
+          dnf remove -y daytrace
+          test ! -e /usr/bin/daytrace
+          dnf install -y ./dist/*.noarch.rpm
+          bash scripts/package-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora
+          path: dist/*.rpm
+          if-no-files-found: error
+  ubuntu:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: apt-get update && apt-get install -y git python3 desktop-file-utils
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash scripts/deb.sh
+          apt-get install -y --no-install-recommends ./dist/*.deb
+          bash scripts/package-smoke.sh
+          apt-get remove -y daytrace
+          test ! -e /usr/bin/daytrace
+          apt-get install -y --no-install-recommends ./dist/*.deb
+          bash scripts/package-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu
+          path: dist/*.deb
+          if-no-files-found: error
+  bundle:
+    needs: [test, fedora, ubuntu]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - working-directory: release
+        run: |
+          test "$(find . -type f | wc -l)" -eq 7
+          sha256sum *.rpm *.deb *.whl *.tar.gz *.zip USER_SETUP_GUIDE.md > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/

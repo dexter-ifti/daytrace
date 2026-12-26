@@ -52,6 +52,10 @@ def test_production(service):
 
     service()
     request("resume")
+    # The service rejects observations at the same monotonic millisecond as resume.
+    resumed = mono()
+    while mono() <= resumed:
+        time.sleep(0.001)
     request("observe", state="active", app="example", title=None, tick=mono())
     time.sleep(0.025)
     request("observe", state="none", app=None, title=None, tick=mono())

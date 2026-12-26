@@ -1,0 +1,16 @@
+# Maintainer release procedure
+
+Update Python version, spec release, RPM guard, AppStream, guides, notes and README links together. Use a clean checkout. Run make check before committing. Review all tracked paths and scan all history for secrets. Verify the owner, visibility, license, intended branch and tests before pushing.
+
+The checks workflow runs on main, PRs, manual dispatch and version tags. It has read-only repository access. The bundle requires all test and transaction jobs. Review coverage and skips, verify staged archives and keep native observations separate. A tag alone cannot publish.
+
+For an approved candidate use a fresh directory and the successful run for the exact approved commit. Replace RUN_ID and TAG with reviewed values. Check the tag resolves to the same commit. Never move a published tag.
+
+```sh
+gh run download "$RUN_ID" -n release -D reviewed
+(cd reviewed && sha256sum -c SHA256SUMS)
+gh release create "$TAG" --verify-tag --draft --prerelease --notes-file docs/release-notes.md reviewed/*
+gh release edit "$TAG" --draft=false --prerelease --latest=false
+```
+
+Inspect draft attachments before the edit. Download again anonymously after publication and compare checksums against the reviewed bundle. Verify README links and that GitHub marks the release as a prerelease.
