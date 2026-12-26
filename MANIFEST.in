@@ -1,0 +1,9 @@
+include LICENSE README.md CHANGELOG.md Makefile SECURITY.md CONTRIBUTING.md AGENTS.md
+recursive-include src/daytrace *.py
+recursive-include scripts *.py *.sh
+recursive-include packaging *.desktop *.svg *.spec *.service *.xml
+recursive-include extensions/gnome-shell *.js *.json
+recursive-include tests *.py *.js *.mjs
+recursive-include extensions/browser *.mjs *.js *.json
+recursive-include docs *.md *.png *.json
+global-exclude *.pyc

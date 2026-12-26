@@ -21,3 +21,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | 14 | 42 checks and three workload sizes. Measured query and Cairo improvements. Longer soak still running for final review. | `perf: benchmark and optimize expanded DayTrace workloads` |
 | 15 | 46 checks. Reviewed boundaries and hardened files, consent, reply handling, duplicate fields and catalog growth. Same-account trust documented. | `security: harden integration boundaries and privacy controls` |
 | 16 | 47 checks. First-run consent and upgrade conflict tests passed. Ubuntu RPM --nodeps build and desktop entry passed. AppStream flags absent homepage. Fedora pending. | `build: improve onboarding packaging and upgrade lifecycle` |
+| 17 | 52 tests, 85% combined coverage, 30 further GTK cycles, 240.075-second soak and verified local artifacts. Native sign-off withheld. | `release: prepare next DayTrace release candidate` |

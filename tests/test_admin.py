@@ -33,3 +33,19 @@ def test_admin(service):
     with pytest.raises(Error):
         db("restore", name=name, confirm="RESTORE")
     assert db("validate")["integrity"]
+
+
+def test_automatic_snapshot_cadence(tmp_path):
+    from daytrace.daemon import Service
+    from daytrace.storage import Store
+
+    s = Store(tmp_path / "automatic.sqlite")
+    api = Service(s)
+    api.maintain()
+    assert not (tmp_path / "backups").exists()
+    with s.db:
+        s.set("automatic_backups", True)
+    for _ in range(2):
+        api.maintain()
+    assert len(list((tmp_path / "backups").glob("daily-*.sqlite"))) == 1
+    s.db.close()

@@ -9,3 +9,5 @@ On Ubuntu Xvfb with Cairo, ran three independent processes with 16 window cycles
 ```
 G_DEBUG=fatal-criticals CYCLES=16 dbus-run-session -- xvfb-run -a python scripts/stress.py
 ```
+
+The final expanded interface also completed CYCLES=30 in a separate process with fatal criticals. This is additional Xvfb evidence only.

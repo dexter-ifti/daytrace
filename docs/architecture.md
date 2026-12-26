@@ -2,7 +2,7 @@
 
 Understand where your development time actually goes.
 
-For individual developers, freelancers and remote workers the first release records opt-in GNOME foreground use, idle transitions and explicitly wrapped coding processes. Compare days, label apps, correct individual records, link projects and transfer agent metadata by hand. Retain, export or erase history privately. No account, ratings, input streams, content inspection, browser scraping, cloud sync, team monitoring or inference estimation. A browser is unclassified until assigned. Website attribution needs a future trustworthy opt-in source.
+For individual developers, freelancers and remote workers DayTrace records opt-in GNOME foreground use, idle transitions and explicitly wrapped coding processes. Compare days, label apps, correct individual records, link projects and transfer agent metadata by hand. Retain, export or erase history privately. No account, ratings, input streams, content inspection, browser scraping, cloud sync, team monitoring or inference estimation. A browser is unclassified until assigned. Website attribution needs a future trustworthy opt-in source.
 
 ## Components and data
 
@@ -10,7 +10,7 @@ GNOME Shell → bounded local JSON requests → per-user service → SQLite. GTK
 
 ## Measurement contract
 
-Reporting uses the machine's local calendar at query time, including short and long days. Clip every observation to the selected range. A week is seven consecutive dates ending on the chosen date. Active is observed foreground time before the idle threshold, idle is time after that threshold until activity returns. Locked, paused, unavailable and excluded time is unmeasured. Rank apps and categories by active duration. Count contiguous runs of the same app as sessions. A switch is a touching change of app, reported as a count and per active hour. Longest is the longest such run without gaps or idle. Compare against the preceding equal number of calendar dates.
+Reporting uses the machine's local calendar at query time, including short and long days. Clip every observation to the selected range. A week is seven consecutive dates ending on the chosen date. Active is observed foreground time before the idle threshold, idle is time after that threshold until activity returns. Locked, paused and excluded periods are separate from active and idle. Unavailable coverage is unknown. Rank apps and categories by active duration. Count contiguous runs of the same app as sessions. A switch is a touching change of app, reported as a count and per active hour. Longest is the longest such run without gaps or idle. Compare against the preceding equal number of calendar dates.
 
 Agent session duration is observed wall time per process, including waits. Aggregate agent coverage is the union across processes. Overlap intersects that union with active time. Never add streams. Projects use the same calculations with each stream filtered independently. Unknown project or waiting time stays unknown. No measurement implies productivity or actual model computation.
 
@@ -32,7 +32,7 @@ Shell 49, 50 and 51 are targeted, based on [49 screen shield and monitor use](ht
 
 ## Operating limits
 
-Requests time out after five seconds, with at most 32 concurrent handlers. The reply ceiling is 8 MiB. Reports reject oversized input sets (100,000 activity intervals across the query horizon, 10,000 sessions, 20,000 markers, 2,000 projects, 5,000 apps, 500 categories). History export supports 20,000 records per stream per request. Use smaller dates for large exports. Local service ownership is guarded by locks in both data and runtime directories. Current reports end at the latest committed checkpoint. Refresh after a heartbeat for ongoing activity.
+Requests time out after five seconds, with at most 32 concurrent handlers. The reply ceiling is 8 MiB. Reports reject oversized input sets (10,000 sessions, 20,000 markers, 2,000 projects, 5,000 apps, 500 categories). History export supports 20,000 records per stream per request. Use smaller dates for large exports. Local service ownership is guarded by locks in both data and runtime directories. Current reports end at the latest committed checkpoint. Refresh after a heartbeat for ongoing activity.
 
 ## Phase 2 checkpoint contract
 
@@ -49,3 +49,7 @@ Patterns split observed time across local dates and hours, combining repeated ho
 Schema 3 adds project metadata and canonical directory ownership. Project accepts extra (up to 15 additional paths), color, description and archived. Existing path remains a compatible first directory. Approved paths resolve symlinks when saved. Exact duplicates fail, and longest component prefix wins. A single application ID has one future rule. Archive removes automatic matches while retaining history. Explicit agent labels take precedence and are mutually exclusive with directory mode. Assign and assign_agent mark manual corrections. Weekly totals cover the seven dates ending with the selection. Project rows show at most twelve event examples.
 
 The icon menu requests indicator only on opening or after a control action. Its snapshot contains enabled, desktop, active milliseconds today and running session count with fresh checkpoints. It reuses the private asynchronous socket and cancels pending UI updates on disable. No additional polling. Follow the [GJS development guide](https://gjs.guide/extensions/development/creating.html) for nested testing. On each target Shell version verify icon placement, launcher lookup, lock visibility, restart with menu open and closed, repeated enable/disable and journal cleanliness. Only API doubles and transport were tested here.
+
+## Protocol 1 additions by operation
+
+All new calls use the existing envelope and service transaction. Indicator returns aggregate status. Integrations returns the last received lifecycle timestamps. Agent accepts the additional point states documented in the [adapter guide](agents.md). Devices supports list, add, remove and failed. Receive accepts an optional alias and a final batch flag. Goals supports list, add and remove. Alerts claims eligible thresholds for the current period. Database actions and deliberate restore are described in [privacy](privacy.md). The report includes patterns, goals, project metadata and a dense flag. The human rows carry explicit states. Update the UI, Shell extension and service together.

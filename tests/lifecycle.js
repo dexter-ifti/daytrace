@@ -39,6 +39,7 @@ const seen = [];
 let online = true;
 function post(event, cancel, done) {
     if(event.op) {done({enabled:true,active:60000,running:2,desktop:true});return;}
+    if (seen.at(-1)==='locked' && event.state==='active' && seen.length===3 && !event.reset) throw Error('resume continuity');
     seen.push(event.state);
     done(online ? {enabled:true,timeout:60,titles:false,excluded:[]} : null);
 }

@@ -874,7 +874,12 @@ class Window(Adw.ApplicationWindow):
         patterns = d["patterns"]
         days = patterns["days"]
         sampled = sum(1 for r in days.values() if r["observed"])
-        c = self.section("Activity calendar")
+        c = self.section(
+            "Activity calendar",
+            button(
+                "Last 28 days", lambda: self.select_range(self.day - timedelta(days=27), self.day)
+            ),
+        )
         c.append(
             Gtk.Label(
                 label=f"{sampled} of {len(days)} dates with active or idle samples. Missing time limits comparisons. Select a date to inspect it.",
@@ -884,7 +889,7 @@ class Window(Adw.ApplicationWindow):
         )
         grid = Gtk.Grid(row_spacing=4, column_spacing=4, column_homogeneous=True)
         for i, name in enumerate(["M", "T", "W", "T", "F", "S", "S"]):
-            grid.attach(text(name, "caption dim-label"), i, 0, 1, 1)
+            grid.attach(Gtk.Label(label=name, css_classes=["caption", "dim-label"]), i, 0, 1, 1)
         peak = max(r["active"] for r in days.values()) or 1
         for key, r in days.items():
             day = date.fromisoformat(key)
@@ -893,7 +898,9 @@ class Window(Adw.ApplicationWindow):
                 self.select_range(day, day)
                 self.navigate(1)
 
-            cell = button(str(day.day), select, style="flat")
+            cell = button(
+                day.strftime("%b %-d") if day.day == 1 else str(day.day), select, style=""
+            )
             hint = (
                 key
                 + " · "
@@ -907,7 +914,7 @@ class Window(Adw.ApplicationWindow):
             cell.update_property([Gtk.AccessibleProperty.LABEL], [hint])
             if r["active"]:
                 cell.add_css_class("suggested-action")
-                cell.set_opacity(0.5 + 0.5 * r["active"] / peak)
+                cell.set_opacity(0.6 + 0.4 * r["active"] / peak)
             elif not r["observed"]:
                 cell.set_label("· " + str(day.day))
             grid.attach(
@@ -949,6 +956,11 @@ class Window(Adw.ApplicationWindow):
                     bar.update_property([Gtk.AccessibleProperty.LABEL], [bar.get_tooltip_text()])
                     bars.append(bar)
                 c.append(bars)
+                axis = box(True, 0)
+                axis.set_homogeneous(True)
+                for tick in ["00", "04", "08", "12", "16", "20"] if name == "Hours" else labels:
+                    axis.append(Gtk.Label(label=tick, css_classes=["caption", "dim-label"]))
+                c.append(axis)
         c = self.section("Usage trends")
         controls = box(True)
         periods = dropdown(["Day", "Week", "Month"])

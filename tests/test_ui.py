@@ -24,6 +24,17 @@ def test_pages():
     for i, title in enumerate(PAGES):
         win.navigate(i)
         assert win.body.get_first_child().get_label() == title
+    win.navigate(0)
+    win.inspect_app("Builder")
+    assert win.page == 1 and win.filters == {"app": "Builder"}
+    import datetime as dt
+
+    win.select_range(win.day - dt.timedelta(days=27), win.day)
+    wait()
+    win.navigate(5)
+    assert len(win.data["patterns"]["days"]) == 28
+    win.select_range(win.day, win.day)
+    wait()
     win.load("category", name="Custom")
     wait()
     assert "Custom" in win.data["categories"]

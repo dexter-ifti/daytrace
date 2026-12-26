@@ -80,14 +80,7 @@ def clip(rows, a, b):
 
 
 def waiting(events, a, b):
-    start = total = None
-    for e in events:
-        if e["state"] == "waiting" and start is None:
-            start = e["at"]
-        if e["state"] == "continued" and start is not None:
-            total = (total or 0) + max(0, min(b, e["at"]) - max(a, start))
-            start = None
-    return total
+    return phases(events, a, b)["waiting"]
 
 
 def phases(events, a, b):

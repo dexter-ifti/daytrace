@@ -61,3 +61,29 @@ def test_states(store):
     store.disconnect()
     r = metrics(store.rows("select * from activity order by start"), [])
     assert [r[k] for k in ("idle", "excluded", "locked", "unknown")] == [10] * 4
+
+
+def test_reconnect_breaks_focus(store, monkeypatch):
+    from daytrace.daemon import Service
+
+    api = Service(store)
+    for t, reset in [(100, False), (200, False), (1200, True), (1300, False)]:
+        monkeypatch.setattr("daytrace.daemon.mono", lambda t=t: t)
+        monkeypatch.setattr("daytrace.daemon.now", lambda t=t: t)
+        api.dispatch(
+            dict(v=1, op="observe", app="A", title=None, state="active", tick=t, reset=reset)
+        )
+    assert store.scalar("SELECT sum(end-start) FROM activity") == 200
+
+
+def test_sql_failure_preserves_cursor(store):
+    import sqlite3
+
+    with store.transaction():
+        store.observe("active", "a", None, 100, 1)
+        store.db.execute("""CREATE TEMP TRIGGER refuse BEFORE INSERT ON activity
+            BEGIN SELECT raise(ABORT,'synthetic failure'); END""")
+    with pytest.raises(sqlite3.IntegrityError), store.transaction():
+        store.observe("idle", None, None, 110, 11)
+    store.observe("active", "a", None, 120, 21)
+    assert store.scalar("SELECT sum(end-start) FROM activity") == 20

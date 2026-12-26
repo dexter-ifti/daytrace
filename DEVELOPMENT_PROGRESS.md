@@ -21,3 +21,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 ## Acceptance decision
 
 The available automated gates pass. The [release report](docs/release-candidate.md) separates synthetic coverage, implementation limits and the outstanding native release blockers. [Benchmark results](docs/benchmark.md) include the earlier GTK stress failure. No production sign-off or publication.
+
+Phase 2 is recorded in the [authoritative sprint ledger](docs/phase-2-progress.md). The earlier table describes the original 0.1 candidate only.

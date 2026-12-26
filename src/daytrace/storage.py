@@ -188,7 +188,7 @@ class Store:
                 self.db.execute("UPDATE activity SET end=? WHERE id=?", (at, self.current))
                 self.high = at
             else:
-                self.current = None
+                self.disconnect()
         self.last, self.tick = at, tick
 
     def stop(self, at: int, tick: int):

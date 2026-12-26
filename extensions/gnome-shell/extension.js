@@ -33,6 +33,7 @@ export default class DayTrace extends Extension {
             connect(Main.screenShield, 'locked-changed', () => this._send());
         connect(LoginManager.getLoginManager(), 'prepare-for-sleep', (_, sleeping) => {
             this._sleep = sleeping;
+            if (!sleeping) this._wake = true;
             this._send();
         });
         this._timer = GLib.timeout_add_seconds(0, 10, () => {
@@ -99,7 +100,8 @@ export default class DayTrace extends Extension {
         }
         this._busy = true;
         const cancel = this._cancel;
-        event.reset = this._reset;
+        event.reset = !!(this._reset || this._wake);
+        this._wake = false;
         post(event, cancel, next => {
             if (cancel.is_cancelled()) return;
             this._reset = !next;

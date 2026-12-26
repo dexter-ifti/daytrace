@@ -6,7 +6,7 @@ Run `daytrace doctor`, `systemctl --user status daytrace.service` and `journalct
 
 ## Missing observations
 
-Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.local`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock, suspend, exclusions, lost contact and missing app IDs create gaps. Idle inhibitors and desktop mapping can affect results. There is no X11 polling fallback.
+Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.local`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock and exclusions have their own states. Suspend, lost contact and missing app IDs leave unknown time. Idle inhibitors and desktop mapping can affect results. There is no X11 polling fallback.
 
 ## Agent shows unknown or interrupted
 

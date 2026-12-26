@@ -1,0 +1,30 @@
+{
+  "host": "Linux-6.17.0-1019-oracle-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "days": 365,
+  "seeded_bytes": 18178048,
+  "full_ms": 1825.742406770587,
+  "active_cpu_pct": 21.25224365060852,
+  "write_bytes_per_second": 6182845.170305988,
+  "burst_seconds": 1.7409926503896713,
+  "soak_seconds": 240.07542163319886,
+  "soak_events": 2323,
+  "soak_rss": 26.1328125,
+  "soak_fds": 12,
+  "soak_growth": 208896,
+  "idle_seconds": 35.00040987879038,
+  "idle_cpu_pct": 0.0,
+  "idle_write_bytes": 0,
+  "event_write_bytes": 10764288,
+  "rss_mib": [
+    23.66015625,
+    23.66015625,
+    26.1328125
+  ],
+  "fds": [
+    13,
+    12
+  ],
+  "event_p95_ms": 3.6889546550810337,
+  "report_p95_ms": 21.70354723930359
+}

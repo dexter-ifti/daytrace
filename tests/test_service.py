@@ -97,3 +97,21 @@ def test_browser_prototype():
     if not shutil.which("node"):
         pytest.skip("Optional Node runtime unavailable")
     subprocess.run(["node", "tests/browser.mjs"], check=True)
+
+
+def test_headless_management(service, tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    service()
+
+    def cli(*args):
+        return json.loads(subprocess.check_output([sys.executable, "-m", "daytrace", *args]))
+
+    assert cli("database", "stats")["schema"] == 5
+    assert cli("integrations", "doctor")["service"] == "running"
+    assert cli("devices", "add", "lab", "--ssh-host", "lab-vps")[0]["health"] == "new"
+    assert not cli("devices", "remove", "lab")
+    assert cli("goals", "add", "--kind", "continuous", "--minutes", "30")[0]["notify"] == 0
+    assert not cli("goals", "remove", "--id", "1")

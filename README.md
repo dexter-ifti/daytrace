@@ -6,7 +6,7 @@
 
 DayTrace is a local-first Linux desktop tracker for developers. A GNOME Shell extension observes foreground app IDs and idle state. An explicit command wrapper records coding processes independently. GTK4 and Libadwaita present the two streams on a shared timeline.
 
-**0.1.0 release candidate** · Fedora GNOME Wayland target · MIT. Native acceptance on Fedora is pending. See the [release report](docs/release-candidate.md).
+**0.2.0 RC1** · Fedora GNOME Wayland target · MIT. Native acceptance on Fedora is pending. See the [release report](docs/phase-2-release.md).
 
 ![Overview with synthetic activity](docs/screenshots/overview.png)
 
@@ -46,7 +46,7 @@ No account or AI service is required. Use `daytrace run --agent example -- sleep
 - [Using all seven views](docs/user-guide.md) and [troubleshooting](docs/troubleshooting.md)
 - [Agent integrations, optional hooks and manual remote transfer](docs/agents.md)
 - [Architecture, compatibility and metric definitions](docs/architecture.md) and [design decisions](docs/adr/001-local-first.md)
-- [Engineering ledger](DEVELOPMENT_PROGRESS.md), [resource measurements](docs/benchmark.md) and [release notes](CHANGELOG.md)
+- [Phase 2 ledger](docs/phase-2-progress.md), [resource measurements](docs/benchmark.md) and [release notes](CHANGELOG.md)
 - [Contributing and running tests](CONTRIBUTING.md), [security](SECURITY.md) and [license](LICENSE)
 
 Created in [T3 Code](https://t3.codes).
