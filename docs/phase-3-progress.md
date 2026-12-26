@@ -12,7 +12,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 7. Establish feedback and security channels
 - [x] 8. Validate CI and artifact assembly
 - [x] 9. Record upgrade, migration and desktop test boundaries
-- [ ] 10. Audit history, contents, version and checksums
+- [x] 10. Audit history, contents, version and checksums
 - [ ] 11. Confirm owner, visibility, clean HEAD, successful builds and tests before push. Verify public prerelease, downloads and hashes
 - [ ] 12. Prepare tester handoff
 
@@ -57,3 +57,7 @@ Parsed workflow and checked smoke script syntax. Fixed RC1 CI test race where a 
 ## 9
 
 Historical daemon upgrade script passed both source installations with retained synthetic activity after reinstallation. See distribution-tests.md for remaining native gates.
+
+## 10
+
+RC2 wheel, sdist, ZIP, guide and DEB built. Checked SHA256SUMS, desktop validation, staged and local launchers, ZIP equality and both historical upgrades. Gitleaks 8.30.1 found no leaks in all local refs or extracted files. No suspicious paths in history. Fedora build deferred to isolated CI before publication.

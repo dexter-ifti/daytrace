@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(awk '/^Version:/ {print $2}' packaging/rpm/daytrace.spec)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-grep -Fq "__version__ = \"${version}rc1\"" src/daytrace/__init__.py
+grep -Fq "__version__ = \"${version}rc2\"" src/daytrace/__init__.py
 top=$PWD/build/rpm
 mkdir -p "$top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} dist
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || stat -c %Y packaging/rpm/daytrace.spec)}

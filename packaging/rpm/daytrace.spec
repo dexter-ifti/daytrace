@@ -1,6 +1,6 @@
 Name: daytrace
 Version: 0.2.0
-Release: 0.1.rc1%{?dist}
+Release: 0.2.rc2%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
 URL: https://github.com/dexter-ifti/daytrace

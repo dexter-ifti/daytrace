@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0rc2
+
+- Add Ubuntu DEB, standalone GNOME ZIP and package transaction checks.
+- Fix local data directory permissions and provide redacted diagnostics.
+- Document consent, upgrades, testing and native acceptance limits.
+
 ## 0.2.0rc1
 
 - Migrate existing history through schema 5. Preserve unknown gaps, explicit privacy states and transaction-safe checkpoints.
