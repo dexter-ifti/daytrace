@@ -8,19 +8,13 @@ from datetime import date
 
 from .agents import handle
 from .analytics import bounds, report
-from .core import Error, Paths, log, private
+from .core import Error, Paths, log, private, private_file, unique
 from .ipc import LIMIT, MAX_REPLY, peer
 from .preferences import category, configure, rule
 from .privacy import delete, history
 from .projects import assign, assign_agent, project
 from .storage import Store, mono, now, require
 from .transfer import portable, receive
-
-
-def unique(pairs):
-    obj = dict(pairs)
-    require(len(obj) == len(pairs))
-    return obj
 
 
 class Service:
@@ -125,7 +119,7 @@ class Service:
                 "settings": s.settings(),
             }
             if op == "doctor":
-                result["database"] = s.scalar("PRAGMA quick_check(1)")
+                result["database"] = "ok" if s.scalar("PRAGMA quick_check(1)") == "ok" else "failed"
             return result
         if op == "observe":
             reset = d.pop("reset", False)
@@ -222,6 +216,8 @@ async def serve():
     p = Paths.current()
     private(p.socket.parent)
     private(p.db.parent)
+    private_file(p.db.parent / "service.lock")
+    private_file(p.socket.parent / "lock")
     with (
         (p.db.parent / "service.lock").open("a") as lock,
         (p.socket.parent / "lock").open("a") as runtime_lock,

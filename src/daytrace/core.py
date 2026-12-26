@@ -11,6 +11,26 @@ class Error(Exception):
     """Safe, user-facing failure."""
 
 
+def private_file(path: Path):
+    """Create or validate a single-owner regular file without following links."""
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    except OSError as exc:
+        raise Error("Unsafe or inaccessible private file") from exc
+    with os.fdopen(fd, "rb+"):
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.getuid():
+            raise Error("Expected an owned regular file")
+        os.fchmod(fd, 0o600)
+
+
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise Error("Duplicate JSON field")
+    return result
+
+
 class State(StrEnum):
     ACTIVE = "active"
     IDLE = "idle"

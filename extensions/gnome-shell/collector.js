@@ -26,18 +26,40 @@ export function post(event, cancel, done) {
     client.connect_async(address, cancel, (c, res) => {
         try {
             conn = c.connect_finish(res);
+            if (!conn.get_socket().get_credentials().is_same_user(new Gio.Credentials())) {
+                finish(null);
+                return;
+            }
             conn.get_output_stream().write_all_async(new TextEncoder().encode(body), 0, cancel, (o, result) => {
                 try {
                     o.write_all_finish(result);
-                    const input = new Gio.DataInputStream({base_stream: conn.get_input_stream()});
-                    input.read_line_async(0, cancel, (stream, reply) => {
-                        let cfg;
-                        try {
-                            const [line] = stream.read_line_finish_utf8(reply);
-                            cfg = JSON.parse(line)?.data;
-                        } catch { cfg = null; }
-                        finish(cfg);
-                    });
+                    const input = conn.get_input_stream();
+                    const chunks = [];
+                    let size = 0;
+                    function read() {
+                        input.read_bytes_async(16384, 0, cancel, (stream, reply) => {
+                            let cfg;
+                            try {
+                                const bytes = stream.read_bytes_finish(reply).get_data();
+                                size += bytes.length;
+                                if (!bytes.length || size > 8388608) throw Error('invalid size');
+                                chunks.push(bytes);
+                                if (bytes.at(-1) !== 10) { read(); return; }
+                                const frame = new Uint8Array(size);
+                                let offset = 0;
+                                for (const chunk of chunks) { frame.set(chunk, offset); offset += chunk.length; }
+                                cfg = JSON.parse(new TextDecoder().decode(frame))?.data;
+                                if (!event.op && (typeof cfg?.enabled !== 'boolean' ||
+                                    typeof cfg.titles !== 'boolean' || !Number.isInteger(cfg.timeout) ||
+                                    cfg.timeout < 10 || cfg.timeout > 3600 ||
+                                    !Array.isArray(cfg.excluded) || cfg.excluded.length > 5000 ||
+                                    !cfg.excluded.every(x => typeof x === 'string' && x.length <= 512)))
+                                    cfg = null;
+                            } catch { cfg = null; }
+                            finish(cfg);
+                        });
+                    }
+                    read();
                 } catch { finish(null); }
             });
         } catch { finish(null); }

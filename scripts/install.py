@@ -55,7 +55,18 @@ def main():
     entries = list(files(bool(args.system_root), args.headless))
     for name, body, _mode in entries:
         target = prefix / name
-        if target.is_symlink() or (target.exists() and target.read_bytes() != body):
+        if (
+            any(p.is_symlink() for p in target.parents)
+            or target.is_symlink()
+            or (
+                target.exists()
+                and (
+                    not target.is_file()
+                    or target.stat().st_size != len(body)
+                    or target.read_bytes() != body
+                )
+            )
+        ):
             raise SystemExit(f"Refusing to replace a different file: {target}")
     for name, body, mode in entries:
         target = prefix / name

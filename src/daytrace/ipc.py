@@ -3,7 +3,7 @@ import os
 import socket
 import struct
 
-from .core import Error, Paths
+from .core import Error, Paths, unique
 
 LIMIT = 65536
 MAX_REPLY = 8 * 1024 * 1024
@@ -28,9 +28,26 @@ def request(op: str, **fields):
                 raise Error("Unexpected service owner")
             sock.sendall(msg)
             with sock.makefile("rb") as stream:
-                reply = json.loads(stream.readline(MAX_REPLY))
+                line = stream.readline(MAX_REPLY + 1)
+                if len(line) > MAX_REPLY or not line.endswith(b"\n"):
+                    raise Error("Invalid service response")
+                reply = json.loads(line, object_pairs_hook=unique)
+            if not isinstance(reply, dict) or set(reply) not in ({"data"}, {"error"}):
+                raise Error("Invalid service response")
             if "error" in reply:
-                raise Error(reply["error"])
+                message = reply["error"]
+                if message not in (
+                    "Invalid request or value",
+                    "Tracking paused or agent integration disabled",
+                    "Result too large. Select a shorter period.",
+                    "Session no longer tracked",
+                    "Conflicting session identifier",
+                    "Invalid message",
+                    "Storage operation failed",
+                    "Select a shorter period",
+                ):
+                    raise Error("Service rejected request. Check parameters and permissions.")
+                raise Error(message)
             return reply["data"]
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, RecursionError) as e:
         raise Error("Service unavailable. Run daytrace service start.") from e

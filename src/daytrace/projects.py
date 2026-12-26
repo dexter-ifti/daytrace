@@ -30,6 +30,7 @@ def project(
     require(not s.scalar("SELECT count(*) FROM projects WHERE name=? AND name IS NOT ?", name, old))
     s.disconnect()
     if old is None:
+        require(s.scalar("SELECT count(*) FROM projects") < 2000)
         s.db.execute("INSERT INTO projects(name,path) VALUES(?,?)", (name, path))
     else:
         label(old)

@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from .core import Error, private
-from .storage import Store, now, require
+from .storage import Store, checked_settings, now, require
 
 VERSION = 5
 
@@ -22,8 +22,8 @@ def backup(s, prefix="manual"):
     name = f"{prefix}-{now()}-{uuid.uuid4().hex}.sqlite"
     target = directory / name
     require(not s.db.in_transaction)
+    target.touch(mode=0o600, exist_ok=False)
     try:
-        target.touch(mode=0o600, exist_ok=False)
         with closing(sqlite3.connect(target)) as copy:
             s.db.backup(copy)
             require(copy.execute("PRAGMA quick_check").fetchone()[0] == "ok")
@@ -65,6 +65,7 @@ def restore(s, name, confirm):
                 "SELECT 1 FROM (SELECT start,lag(end) OVER (ORDER BY start) AS prior FROM activity) WHERE start<prior"
             ).fetchone()
         )
+        checked_settings(src)
         safety = backup(s, "before")
         # Prepare the entire paused image before the atomic SQLite copy.
         import tempfile

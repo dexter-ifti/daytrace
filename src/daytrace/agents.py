@@ -42,12 +42,13 @@ def handle(s: Store, d: dict, at: int):
         if "directory" in d:
             directory = Path(label(d.pop("directory"), 1024))
             require(directory.is_absolute() and project is None and ".." not in directory.parts)
+            directory = directory.resolve()
             matches = [
                 (len(path), name)
                 for path, name in s.db.execute(
                     "SELECT directories.path,name FROM directories JOIN projects USING(name) WHERE archived=0 AND directories.path IS NOT NULL"
                 )
-                if directory.resolve().is_relative_to(path)
+                if directory.is_relative_to(path)
             ]
             if matches:
                 project, source = max(matches)[1], "directory"
@@ -61,6 +62,7 @@ def handle(s: Store, d: dict, at: int):
         if project is not None:
             label(project)
             s.db.execute("INSERT OR IGNORE INTO projects(name) VALUES(?)", (project,))
+            require(s.scalar("SELECT count(*) FROM projects") <= 2000)
         s.db.execute(
             "INSERT INTO sessions VALUES(?,?,?,?,?,'running',NULL,?,?,'local')",
             (sid, cfg["device"], agent, at, at, project, source),

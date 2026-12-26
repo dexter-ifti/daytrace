@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from .core import DEFAULTS, Error, State, private
+from .core import DEFAULTS, Error, State, private, private_file
 
 CATEGORIES = (
     "Uncategorized",
@@ -56,14 +56,24 @@ def label(value: Any, size: int = 128) -> str:
     return value
 
 
+def checked_settings(db):
+    values = DEFAULTS | {k: json.loads(v) for k, v in db.execute("SELECT * FROM settings")}
+    require(all(type(values[k]) is type(v) for k, v in DEFAULTS.items()))
+    require(0 <= values["retention"] <= 3650 and 10 <= values["timeout"] <= 3600)
+    require(type(values.get("last_backup", 0)) is int)
+    return values
+
+
 class Store:
     def __init__(self, path: Path):
         private(path.parent)
-        require(not path.is_symlink())
-        path.touch(mode=0o600, exist_ok=True)
-        path.chmod(0o600)
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            file = Path(str(path) + suffix)
+            if not suffix or file.exists() or file.is_symlink():
+                private_file(file)
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA trusted_schema=OFF")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -169,7 +179,7 @@ class Store:
         self.db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, json.dumps(value)))
 
     def settings(self) -> dict:
-        return DEFAULTS | {k: json.loads(v) for k, v in self.db.execute("SELECT * FROM settings")}
+        return checked_settings(self.db)
 
     def advance(self, at: int, tick: int):
         if self.current is not None:
@@ -203,7 +213,8 @@ class Store:
             state = State.UNKNOWN
         if cfg["enabled"] and cfg["desktop"]:
             if state == State.ACTIVE:
-                self.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,))
+                if self.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,)).rowcount:
+                    require(self.scalar("SELECT count(*) FROM apps") <= 5000)
                 category, project, excluded = self.db.execute(
                     "SELECT category,CASE WHEN archived=0 THEN project END,excluded FROM apps LEFT JOIN projects ON project=name WHERE app=?",
                     (app,),

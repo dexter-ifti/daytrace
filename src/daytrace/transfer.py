@@ -56,6 +56,7 @@ def receive(s: Store, records, alias=None, final=False):
             continue
         if project:
             s.db.execute("INSERT OR IGNORE INTO projects(name) VALUES(?)", (project,))
+            require(s.scalar("SELECT count(*) FROM projects") <= 2000)
         s.db.execute(
             """INSERT INTO sessions VALUES(:id,:device,:agent,:start,:end,:status,:code,:project,'import','remote')""",
             r,
@@ -88,11 +89,17 @@ def transfer(action, path, alias=None):
         if path == "-":
             raw = sys.stdin.buffer.read(16777217)
         else:
-            with open(path, "rb") as stream:
+            import os
+            import stat
+
+            with os.fdopen(
+                os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb"
+            ) as stream:
+                require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode))
                 raw = stream.read(16777217)
         require(len(raw) <= 16777216)
         try:
-            from .daemon import unique
+            from .core import unique
 
             payload = json.loads(raw, object_pairs_hook=unique)
         except (ValueError, RecursionError) as e:

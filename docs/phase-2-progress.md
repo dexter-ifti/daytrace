@@ -19,3 +19,4 @@ Each row names its local commit. The acceptance baseline for every commit is Ruf
 | 12 | 40 checks. Category, limit, project and continuous thresholds, default-off alerts and deduplication tested. Desktop delivery pending. | `feat: add optional personal activity goals and notifications` |
 | 13 | 41 checks including private snapshot, invalid confirmation, paused restore, recovery copy, corrupt snapshot and retention preview. | `feat: improve backup recovery and local data administration` |
 | 14 | 42 checks and three workload sizes. Measured query and Cairo improvements. Longer soak still running for final review. | `perf: benchmark and optimize expanded DayTrace workloads` |
+| 15 | 46 checks. Reviewed boundaries and hardened files, consent, reply handling, duplicate fields and catalog growth. Same-account trust documented. | `security: harden integration boundaries and privacy controls` |

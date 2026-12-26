@@ -36,7 +36,7 @@ def config(tool):
 
 
 def read(path):
-    from .daemon import unique
+    from .core import unique
 
     require(not path.is_symlink() and not path.parent.is_symlink())
     if not path.exists():
@@ -48,7 +48,9 @@ def read(path):
         and info.st_nlink == 1
         and info.st_size <= 1048576
     )
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(1048577)
+    require(len(raw) <= 1048576)
     try:
         data = json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: require(False))
     except (RecursionError, ValueError) as exc:
@@ -81,7 +83,9 @@ def manage(tool, install):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         temp = Path(f.name)
         try:
-            f.write(json.dumps(data, indent=2, allow_nan=False).encode() + b"\n")
+            encoded = json.dumps(data, indent=2, allow_nan=False).encode() + b"\n"
+            require(len(encoded) <= 1048576)
+            f.write(encoded)
             f.flush()
             os.fsync(f.fileno())
             require(read(path)[0] == raw)

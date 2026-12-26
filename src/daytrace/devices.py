@@ -20,6 +20,7 @@ def host(value):
 def devices(s: Store, action, name=None, ssh_host=None):
     if action == "add":
         label(name)
+        require(s.scalar("SELECT count(*) FROM devices") < 500)
         if ssh_host is not None:
             host(ssh_host)
         require(not s.scalar("SELECT count(*) FROM devices WHERE name=?", name))

@@ -23,6 +23,10 @@ def rule(s: Store, app, category, project, excluded):
     )
     if project is not None:
         require(s.scalar("SELECT count(*) FROM projects WHERE name=?", label(project)))
+    require(
+        s.scalar("SELECT count(*) FROM apps") < 5000
+        or s.scalar("SELECT count(*) FROM apps WHERE app=?", app)
+    )
     s.disconnect()
     s.db.execute(
         """INSERT INTO apps VALUES(?,?,?,?) ON CONFLICT(app) DO UPDATE SET
@@ -34,4 +38,5 @@ def rule(s: Store, app, category, project, excluded):
 def category(s: Store, name):
     label(name, 64)
     require(not s.scalar("SELECT count(*) FROM categories WHERE name=?", name))
+    require(s.scalar("SELECT count(*) FROM categories") < 500)
     s.db.execute("INSERT INTO categories VALUES(?)", (name,))
