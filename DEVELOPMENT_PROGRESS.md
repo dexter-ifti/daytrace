@@ -16,7 +16,7 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |9|14 tests pass. Remote origin, duplicate and conflict handling, field validation, duration preservation and no re-export verified. Manual SSH transport only.|48e07c5|
 |10|16 tests pass. Measured server and GTK against 90 days. Three GTK stress reruns pass after one Xvfb assertion. See benchmark report for residual risks and native soak gate.|fbf7c67|
 |11|17 tests pass. Installed and removed in isolated HOME, systemd transient run, desktop validation, wheel and RPM extraction check. RPM built on Ubuntu with --nodeps. Shell 50/51 sources inspected. Fedora transaction remains open.|b4c2722|
-|12|RC evaluation passes 20 automated tests, lint, types, package digest and source equality checks. Local candidate only. Fedora desktop acceptance, provider delivery, native RPM transaction and sustained load remain open.|v0.1.0-rc.1|
+|12|RC evaluation passes 20 automated tests, lint, types, package digest and source equality checks. Local candidate only. Fedora desktop acceptance, provider delivery, native RPM transaction and sustained load remain open.|cfd14c2 (v0.1.0-rc.1)|
 
 ## Acceptance decision
 
