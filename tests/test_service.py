@@ -88,3 +88,12 @@ def test_indicator(service):
     assert request("indicator") == dict(enabled=False, active=0, desktop=True, running=0)
     request("resume")
     assert request("indicator")["enabled"]
+
+
+def test_browser_prototype():
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("Optional Node runtime unavailable")
+    subprocess.run(["node", "tests/browser.mjs"], check=True)
