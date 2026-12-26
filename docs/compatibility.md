@@ -4,8 +4,9 @@ No native desktop combination has completed the acceptance checklist. Package-le
 
 | Environment | Evidence | Desktop collection |
 |---|---|---|
-| Fedora Workstation 44 / 45 | Expected, native unverified | Wayland, Shell 50 / 51 |
-| Ubuntu 26.04 LTS | Expected, native unverified | Wayland, Shell 50 |
+| Fedora Workstation 44 | Package-level verified in Fedora 44 x86_64 container | Wayland, Shell 50, native pending |
+| Fedora Workstation 45 | Expected, unverified | Wayland, Shell 51 |
+| Ubuntu 26.04 LTS | Package-level verified in Ubuntu 26.04 amd64 container | Wayland, Shell 50, native pending |
 | Ubuntu 24.04 LTS arm64 | Package-level DEB build, synthetic tests | Unsupported on stock Shell 46 |
 | Ubuntu 22.04 LTS | Unsupported | System Python below minimum |
 | X11, other desktops, Shell outside 49–51 | Unsupported for desktop tracking | No fallback collector |

@@ -16,7 +16,7 @@ Look for Shell 49, 50 or 51, wayland and Python 3.12 or newer. Stock Ubuntu 24.0
 Open [RC2 assets](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.2). In a new folder save SHA256SUMS and one of the following files. Use the named archive for a local install. GitHub's automatic source links and the Python wheel are different files.
 
 - Fedora — daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
-- Ubuntu — daytrace_0.2.0~rc2-1_all.deb
+- Ubuntu — daytrace_0.2.0rc2-1_all.deb
 - Local — daytrace-0.2.0rc2.tar.gz
 
 Open a terminal in that folder. This checks downloaded files for corruption. Packages are unsigned and the checksum list comes from the same release.
@@ -36,7 +36,7 @@ sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
 ### Ubuntu
 
 ```sh
-sudo apt install ./daytrace_0.2.0~rc2-1_all.deb
+sudo apt install ./daytrace_0.2.0rc2-1_all.deb
 ```
 
 ### Local archive

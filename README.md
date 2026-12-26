@@ -40,7 +40,7 @@ sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
 ### Ubuntu
 
 ```sh
-sudo apt install ./daytrace_0.2.0~rc2-1_all.deb
+sudo apt install ./daytrace_0.2.0rc2-1_all.deb
 ```
 
 For a user-local archive, upgrades or removal see [installation](docs/install.md).
@@ -60,7 +60,8 @@ New profiles start paused. Existing consent survives updates. Records stay in an
 
 | Platform | Status for this candidate |
 |---|---|
-| Fedora 44 / 45 and Ubuntu 26.04 | Expected on GNOME Wayland, native verification pending |
+| Fedora 44 and Ubuntu 26.04 | Package-level verified in x86_64 containers, native GNOME pending |
+| Fedora 45 | Expected, unverified |
 | Ubuntu 24.04 arm64 | Package build and synthetic tests only, stock Shell 46 unsupported |
 | Ubuntu 22.04, X11 or Shell outside 49–51 | Unsupported for desktop tracking |
 

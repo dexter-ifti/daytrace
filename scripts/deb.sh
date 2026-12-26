@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(PYTHONPATH=src python3 -c 'import daytrace; print(daytrace.__version__)')
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+rc[0-9]+$ ]]
+asset="dist/daytrace_${version}-1_all.deb"
 version=${version/rc/\~rc}
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
@@ -24,4 +25,4 @@ Description: Local GNOME activity and agent timelines
  Explore foreground intervals and explicitly wrapped coding sessions.
  Collection starts paused on new profiles.
 CONTROL
-dpkg-deb --root-owner-group --build "$root" dist/
+dpkg-deb --root-owner-group --build "$root" "$asset"

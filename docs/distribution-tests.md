@@ -8,7 +8,7 @@ Ubuntu 24.04 arm64, separate system libraries, Xvfb and session bus. Run `PYTHON
 | bffa3e0 RC1 → current local install | Passed manifest upgrade, quick check and retained interval |
 | Both histories after removal and reinstall | Passed daemon startup, pause and retained history |
 | GTK launch, synthetic switching, GJS lifecycle | Passed Xvfb and injected doubles |
-| Package-manager install, removal and reinstall | See workflow results in phase-3-progress.md |
+| Package-manager install, removal and reinstall | Passed Fedora 44 and Ubuntu 26.04 x86_64 containers with default pause and daemon health checks |
 | Native systemd login, restart and Shell discovery | Pending |
 | Native package upgrades from prior RPM | Pending, previous binaries lack verified build provenance |
 

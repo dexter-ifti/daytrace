@@ -15,7 +15,7 @@ sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
 Ubuntu 26.04 target
 
 ```sh
-sudo apt install ./daytrace_0.2.0~rc2-1_all.deb
+sudo apt install ./daytrace_0.2.0rc2-1_all.deb
 ```
 
 For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.

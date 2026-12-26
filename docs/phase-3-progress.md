@@ -61,3 +61,9 @@ Historical daemon upgrade script passed both source installations with retained 
 ## 10
 
 RC2 wheel, sdist, ZIP, guide and DEB built. Checked SHA256SUMS, desktop validation, staged and local launchers, ZIP equality and both historical upgrades. Gitleaks 8.30.1 found no leaks in all local refs or extracted files. No suspicious paths in history. Fedora build deferred to isolated CI before publication.
+
+## 11. Prepublication checks
+
+[Private staging run](https://github.com/dexter-ifti/daytrace/actions/runs/52007669968) used Fedora 44 and Ubuntu 26.04 x86_64 containers. Both native package managers resolved dependencies, installed, removed and reinstalled RC2. Both passed staged desktop validation, paused default and direct daemon checks. No systemd login or real Shell observed. Local coverage with branches was 86% with 54 tests. Created the compatibility label. Rechecked guide destinations before tagging.
+
+Staging bundle hashes, RPM digests, extracted Python trees and Shell files matched. Gitleaks reported no findings for the extracted bundle. Used versioned release filenames with simple punctuation for stable download links. Debian control metadata retains the prerelease tilde and Shell metadata retains the original UUID.

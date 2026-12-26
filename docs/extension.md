@@ -6,7 +6,7 @@ For a separate user installation with a local headless service, verify the ZIP a
 
 ```sh
 gnome-shell --version
-gnome-extensions install ./daytrace@daytrace.local.shell-extension.zip
+gnome-extensions install ./daytrace-0.2.0rc2.shell-extension.zip
 ```
 
 Save work, log out and back in after installing or replacing files so Shell discovers them. On Wayland use a new login, never a Shell restart or version override. Start the service and enable only when ready. An existing profile may already have consent.
