@@ -57,15 +57,41 @@ runpy.run_module('{module}',run_name='__main__')
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--system-root", type=Path, help="RPM staging directory")
+    parser.add_argument("--system-root", type=Path, help="Package staging directory")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--uninstall", action="store_true")
     modes.add_argument("--upgrade", action="store_true")
     parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Check desktop prerequisites only")
     args = parser.parse_args()
+    if sys.platform != "linux":
+        raise SystemExit("Use Linux with a systemd user session")
     prefix = args.system_root / "usr" if args.system_root else Path.home() / ".local"
     if sys.version_info < (3, 12):  # noqa: UP036 - installer runs before package checks
         raise SystemExit("DayTrace requires Python 3.12 or newer")
+    if args.check:
+        import shutil
+
+        if not shutil.which("systemctl"):
+            raise SystemExit("Install systemd and use a user login session")
+        if not args.headless:
+            try:
+                import gi
+
+                gi.require_version("Gtk", "4.0")
+                gi.require_version("Adw", "1")
+                gi.require_foreign("cairo")
+                from gi.repository import Adw
+
+                if (Adw.get_major_version(), Adw.get_minor_version()) < (1, 4):
+                    raise ValueError
+            except (ValueError, ImportError) as exc:
+                raise SystemExit(
+                    "Install GTK4, Adwaita 1.4+ and Python GI Cairo. See docs/install.md"
+                ) from exc
+            print("Check GNOME Shell 49–51 on Wayland separately for desktop tracking.")
+        print("Runtime prerequisites found. No changes made.")
+        return
     if not args.system_root and any(c in str(Path.home()) for c in '\\"%$`\n\r'):
         raise SystemExit("Home path cannot be safely represented in a desktop launcher")
     entries = list(files(bool(args.system_root), args.headless))
@@ -114,6 +140,12 @@ def main():
             )
         ):
             raise SystemExit(f"Refusing to replace a different file: {target}")
+    if not args.system_root and not args.uninstall:
+        # The default database shares this directory with local program files.
+        manifest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if manifest.parent.stat().st_uid != os.getuid():
+            raise SystemExit("Expected an owned local DayTrace directory")
+        manifest.parent.chmod(0o700)
     for name, body, mode in entries:
         target = prefix / name
         if args.uninstall:
@@ -135,7 +167,7 @@ def main():
     print(
         "Removed program files. History retained."
         if args.uninstall
-        else "Installed without activation. Read docs/install.md before enabling activity and agent tracking."
+        else "Installed without activation. Run systemctl --user daemon-reload then daytrace doctor. See docs/install.md."
     )
 
 

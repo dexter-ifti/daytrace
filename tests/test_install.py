@@ -34,3 +34,14 @@ def test_install(tmp_path):
     with pytest.raises(subprocess.CalledProcessError):
         subprocess.run(cmd, check=True, env=env)
     assert exe.read_text() == "user file"
+
+
+def test_default_data_directory(tmp_path):
+    from daytrace.core import private
+
+    env = dict(os.environ, HOME=str(tmp_path))
+    env.pop("XDG_DATA_HOME", None)
+    subprocess.run([sys.executable, "scripts/install.py"], check=True, env=env)
+    folder = tmp_path / ".local/share/daytrace"
+    private(folder)
+    assert not (folder / "history.sqlite").exists()

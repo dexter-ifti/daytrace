@@ -5,7 +5,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 0. Establish provenance and identify release risks
 - [x] 1. Map dependencies and stage native packages
 - [x] 2. Validate extension ZIP and lifecycle
-- [ ] 3. Provide install and removal paths
+- [x] 3. Provide install and removal paths
 - [ ] 4. Verify safe diagnostics and onboarding
 - [ ] 5. Review public landing page
 - [ ] 6. Check guide commands against CLI
@@ -29,3 +29,7 @@ Shared staged installer for RPM and DEB. Checked Ubuntu control version, launche
 ## 2
 
 ZIP CRC and root allowlist passed. Existing GJS lifecycle doubles cover cleanup. No schema or CSS required. Live Shell still pending.
+
+## 3
+
+Preflight passed with isolated GTK dependencies. Fixed private directory creation on the default local path. Added regression test and package-specific removal.
