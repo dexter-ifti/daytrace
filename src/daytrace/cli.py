@@ -9,6 +9,7 @@ import sys
 
 from . import __version__
 from .core import Error, Paths
+from .ipc import request
 
 
 def doctor():
@@ -22,6 +23,10 @@ def doctor():
     except (ImportError, ValueError):
         ui = False
     shell = shutil.which("gnome-shell")
+    try:
+        live = request("doctor")
+    except Error:
+        live = {}
     return {
         "python": platform.python_version(),
         "gtk4_adwaita": ui,
@@ -33,7 +38,7 @@ def doctor():
         "database": "offline" if p.db.exists() else "not created",
         "service": "unchecked" if p.socket.exists() else "offline",
         "collector": "unknown",
-    }
+    } | live
 
 
 def run():
@@ -41,9 +46,16 @@ def run():
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("doctor")
+    for op in ("status", "pause", "resume"):
+        commands.add_parser(op)
+    commands.add_parser("service").add_argument("verb", choices=["start", "stop"])
     args = parser.parse_args()
     if args.action == "doctor":
         print(json.dumps(doctor(), indent=2))
+    elif args.action == "service":
+        return subprocess.call(["systemctl", "--user", args.verb, "daytrace.service"])
+    else:
+        print(json.dumps(request(args.action), indent=2))
     return 0
 
 

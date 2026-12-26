@@ -1,0 +1,14 @@
+[Unit]
+Description=DayTrace private activity service
+
+[Service]
+ExecStart=/usr/bin/daytrace-daemon
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=default.target

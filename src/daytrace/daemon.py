@@ -1,0 +1,119 @@
+import asyncio
+import fcntl
+import json
+import os
+import signal
+import stat
+
+from .core import Error, Paths, log, private
+from .ipc import LIMIT, MAX_REPLY, peer
+from .storage import Store, mono, now, require
+
+
+class Service:
+    def __init__(self, s: Store):
+        self.s = s
+        self.seen = -100000
+        self.clients = 0
+
+    def dispatch(self, d: dict):
+        require(type(d.get("v")) is int and d.pop("v") == 1)
+        op = d.pop("op", None)
+        s = self.s
+        if op in ("status", "doctor", "pause", "resume"):
+            require(not d)
+            if op in ("pause", "resume"):
+                s.stop(now(), mono())
+                s.set("enabled", op == "resume")
+            result = {
+                "service": "running",
+                "collector": "connected" if mono() - self.seen < 30000 else "offline",
+                "settings": s.settings(),
+            }
+            if op == "doctor":
+                result["database"] = s.scalar("PRAGMA quick_check(1)")
+            return result
+        raise Error("Unknown operation")
+
+    async def client(self, r, w):
+        if self.clients >= 32 or not peer(w.get_extra_info("socket")):
+            w.close()
+            return
+        self.clients += 1
+        try:
+            async with asyncio.timeout(5):
+                try:
+                    raw = await r.readuntil(b"\n")
+                    d = json.loads(raw.decode())
+                    require(isinstance(d, dict))
+                    with self.s.db:
+                        data = self.dispatch(d)
+                        out = json.dumps({"data": data}).encode() + b"\n"
+                        if len(out) > MAX_REPLY:
+                            raise Error("Result too large. Select a shorter period.")
+                except Error as e:
+                    out = json.dumps({"error": str(e)}).encode() + b"\n"
+                except (
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    RecursionError,
+                    OverflowError,
+                    asyncio.LimitOverrunError,
+                ):
+                    out = b'{"error":"Invalid message"}\n'
+                except Exception as e:
+                    log("request_failed", e)
+                    out = b'{"error":"Storage operation failed"}\n'
+                w.write(out)
+                await w.drain()
+        except (OSError, asyncio.IncompleteReadError):
+            pass  # peer left
+        finally:
+            w.close()
+            self.clients -= 1
+
+    def maintain(self):
+        with self.s.db:
+            days = self.s.settings()["retention"]
+            if days:
+                self.s.prune(now() - days * 86400000)
+
+
+async def serve():
+    os.umask(0o077)
+    p = Paths.current()
+    private(p.socket.parent)
+    with (p.socket.parent / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if p.socket.exists():
+            require(stat.S_ISSOCK(p.socket.lstat().st_mode))
+            p.socket.unlink()
+        s = Store(p.db)
+        api = Service(s)
+        stop = asyncio.Event()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            asyncio.get_running_loop().add_signal_handler(sig, stop.set)
+        async with await asyncio.start_unix_server(
+            api.client, str(p.socket), limit=LIMIT, backlog=32
+        ) as server:
+            p.socket.chmod(0o600)
+            while not stop.is_set():
+                api.maintain()
+                try:
+                    await asyncio.wait_for(stop.wait(), 3600)
+                except TimeoutError:
+                    continue
+            server.close()
+            p.socket.unlink(missing_ok=True)
+            with s.db:
+                s.stop(now(), mono())
+            s.db.close()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(serve())
+    except Exception as e:
+        log("service_failed", e)
+        raise SystemExit(1) from None

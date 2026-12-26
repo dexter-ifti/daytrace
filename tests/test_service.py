@@ -1,0 +1,33 @@
+import concurrent.futures
+import json
+import socket
+
+import pytest
+
+from daytrace.core import Error, Paths
+from daytrace.ipc import request
+
+
+def test_socket(service):
+    p = service()
+    path = Paths.current().socket
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert not request("status")["settings"]["enabled"]
+    for msg in [b"{}", b"{", b"[]", b'{"op":"resume","v":true}', b"x" * 66000]:
+        with socket.socket(socket.AF_UNIX) as c:
+            c.connect(str(path))
+            c.sendall(msg + b"\n")
+            assert "error" in json.loads(c.recv(1024))
+    with pytest.raises(Error):
+        request("resume", x=1)
+    request("resume")
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        assert all(x["settings"]["enabled"] for x in pool.map(request, ["status"] * 50))
+    p.kill()
+    p.wait()
+    p = service()
+    assert request("doctor")["database"] == "ok"
+    assert request("status")["settings"]["enabled"]
+    request("pause")
+    p.terminate()
+    assert p.wait(3) == 0 and not path.exists()
