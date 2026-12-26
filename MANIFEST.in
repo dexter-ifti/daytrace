@@ -1,3 +1,4 @@
+include QUICKSTART.md
 include LICENSE README.md CHANGELOG.md Makefile SECURITY.md CONTRIBUTING.md AGENTS.md
 recursive-include src/daytrace *.py
 recursive-include scripts *.py *.sh

@@ -8,7 +8,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 3. Provide install and removal paths
 - [x] 4. Verify safe diagnostics and onboarding
 - [x] 5. Review public landing page
-- [ ] 6. Check guide commands against CLI
+- [x] 6. Check guide commands against CLI
 - [ ] 7. Establish feedback and security channels
 - [ ] 8. Validate CI and artifact assembly
 - [ ] 9. Record upgrade, migration and desktop test boundaries
@@ -41,3 +41,7 @@ Doctor now selects fixed health fields and reports extension state separately fr
 ## 5
 
 Reused five existing synthetic GTK captures in light and dark variants. No authentic panel capture available. Release links staged for publication.
+
+## 6
+
+Checked setup commands against parser and existing installation paths. Added synthetic Settings and Timeline views. Standard README links and standalone guide use RC2 filenames.
