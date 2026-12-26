@@ -1,0 +1,74 @@
+name: Compatibility report
+description: Submit a compatibility report
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Never attach databases, personal paths, tokens, activity exports or agent logs. Review screenshots and diagnostics before sharing. Report security issues privately. For compatibility, see the [tester checklist](https://github.com/dexter-ifti/daytrace/blob/main/docs/BETA_TESTING.md). Enter unknown or untested where appropriate.
+  - type: textarea
+    id: answer-0
+    attributes:
+      label: "Distribution"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-1
+    attributes:
+      label: "Distribution version"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-2
+    attributes:
+      label: "Desktop environment"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-3
+    attributes:
+      label: "GNOME Shell version"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-4
+    attributes:
+      label: "Hardware architecture"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-5
+    attributes:
+      label: "DayTrace version and installation result"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-6
+    attributes:
+      label: "Extension activation result"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-7
+    attributes:
+      label: "Desktop activity tracking result"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-8
+    attributes:
+      label: "Agent integration result"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-9
+    attributes:
+      label: "Observed issues or successes"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-10
+    attributes:
+      label: "Completed beta checklist (optional)"
+    validations:
+      required: false

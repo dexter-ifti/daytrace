@@ -9,7 +9,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 4. Verify safe diagnostics and onboarding
 - [x] 5. Review public landing page
 - [x] 6. Check guide commands against CLI
-- [ ] 7. Establish feedback and security channels
+- [x] 7. Establish feedback and security channels
 - [ ] 8. Validate CI and artifact assembly
 - [ ] 9. Record upgrade, migration and desktop test boundaries
 - [ ] 10. Audit history, contents, version and checksums
@@ -45,3 +45,7 @@ Reused five existing synthetic GTK captures in light and dark variants. No authe
 ## 6
 
 Checked setup commands against parser and existing installation paths. Added synthetic Settings and Timeline views. Standard README links and standalone guide use RC2 filenames.
+
+## 7
+
+Added three issue forms, PR checklist, triage guidance and conduct and security policies. Compatibility label to be installed during repository setup.

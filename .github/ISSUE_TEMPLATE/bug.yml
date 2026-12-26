@@ -1,0 +1,68 @@
+name: Bug report
+description: Submit a bug report
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Never attach databases, personal paths, tokens, activity exports or agent logs. Review screenshots and diagnostics before sharing. Report security issues privately. For compatibility, see the [tester checklist](https://github.com/dexter-ifti/daytrace/blob/main/docs/BETA_TESTING.md). Enter unknown or untested where appropriate.
+  - type: textarea
+    id: answer-0
+    attributes:
+      label: "DayTrace version"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-1
+    attributes:
+      label: "Operating system and version"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-2
+    attributes:
+      label: "GNOME Shell version"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-3
+    attributes:
+      label: "Wayland or X11"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-4
+    attributes:
+      label: "Installation method"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-5
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-6
+    attributes:
+      label: "Actual behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-7
+    attributes:
+      label: "Reproduction steps"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-8
+    attributes:
+      label: "Reviewed daytrace doctor --export diagnostics.json (optional)"
+    validations:
+      required: false
+  - type: textarea
+    id: answer-9
+    attributes:
+      label: "Redacted screenshots (optional)"
+    validations:
+      required: false

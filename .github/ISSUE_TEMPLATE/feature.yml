@@ -1,0 +1,32 @@
+name: Feature request
+description: Submit a feature request
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Never attach databases, personal paths, tokens, activity exports or agent logs. Review screenshots and diagnostics before sharing. Report security issues privately. For compatibility, see the [tester checklist](https://github.com/dexter-ifti/daytrace/blob/main/docs/BETA_TESTING.md). Enter unknown or untested where appropriate.
+  - type: textarea
+    id: answer-0
+    attributes:
+      label: "User problem"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-1
+    attributes:
+      label: "Current workaround"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-2
+    attributes:
+      label: "Proposed improvement"
+    validations:
+      required: true
+  - type: textarea
+    id: answer-3
+    attributes:
+      label: "Why existing functionality is insufficient"
+    validations:
+      required: true
