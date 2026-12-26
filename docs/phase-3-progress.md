@@ -7,7 +7,7 @@ Each stage requires make check before commit. Package transactions, synthetic te
 - [x] 2. Validate extension ZIP and lifecycle
 - [x] 3. Provide install and removal paths
 - [x] 4. Verify safe diagnostics and onboarding
-- [ ] 5. Review public landing page
+- [x] 5. Review public landing page
 - [ ] 6. Check guide commands against CLI
 - [ ] 7. Establish feedback and security channels
 - [ ] 8. Validate CI and artifact assembly
@@ -37,3 +37,7 @@ Preflight passed with isolated GTK dependencies. Fixed private directory creatio
 ## 4
 
 Doctor now selects fixed health fields and reports extension state separately from recent daemon contact. Tested injected private values, permissions and overwrite refusal. No protocol or metric changes.
+
+## 5
+
+Reused five existing synthetic GTK captures in light and dark variants. No authentic panel capture available. Release links staged for publication.

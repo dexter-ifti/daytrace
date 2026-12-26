@@ -1,52 +1,87 @@
-<img src="packaging/desktop/io.github.daytrace.DayTrace.svg" width="80" alt="">
+<img src="packaging/desktop/io.github.daytrace.DayTrace.svg" width="80" alt="DayTrace logo">
 
 # DayTrace
 
-**Understand where your development time actually goes.**
+![Public beta](https://img.shields.io/badge/status-public%20beta-orange) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-DayTrace is a local-first Linux desktop tracker for developers. A GNOME Shell extension observes foreground app IDs and idle state. An explicit command wrapper records coding processes independently. GTK4 and Libadwaita present the two streams on a shared timeline.
+DayTrace is a privacy-first Linux activity tracker that helps developers understand desktop activity, project time and AI coding agent sessions.
 
-**0.2.0 RC1** · Fedora GNOME Wayland target · MIT. Native acceptance on Fedora is pending. See the [release report](docs/phase-2-release.md).
+**Public testing candidate · v0.2.0-rc.2** — Native GNOME Wayland testing is still underway. Back up existing data before upgrading. This build is unsuitable for production monitoring.
 
-![Overview with synthetic activity](docs/screenshots/overview.png)
+[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.2) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
-## Try it
+![Overview with synthetic data](docs/screenshots/overview.png)
 
-With Python 3.12+, GTK4, Libadwaita 1.4+ and PyGObject with Cairo installed, preview the interface from a checkout. This uses a temporary synthetic database.
+These GTK screenshots use synthetic demonstration data. The Shell indicator awaits native review.
+
+| Activity timeline | AI Agents |
+|---|---|
+| ![Timeline](docs/screenshots/timeline-dark.png) | ![Agents](docs/screenshots/agents.png) |
+| **Historical insights** | **Project dashboard** |
+| ![Insights](docs/screenshots/insights.png) | ![Projects](docs/screenshots/projects-dark.png) |
+
+## What you can measure
+
+- Inspect foreground intervals, idle time and unknown gaps. Correct categories and assign projects.
+- Compare days and date ranges. See where wrapped coding processes overlap with desktop activity. Process lifetime can include waits. DayTrace makes no inference about attention or model activity.
+- Pause, exclude apps, set retention and export or erase local records.
+- Experimental integrations include provider hooks, manual SFTP imports, panel controls and notifications. Browser collection is unavailable.
+
+## Installation
+
+Download one package and SHA256SUMS from the release into an empty directory. Run `sha256sum --ignore-missing -c SHA256SUMS` there. Continue only if your package reports OK. Packages are unsigned.
+
+### Fedora Workstation
 
 ```sh
-PYTHONPATH=src python3 -m daytrace ui --demo
+sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
 ```
 
-For a real installation read the [installation and removal guide](docs/install.md). A fresh service starts paused. The user installer needs no root access.
+### Ubuntu
 
 ```sh
-python3 scripts/install.py
-export PATH="$HOME/.local/bin:$PATH"
-systemctl --user daemon-reload
-daytrace service start
-daytrace doctor
-daytrace ui
+sudo apt install ./daytrace_0.2.0~rc2-1_all.deb
 ```
 
-Review [privacy and consent](docs/privacy.md) before enabling. Install the extension with the installer, log out and back in, then enable it and opt into recording if desired.
+For a user-local archive, upgrades or removal see [installation](docs/install.md).
+
+## Quick start
+
+1. Save work, sign out and back in. Run `daytrace service start` and open DayTrace from Activities.
+2. Review Settings and exclusions. The extension is bundled. Enable DayTrace in GNOME Extensions.
+3. Opt in with `daytrace resume`. Switch apps, wait 15 seconds and run `daytrace doctor`. Look for a connected collector and refresh Timeline with Ctrl+R.
+4. Optionally run `daytrace run --agent codex -- codex` or [configure Claude Code and hooks](docs/agents.md). Pause with `daytrace pause`.
+
+## Privacy
+
+New profiles start paused. Existing consent survives updates. Records stay in an unencrypted SQLite file under `$XDG_DATA_HOME/daytrace` (normally `~/.local/share/daytrace`). Titles default off. No screenshots, keystrokes, prompts or command output. Exclusions apply going forward. Settings can erase history. Backups and exports survive erasure. [Privacy and storage](docs/privacy.md)
+
+## Compatibility
+
+| Platform | Status for this candidate |
+|---|---|
+| Fedora 44 / 45 and Ubuntu 26.04 | Expected on GNOME Wayland, native verification pending |
+| Ubuntu 24.04 arm64 | Package build and synthetic tests only, stock Shell 46 unsupported |
+| Ubuntu 22.04, X11 or Shell outside 49–51 | Unsupported for desktop tracking |
+
+No native desktop has completed acceptance. See the [compatibility matrix](docs/compatibility.md) and [verification record](docs/phase-3-progress.md).
+
+## Support
+
+Read [troubleshooting](docs/troubleshooting.md) or [open an issue](https://github.com/dexter-ifti/daytrace/issues/new/choose). Review `daytrace doctor --export diagnostics.json` before attaching the file. Keep private data out of reports. [Security reports](SECURITY.md)
+
+## Development
+
+Use distribution Python 3.12+ with GTK4, Adwaita 1.4+ and PyGObject Cairo. Follow [Contributing](CONTRIBUTING.md) for test dependencies and pull requests.
 
 ```sh
-gnome-extensions enable daytrace@daytrace.local
-daytrace resume
-daytrace run --agent codex --project resourcepilot -- codex
-daytrace run --agent claude --project daytrace -- claude
-daytrace pause
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+dbus-run-session -- xvfb-run -a make check
+python -m daytrace ui --demo
 ```
 
-No account or AI service is required. Use `daytrace run --agent example -- sleep 15` for a synthetic command. The wrapper records process lifetime, which can include idle time. Two concurrent processes each lasting a minute can cover the same minute. With 120 active minutes, 60 agent minutes and 45 overlapping minutes, active time stays 120 minutes.
+## Project status
 
-## Guides
-
-- [Using all seven views](docs/user-guide.md) and [troubleshooting](docs/troubleshooting.md)
-- [Agent integrations, optional hooks and manual remote transfer](docs/agents.md)
-- [Architecture, compatibility and metric definitions](docs/architecture.md) and [design decisions](docs/adr/001-local-first.md)
-- [Phase 2 ledger](docs/phase-2-progress.md), [resource measurements](docs/benchmark.md) and [release notes](CHANGELOG.md)
-- [Contributing and running tests](CONTRIBUTING.md), [security](SECURITY.md) and [license](LICENSE)
-
-Created in [T3 Code](https://t3.codes).
+This early candidate needs real-world Linux compatibility reports, including successful installs. [Native acceptance](docs/fedora-acceptance.md), [architecture](docs/architecture.md) and [Phase 2 limitations](docs/phase-2-release.md) explain what remains open.
