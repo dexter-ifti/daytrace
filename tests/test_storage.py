@@ -33,3 +33,11 @@ def test_invalid(store):
         store.observe("active", "bad\n", None, 1, 1)
     with pytest.raises(Error):
         store.observe("invalid", None, None, 1, 1)
+
+
+def test_same_millisecond_pause(store):
+    store.observe("active", "a", None, 10, 10)
+    store.stop(10, 10)
+    store.observe("active", "b", None, 10, 11)
+    store.stop(15, 16)
+    assert store.scalar("select sum(end-start) from activity") == 5

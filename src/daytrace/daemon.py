@@ -16,11 +16,18 @@ from .storage import Store, mono, now, require
 from .transfer import portable, receive
 
 
+def unique(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs))
+    return obj
+
+
 class Service:
     def __init__(self, s: Store):
         self.s = s
         self.seen = -100000
         self.clients = 0
+        self.next_prune = 0
 
     def dispatch(self, d: dict):
         require(type(d.get("v")) is int and d.pop("v") == 1)
@@ -40,6 +47,7 @@ class Service:
         if op == "receive":
             return receive(s, **d)
         if op == "configure":
+            self.next_prune = 0
             return configure(s, **d)
         if op == "rule":
             return rule(s, **d)
@@ -92,8 +100,8 @@ class Service:
             async with asyncio.timeout(5):
                 try:
                     raw = await r.readuntil(b"\n")
-                    d = json.loads(raw.decode())
-                    require(isinstance(d, dict))
+                    d = json.loads(raw.decode(), object_pairs_hook=unique)
+                    require(isinstance(d, dict) and isinstance(d.get("op"), str))
                     with self.s.db:
                         deleting = d.get("op") == "delete"
                         data = self.dispatch(d)
@@ -131,7 +139,8 @@ class Service:
                 (now() - 30000,),
             )
             days = self.s.settings()["retention"]
-            if days:
+            if days and mono() >= self.next_prune:
+                self.next_prune = mono() + 3600000
                 self.s.prune(now() - days * 86400000)
 
 
@@ -139,7 +148,12 @@ async def serve():
     os.umask(0o077)
     p = Paths.current()
     private(p.socket.parent)
-    with (p.socket.parent / "lock").open("a") as lock:
+    private(p.db.parent)
+    with (
+        (p.db.parent / "service.lock").open("a") as lock,
+        (p.socket.parent / "lock").open("a") as runtime_lock,
+    ):
+        fcntl.flock(runtime_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if p.socket.exists():
             require(stat.S_ISSOCK(p.socket.lstat().st_mode))

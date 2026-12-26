@@ -42,6 +42,7 @@ class Window(Adw.ApplicationWindow):
         self.pool = ThreadPoolExecutor(1)
         self.preview = None
         self.serial = 0
+        self.pending_read = None
         self.startup_status = None
         self.day = date.today()
         self.page = 0
@@ -236,9 +237,11 @@ class Window(Adw.ApplicationWindow):
                 return
             self.render()
 
-        self.pool.submit(work).add_done_callback(
-            lambda f: GLib.idle_add(finish, f, priority=GLib.PRIORITY_DEFAULT)
-        )
+        if self.pending_read:
+            self.pending_read.cancel()
+        task = self.pool.submit(work)
+        self.pending_read = None if op else task
+        task.add_done_callback(lambda f: GLib.idle_add(finish, f, priority=GLib.PRIORITY_DEFAULT))
 
     def form(self, title, fields, save=None, accept="Save"):
         dialog = Adw.MessageDialog(transient_for=self, heading=title, modal=True)
@@ -387,8 +390,8 @@ class Window(Adw.ApplicationWindow):
             filters = ["All", "Human", "Agents", "Idle", *d["categories"]]
             menu = dropdown(filters, self.filter)
 
-            def change(*_):
-                self.filter = choice(menu)
+            def change(widget, *_):
+                self.filter = choice(widget)
                 self.render()
 
             menu.connect("notify::selected", change)

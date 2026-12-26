@@ -48,3 +48,16 @@ def test_simulation(service):
     for _ in range(2):
         subprocess.run(["gjs", "-m", "tests/shell.js"], check=True, timeout=6)
     assert request("status")["collector"] == "connected"
+
+
+def test_duplicate_keys_and_second_writer(service):
+    import subprocess
+    import sys
+
+    service()
+    with socket.socket(socket.AF_UNIX) as c:
+        c.connect(str(Paths.current().socket))
+        c.sendall(b'{"op":"pause","op":"resume","v":1}\n')
+        assert "error" in json.loads(c.recv(512))
+    assert subprocess.call([sys.executable, "-m", "daytrace.daemon"], timeout=3) != 0
+    assert not request("status")["settings"]["enabled"]

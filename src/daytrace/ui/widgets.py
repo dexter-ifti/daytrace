@@ -135,8 +135,8 @@ def timeline(data, open_event):
         area.set_draw_func(draw)
         gesture = Gtk.GestureClick()
 
-        def clicked(g, n, x, y, lane=lane, area=area):
-            t = start + x * (end - start) / area.get_width()
+        def clicked(g, n, x, y, lane=lane):
+            t = start + x * (end - start) / g.get_widget().get_width()
             for r in lane:
                 if r["start"] <= t < r["end"]:
                     open_event(r)

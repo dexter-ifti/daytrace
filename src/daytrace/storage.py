@@ -108,6 +108,8 @@ class Store:
 
     def stop(self, at: int, tick: int):
         self.advance(at, tick)
+        if self.current is not None:
+            self.db.execute("DELETE FROM activity WHERE id=? AND start=end", (self.current,))
         self.current = self.focus = None
 
     def observe(self, state: str, app: str | None, title: str | None, at: int, tick: int):
@@ -146,6 +148,7 @@ class Store:
         self.current = None
         self.focus = focus
         if focus and at >= self.high:
+            self.db.execute("DELETE FROM activity WHERE start=? AND start=end", (at,))
             self.current = self.db.execute(
                 "INSERT INTO activity(start,end,app,title,category,project,source) VALUES(?,?,?,?,?,?,?)",
                 (at, at, *focus),

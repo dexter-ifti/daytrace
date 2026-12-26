@@ -103,21 +103,33 @@ def report(s: Store, first: str, last: str):
     g = clip(agents, a, b)
     g.extend(r for r in agents if a <= r["start"] == r["end"] < b)
     g.sort(key=lambda r: r["start"])
+    budget = 20000
     for r in g:
         events = s.rows(
             "SELECT at,state FROM events WHERE session=? ORDER BY at,rowid LIMIT 10001", r["id"]
         )
-        require(len(events) <= 10000)
+        budget -= len(events)
+        require(len(events) <= 10000 and budget >= 0)
         r["waiting"] = waiting(events, a, b)
         r["markers"] = [
             e for e in events if a <= e["at"] < b and e["state"] not in ("start", "end")
         ]
-    projects = s.rows("SELECT * FROM projects ORDER BY name")
+    projects = s.rows("SELECT * FROM projects ORDER BY name LIMIT 2001")
+    require(len(projects) <= 2000)
+    by_app: dict = defaultdict(list)
+    by_agent: dict = defaultdict(list)
+    for r in h:
+        by_app[r["project"]].append(r)
+    for r in g:
+        by_agent[r["project"]].append(r)
     for p in projects:
         name = p["name"]
-        p.update(
-            metrics([r for r in h if r["project"] == name], [r for r in g if r["project"] == name])
-        )
+        p.update(metrics(by_app[name], by_agent[name]))
+    rules = s.rows("SELECT * FROM apps ORDER BY app LIMIT 5001")
+    categories = [
+        r[0] for r in s.db.execute("SELECT name FROM categories ORDER BY rowid LIMIT 501")
+    ]
+    require(len(rules) <= 5000 and len(categories) <= 500)
 
     def period(x, y):
         return metrics(clip(human, x, y), clip(agents, x, y))
@@ -131,7 +143,7 @@ def report(s: Store, first: str, last: str):
         summary=metrics(h, g),
         previous=period(prev, a),
         week=[period(x, y) for x, y in zip(week[:-1], week[1:], strict=True)],
-        rules=s.rows("SELECT * FROM apps ORDER BY app"),
-        categories=[r[0] for r in s.db.execute("SELECT name FROM categories ORDER BY rowid")],
+        rules=rules,
+        categories=categories,
         settings=s.settings(),
     )
