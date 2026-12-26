@@ -34,6 +34,15 @@ class Service:
         require(type(d.get("v")) is int and d.pop("v") == 1)
         op = d.pop("op", None)
         s = self.s
+        if op == "goals":
+            from .goals import goals
+
+            return goals(s, **d)
+        if op == "alerts":
+            from .goals import progress
+
+            require(not d)
+            return sum(r["alert"] for r in progress(s, date.today(), True))
         if op == "devices":
             from .devices import devices
 

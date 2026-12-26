@@ -71,7 +71,10 @@ class Client:
             self.call(op, **kw)
         if not self.demo and self.startup_status is None:
             self.startup_status = startup()
-        return self.call("report", first=first, last=day), self.startup_status
+        data = self.call("report", first=first, last=day)
+        if not self.demo and day == str(date.today()) and any(g["notify"] for g in data["goals"]):
+            data["alerts"] = self.call("alerts")
+        return data, self.startup_status
 
 
 def deliver(ref, serial, op, future):
@@ -296,6 +299,12 @@ class Window(Adw.ApplicationWindow):
     def finish(self, op, f):
         try:
             self.data, self.startup_status = f.result()
+            if self.data.get("alerts"):
+                from gi.repository import Gio
+
+                self.get_application().send_notification(
+                    "daytrace-goals", Gio.Notification.new("DayTrace · Personal threshold reached")
+                )
             if op == "export":
                 self.overlay.add_toast(Adw.Toast(title="Export saved"))
         except Exception as e:
@@ -406,6 +415,23 @@ class Window(Adw.ApplicationWindow):
                 )
                 grid.insert(frame, -1)
             self.body.append(grid)
+            if d["goals"]:
+                group = self.section("Personal thresholds · through " + str(self.day))
+                for g in d["goals"]:
+                    group.append(
+                        line(
+                            g["target"] or "Uninterrupted activity",
+                            duration(g["value"]) + " / " + duration(g["minutes"] * 60000),
+                            "Week to date"
+                            if g["kind"] == "project"
+                            else "Daily limit"
+                            if g["kind"] == "limit"
+                            else "Daily",
+                        )
+                    )
+                    group.append(
+                        Gtk.ProgressBar(fraction=min(1, g["value"] / (60000 * g["minutes"])))
+                    )
             self.body.append(
                 Gtk.Label(
                     label="Active measures foreground use. Coverage combines simultaneous processes once. Overlap is the time both streams were observed.",

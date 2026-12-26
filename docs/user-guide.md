@@ -21,3 +21,18 @@ For more than 8,000 desktop rows the service streams totals and omits individual
 ## Investigating a range
 
 Open an application from Overview to filter Timeline. Combine project, application, category and state menus, zoom by powers of two and use Earlier or Later within the range. Reset returns to the complete selection. The chart clips visible bars, while details and list durations refer to the whole selected date range. The list remains keyboard accessible for subpixel events and extra agent lanes. Unknown areas are computed before filtering. Empty space after filtering can also indicate hidden events. Open details for dates and UTC offsets.
+
+## Optional thresholds
+
+No goals or notifications are enabled on installation. Examples follow.
+
+```
+daytrace goals add --kind category --target Development --minutes 90
+daytrace goals add --kind project --target DayTrace --minutes 240
+daytrace goals add --kind limit --target Entertainment --minutes 45 --notify
+daytrace goals add --kind continuous --minutes 30
+daytrace goals list
+daytrace goals remove --id 1
+```
+
+Schema 5 adds personal thresholds. Overview shows progress on the final selected date or Monday through that date for projects. Thresholds use only measured activity. A limit is a reminder, never an application block. Recreate a goal without --notify to disable reminders. On a refresh ending today GTK requests alerts. The service permits one per goal and period and GTK combines them into one generic desktop notification. Closing GTK stops delivery. Notification display depends on desktop policy. No background reminders or activity scores.

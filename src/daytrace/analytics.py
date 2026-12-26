@@ -247,6 +247,8 @@ def report(s: Store, first: str, last: str):
         result["unknown"] += max(0, min(stamp, y) - x - known)
         return result
 
+    from .goals import progress
+
     summary = period(a, b)
     patterns_data = patterns(
         activity(s, a, b) if dense else h,
@@ -256,6 +258,7 @@ def report(s: Store, first: str, last: str):
         set(list(summary["apps"])[:12]),
     )
     return dict(
+        goals=progress(s, day),
         patterns=patterns_data,
         last_marker=s.scalar("SELECT max(at) FROM events WHERE state NOT IN ('start','end')"),
         start=a,

@@ -68,7 +68,7 @@ class Store:
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         version = self.scalar("PRAGMA user_version")
-        require(version in (0, 1, 2, 3, 4))
+        require(version in (0, 1, 2, 3, 4, 5))
         with self.db:
             if version:
                 self.db.execute("BEGIN")
@@ -99,6 +99,11 @@ class Store:
                     "CREATE TABLE devices(name TEXT PRIMARY KEY,host TEXT,uuid TEXT UNIQUE,imported INTEGER,health TEXT DEFAULT 'new')"
                 )
                 self.db.execute("PRAGMA user_version=4")
+            if version < 5:
+                self.db.execute(
+                    "CREATE TABLE goals(id INTEGER PRIMARY KEY,kind TEXT,minutes INTEGER,target TEXT,notify INTEGER,sent TEXT)"
+                )
+                self.db.execute("PRAGMA user_version=5")
             self.db.execute("DELETE FROM activity WHERE start=end")
             require(
                 not self.scalar("""SELECT EXISTS(SELECT 1 FROM

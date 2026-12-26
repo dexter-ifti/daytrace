@@ -39,6 +39,7 @@ def project(
                 "UPDATE projects SET name=?,path=? WHERE name=?", (name, path, old)
             ).rowcount
         )
+        s.db.execute("UPDATE goals SET target=? WHERE kind='project' AND target=?", (name, old))
         for table in ("apps", "activity", "sessions"):
             s.db.execute(f"UPDATE {table} SET project=? WHERE project=?", (name, old))
         s.db.execute("DELETE FROM directories WHERE name=?", (name,))

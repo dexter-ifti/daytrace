@@ -79,6 +79,13 @@ def run():
     port.add_argument("operation", choices=["export", "import"])
     port.add_argument("path")
     port.add_argument("--device")
+    goal = commands.add_parser("goals")
+    goal.add_argument("verb", choices=["add", "remove", "list"])
+    goal.add_argument("--kind", choices=["category", "project", "limit", "continuous"])
+    goal.add_argument("--target")
+    goal.add_argument("--minutes", type=int)
+    goal.add_argument("--notify", action="store_true")
+    goal.add_argument("--id", type=int)
     dev = commands.add_parser("devices")
     dev.add_argument("verb", choices=["list", "add", "remove"])
     dev.add_argument("name", nargs="?")
@@ -98,6 +105,22 @@ def run():
             print("Settings checked. Review hooks and trust prompts in your agent.")
         else:
             parser.error("Choose codex or claude")
+        return 0
+    if args.action == "goals":
+        print(
+            json.dumps(
+                request(
+                    "goals",
+                    action=args.verb,
+                    kind=args.kind,
+                    target=args.target,
+                    minutes=args.minutes,
+                    notify=args.notify,
+                    id=args.id,
+                ),
+                indent=2,
+            )
+        )
         return 0
     if args.action == "devices":
         print(
