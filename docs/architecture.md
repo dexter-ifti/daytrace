@@ -23,3 +23,9 @@ Development host Ubuntu 24.04 ARM64, Python 3.12.3, SQLite, PyGObject and system
 ## Threats and verification
 
 Other users, malformed imports, hostile peers, unexpected crashes and sensitive titles are in scope. Restrict paths and peer identity, validate fields and size, use transactions, omit content at source and test exclusions at rest. Same-user malware, root, disk forensics, backups and dishonest imported metadata are outside the trust boundary. No encryption claim. Verify with deterministic clocks, temporary databases, Unix sockets, synthetic children, simulated compositor events, Xvfb, staged installs and native acceptance runs. Measure resource use separately from correctness.
+
+## Collector protocol v1
+
+One UTF-8 JSON line per connection under $XDG_RUNTIME_DIR/daytrace/service.sock, at most 64 KiB, five second deadline. Each request carries integer v=1 and op. Replies contain data or a safe error. Observe sends state (active, none, idle or locked), app and title (nullable), and tick (Linux monotonic ms). Reply carries permissions, exclusions and threshold. Heartbeat every 10 seconds, coalesce changes during outstanding I/O. Threshold changes take effect on the next exchange. A gap over 30 seconds or a wall/monotonic difference of 1.5 seconds breaks continuity.
+
+Only Shell 49 is targeted, based on [49 screen shield and monitor use](https://github.com/GNOME/gnome-shell/blob/49.0/js/ui/screenShield.js). Test on Fedora with `gnome-shell --version`, `gnome-extensions enable daytrace@daytrace.local`, `daytrace resume` and `daytrace doctor`. Switch, minimize, close, let idle expire, unlock, suspend and resume. Check gaps, restart the service, disable and re-enable twice. Confirm no callbacks remain in `journalctl --user -b`. GJS simulation checks the acquisition function and live socket, not Shell lifecycle.

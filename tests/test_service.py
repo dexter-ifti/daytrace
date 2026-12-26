@@ -31,3 +31,20 @@ def test_socket(service):
     request("pause")
     p.terminate()
     assert p.wait(3) == 0 and not path.exists()
+
+
+def test_simulation(service):
+    import shutil
+    import subprocess
+
+    from daytrace.storage import mono
+
+    if not shutil.which("gjs"):
+        pytest.skip("GJS unavailable")
+    service()
+    request("resume")
+    for state in ["none", "locked", "idle", "none"]:
+        request("observe", state=state, app=None, title=None, tick=mono())
+    for _ in range(2):
+        subprocess.run(["gjs", "-m", "tests/shell.js"], check=True, timeout=6)
+    assert request("status")["collector"] == "connected"

@@ -1,0 +1,92 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as LoginManager from 'resource:///org/gnome/shell/misc/loginManager.js';
+import {post, snapshot} from './collector.js';
+
+export default class DayTrace extends Extension {
+    enable() {
+        this._cancel = new Gio.Cancellable();
+        this._monitor = global.backend.get_core_idle_monitor();
+        this._config = {enabled: false, timeout: 300};
+        this._sleep = this._pending = this._busy = false;
+        this._signals = [];
+        const connect = (obj, signal, cb) => this._signals.push([obj, obj.connect(signal, cb)]);
+        connect(global.display, 'notify::focus-window', () => this._send());
+        if (Main.screenShield)
+            connect(Main.screenShield, 'locked-changed', () => this._send());
+        connect(LoginManager.getLoginManager(), 'prepare-for-sleep', (_, sleeping) => {
+            this._sleep = sleeping;
+            this._send();
+        });
+        this._timer = GLib.timeout_add_seconds(0, 10, () => {
+            this._send();
+            return GLib.SOURCE_CONTINUE;
+        });
+        this._send();
+    }
+
+    _unwatch() {
+        if (this._idle) this._monitor.remove_watch(this._idle);
+        if (this._active) this._monitor.remove_watch(this._active);
+        this._idle = this._active = 0;
+    }
+
+    _send() {
+        if (this._busy) {
+            this._pending = true;
+            return;
+        }
+        const cfg = this._config;
+        const win = global.display.focus_window;
+        const event = snapshot(cfg, this._sleep || Main.screenShield?.locked ||
+            Main.sessionMode.isLocked, this._monitor, win,
+            w => Shell.WindowTracker.get_default().get_window_app(w));
+        this._untitle();
+        if (cfg.titles && event.app) {
+            this._window = win;
+            this._title = win.connect('notify::title', () => this._send());
+        }
+        if (event.state === 'idle' && !this._active) {
+            this._active = this._monitor.add_user_active_watch(() => {
+                this._active = 0;
+                this._send();
+            });
+        }
+        this._busy = true;
+        const cancel = this._cancel;
+        post(event, cancel, next => {
+            if (cancel.is_cancelled()) return;
+            this._busy = false;
+            this._config = next ?? {enabled: false, timeout: 300};
+            const changed = JSON.stringify(cfg) !== JSON.stringify(this._config);
+            if (changed) {
+                this._unwatch();
+                if (next?.enabled)
+                    this._idle = this._monitor.add_idle_watch(next.timeout * 1000, () => this._send());
+            }
+            if (this._pending || (changed && next)) {
+                this._pending = false;
+                this._send();
+            }
+        });
+    }
+
+    _untitle() {
+        if (this._window) this._window.disconnect(this._title);
+        this._window = null;
+    }
+
+    disable() {
+        this._cancel.cancel();
+        GLib.Source.remove(this._timer);
+        for (const [obj, id] of this._signals) obj.disconnect(id);
+        this._signals = [];
+        this._unwatch();
+        this._untitle();
+        this._monitor = null;
+        post({state: 'none'}, null, () => {});
+    }
+}

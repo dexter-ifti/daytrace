@@ -7,4 +7,5 @@ In order, implement discovery, foundation, persistence, service, desktop, wrappe
 |0|Discovery complete. Reviewed staged files, host capabilities, references, threat model and metrics. Native Wayland unavailable.|d4ef339|
 |1|Foundation passes make check (1 test), offline doctor, private XDG and opt-in defaults. Live health follows in stage 3. Dev tools MIT or permissive, GTK stack LGPL runtime.|08318b6|
 |2|SQLite migration 1, WAL and checkpoint processor pass 4 tests including clock reversal, duplicates, gaps, pruning and reopen. Calendar clipping gated on stage 6.|1c67485|
-|3|5 tests pass. Private peer-checked socket, concurrent clients, bad frames, crash/reconnect, health and graceful exit verified. User unit install gated on packaging.|NEXT|
+|3|5 tests pass. Private peer-checked socket, concurrent clients, bad frames, crash/reconnect, health and graceful exit verified. User unit install gated on packaging.|adfd0a7|
+|4|6 tests pass including GJS simulated focus, null window, lock, idle, exclusions and live IPC. Shell 49 lifecycle, sleep and Wayland pending native run.|NEXT|

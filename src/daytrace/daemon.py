@@ -33,6 +33,21 @@ class Service:
             if op == "doctor":
                 result["database"] = s.scalar("PRAGMA quick_check(1)")
             return result
+        if op == "observe":
+            require(set(d) == {"state", "app", "title", "tick"})
+            tick = d["tick"]
+            require(
+                type(tick) is int and 0 <= mono() - tick <= 5000 and isinstance(d["state"], str)
+            )
+            s.observe(d["state"], d["app"], d["title"], now(), tick)
+            self.seen = mono()
+            cfg = s.settings()
+            return {
+                "enabled": cfg["enabled"] and cfg["desktop"],
+                "titles": cfg["titles"],
+                "timeout": cfg["timeout"],
+                "excluded": [a[0] for a in s.db.execute("SELECT app FROM apps WHERE excluded=1")],
+            }
         raise Error("Unknown operation")
 
     async def client(self, r, w):
