@@ -21,4 +21,4 @@ Lighthouse 13.9.1 and headless Chromium 161, one simulated mobile and one deskto
 
 ## Native verification
 
-Repository checks use synthetic input and isolated XDG directories with D-Bus and Xvfb. No real GNOME Wayland session, live provider, SSH transfer or package installation was tested. No user profile was enabled. RC2 remains a public beta.
+The final make check passed 54 tests, including the GJS simulations. Repository checks use synthetic input and isolated XDG directories with D-Bus and Xvfb. No real GNOME Wayland session, live provider, SSH transfer or package installation was tested. No user profile was enabled. RC2 remains a public beta.
