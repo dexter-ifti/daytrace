@@ -22,8 +22,26 @@ export const extension = read("extension")
   .slice(1)
   .join("\n")
   .replace("(compatibility.md)", "(#compatibility)");
+// Separate mutually exclusive choices so Copy never runs both providers.
+function commandBlocks(source: string) {
+  return source.replace(
+    /```sh\n([\s\S]*?)\n```/g,
+    (block, commands: string) => {
+      if (
+        !/daytrace (integrations (setup|remove)|run --agent)|gnome-extensions (disable|uninstall)/.test(
+          commands,
+        )
+      )
+        return block;
+      return commands
+        .split("\n")
+        .map((line) => "```sh\n" + line + "\n```")
+        .join("\n\n");
+    },
+  );
+}
 export const markdown = (source: string) =>
-  sanitize(marked.parse(source, { async: false }), {
+  sanitize(marked.parse(commandBlocks(source), { async: false }), {
     allowedTags: sanitize.defaults.allowedTags.filter((t) => t !== "img"),
     allowedSchemes: ["https"],
     allowProtocolRelative: false,

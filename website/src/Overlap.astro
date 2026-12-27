@@ -7,7 +7,8 @@
       time did that take?
     </p>
     <p>
-      DayTrace counts simultaneous agent sessions once. Overlap is the part of
+      Two 40-minute sessions share 20 minutes here. DayTrace counts that shared
+      time once, giving 60 minutes of agent coverage. Overlap is the part of
       that coverage that coincides with active desktop time. Adding the two
       totals would count those minutes twice.
     </p>
@@ -44,7 +45,7 @@
       </div>
     ))}
     <label for="shift" class="row">
-      Move both agent sessions <output id="time">10:15 – 11:15</output>
+      Move both agent sessions <span id="time">10:15 – 11:15</span>
     </label>
     <input type="range" min="0" max="120" step="5" value="75" id="shift" />
     <div class="totals" aria-live="polite">

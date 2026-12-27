@@ -57,7 +57,7 @@ const { title, description, toc } = Astro.props;
   document.querySelectorAll("article pre").forEach((pre) => {
     const button = document.createElement("button");
     button.textContent = "Copy";
-    button.setAttribute("aria-label", "Copy commands");
+    button.setAttribute("aria-live", "polite");
     button.onclick = async () => {
       const code = pre.querySelector("code")!;
       try {
@@ -184,7 +184,7 @@ const { title, description, toc } = Astro.props;
     background: #282e39;
     border-radius: 6px;
     padding: 9px 12px;
-    font: 500 13px Inter;
+    font: 500 13px "Instrument Sans";
   }
   article pre button:hover {
     background: #394359;
