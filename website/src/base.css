@@ -124,7 +124,7 @@ nav {
   display: inline-flex;
   justify-content: center;
   gap: 10px;
-  background: #306ef1;
+  background: #2864df;
   color: white;
   border-radius: 9px;
   font-weight: 560;
@@ -242,5 +242,14 @@ p {
   *::before {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .menu {
+    order: 3;
+  }
+  header nav {
+    order: 4;
   }
 }

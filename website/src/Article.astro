@@ -16,12 +16,14 @@ const { title, description, toc } = Astro.props;
     </div>
     <div class="columns">
       <aside>
-        <nav aria-label="On this page" class="toc">
-          <strong>On this page</strong>
-          {toc.map(([id, label]) => (
-            <a href={"#" + id}>{label}</a>
-          ))}
-        </nav>
+        <details class="contents" open>
+          <summary>On this page</summary>
+          <nav aria-label="On this page" class="toc">
+            {toc.map(([id, label]) => (
+              <a href={"#" + id}>{label}</a>
+            ))}
+          </nav>
+        </details>
       </aside>
       <article>
         <slot />
@@ -30,6 +32,28 @@ const { title, description, toc } = Astro.props;
   </div>
 </Layout>
 <script>
+  const contents = document.querySelector<HTMLDetailsElement>(".contents")!;
+  const small = matchMedia("(max-width:800px)");
+  function adapt() {
+    contents.open = !small.matches;
+  }
+  adapt();
+  small.addEventListener("change", adapt);
+  const items = document.querySelectorAll<HTMLAnchorElement>(".toc a");
+  const sections = document.querySelectorAll("article section");
+  function highlight() {
+    let active = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= 100) active = i;
+    });
+    items.forEach((item, i) => {
+      if (i === active) item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
+    });
+  }
+  document.addEventListener("scroll", highlight, { passive: true });
+  highlight();
+
   document.querySelectorAll("article pre").forEach((pre) => {
     const button = document.createElement("button");
     button.textContent = "Copy";
@@ -70,13 +94,27 @@ const { title, description, toc } = Astro.props;
     grid-template-columns: 26% minmax(0, 1fr);
     gap: 6%;
   }
+  aside {
+    min-width: 0;
+  }
+  .contents {
+    position: sticky;
+    top: 22px;
+  }
+  .contents summary {
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .toc a[aria-current] {
+    color: var(--blue);
+  }
   nav.toc {
     display: grid;
-    position: sticky;
+    position: static;
     top: 24px;
     gap: 0;
     margin: 0;
-    max-height: 90vh;
+    max-height: 80vh;
     overflow: auto;
     background: none;
     padding: 0;
@@ -165,6 +203,11 @@ const { title, description, toc } = Astro.props;
     color: #bbc4d6;
   }
   @media (max-width: 800px) {
+    .contents {
+      margin-bottom: 28px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
     .article {
       padding-block: 50px;
     }

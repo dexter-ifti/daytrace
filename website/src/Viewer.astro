@@ -1,0 +1,74 @@
+---
+import { X } from "@lucide/astro";
+---
+
+<dialog aria-label="Full-size DayTrace screenshot">
+  <form method="dialog">
+    <span>DayTrace · Synthetic data</span>
+    <button aria-label="Close screenshot">
+      <X />
+    </button>
+  </form>
+  <div tabindex="0" role="region" aria-label="Scrollable screenshot">
+    <img width="1120" height="830" alt="" />
+  </div>
+</dialog>
+<script>
+  const viewer = document.querySelector("dialog")!;
+  document
+    .querySelectorAll<HTMLAnchorElement>(".dashboard, .shot")
+    .forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        const img = viewer.querySelector("img")!;
+        img.src = link.href;
+        img.alt = link.querySelector("img")!.alt;
+        viewer.showModal();
+        viewer
+          .querySelector("div")!
+          .scrollTo({ top: 0, left: window.innerWidth < 850 ? 220 : 0 });
+      });
+    });
+  viewer.onclick = (event) => {
+    if (event.target === viewer) viewer.close();
+  };
+</script>
+<style>
+  dialog {
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--panel);
+    max-width: 96vw;
+    max-height: 94dvh;
+  }
+  dialog::backdrop {
+    background: #030409df;
+  }
+  form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px 4px 18px;
+    font-size: 14px;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+  }
+  div {
+    overflow: auto;
+    max-height: calc(94dvh - 55px);
+    overscroll-behavior: contain;
+  }
+  img {
+    display: block;
+  }
+  :global(body:has(dialog[open])) {
+    overflow: hidden;
+  }
+</style>

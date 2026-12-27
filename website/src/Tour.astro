@@ -55,7 +55,7 @@ const images = await Promise.all(
     <div class="views" role="group" aria-label="Application view">
       {views.map(([label, desc], i) => (
         <button
-          aria-pressed={i === 0 ? "true" : "false"}
+          aria-pressed={i === 1 ? "true" : "false"}
           data-dark={images[i][0]}
           data-light={images[i][1]}
           data-description={desc}
@@ -74,16 +74,16 @@ const images = await Promise.all(
     </button>
   </div>
   <p aria-live="polite" id="caption">
-    {views[0][1]}
+    {views[1][1]}
   </p>
-  <a class="shot" href={images[0][0]} aria-label="Open full-size screenshot">
+  <a class="shot" href={images[1][0]} aria-label="Open full-size screenshot">
     <img
       id="screen"
       loading="lazy"
       width="1120"
       height="830"
-      src={images[0][0]}
-      alt="DayTrace Overview in dark mode with synthetic data"
+      src={images[1][0]}
+      alt="DayTrace Timeline in dark mode with synthetic data"
     />
     <Maximize2 />
   </a>
@@ -92,7 +92,7 @@ const images = await Promise.all(
   const buttons = document.querySelectorAll<HTMLButtonElement>(".views button");
   const theme = document.querySelector<HTMLButtonElement>("#theme")!;
   let light = false;
-  let selected = buttons[0];
+  let selected = buttons[1];
   function show() {
     buttons.forEach((button) =>
       button.setAttribute("aria-pressed", String(button === selected)),
@@ -102,7 +102,7 @@ const images = await Promise.all(
     screen.src = selected.dataset[mode]!;
     screen.alt =
       "DayTrace " +
-      selected.textContent +
+      selected.textContent!.trim() +
       " in " +
       mode +
       " mode with synthetic data";

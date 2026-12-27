@@ -61,6 +61,14 @@ const links = [
           <img src="/logo.svg" alt="" width="36" height="36" />
           DayTrace
         </a>
+        <button
+          class="menu"
+          aria-label="Navigation menu"
+          aria-controls="nav"
+          aria-expanded="false"
+        >
+          <Menu />
+        </button>
         <nav id="nav" aria-label="Main">
           {links.map(([label, url]) => (
             <a
@@ -80,14 +88,6 @@ const links = [
           <Download size={16} />
           Download
         </a>
-        <button
-          class="menu"
-          aria-label="Navigation menu"
-          aria-controls="nav"
-          aria-expanded="false"
-        >
-          <Menu />
-        </button>
       </div>
     </header>
     <main id="main">

@@ -1,4 +1,5 @@
 ---
+import Viewer from "../Viewer.astro";
 import Layout from "../Layout.astro";
 import Github from "../Github.astro";
 import Tour from "../Tour.astro";
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   Server,
   Monitor,
+  Maximize2,
 } from "@lucide/astro";
 import { Image } from "astro:assets";
 import overview from "../../../docs/screenshots/overview-dark.png";
@@ -103,6 +105,9 @@ const faq = [
         quality={98}
         priority
       />
+      <span class="expand">
+        <Maximize2 size={16} /> Enlarge dashboard
+      </span>
     </a>
   </div>
   <div class="wrap home">
@@ -213,6 +218,7 @@ const faq = [
       </div>
     </section>
   </div>
+  <Viewer />
 </Layout>
 <style>
   .hero {
@@ -418,9 +424,9 @@ const faq = [
       padding: 12px;
     }
     .waves {
-      top: 315px;
+      top: 285px;
       height: 255px;
-      background-size: 150% 100%;
+      background-size: 112% 100%;
     }
     .dashboard {
       margin-top: 55px;
@@ -443,6 +449,45 @@ const faq = [
       padding-inline: 10px;
       gap: 6px;
       font-size: 13px;
+    }
+  }
+
+  .expand {
+    display: none;
+  }
+  .end {
+    position: relative;
+    isolation: isolate;
+  }
+  .end::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url(/traces.svg) center/100% 100% no-repeat;
+    mask-image: linear-gradient(
+      90deg,
+      #0008,
+      transparent 26%,
+      transparent 74%,
+      #0008
+    );
+  }
+  @media (max-width: 800px) {
+    .end::before {
+      display: none;
+    }
+    .expand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      color: #dce5f7;
+      font-size: 14px;
+    }
+    .dashboard {
+      text-decoration: none;
     }
   }
 </style>
