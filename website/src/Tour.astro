@@ -1,0 +1,206 @@
+---
+import { getImage } from "astro:assets";
+import { Moon, Sun, Maximize2 } from "@lucide/astro";
+const originals = import.meta.glob<{ default: ImageMetadata }>(
+  "../../docs/screenshots/*.png",
+  { eager: true },
+);
+const views = [
+  [
+    "Overview",
+    "Compare active and idle time with agent coverage. See your most used applications and categories at a glance.",
+  ],
+  [
+    "Timeline",
+    "Zoom into foreground intervals and concurrent sessions. Filter by project or app and correct individual records. Missing observations stay unknown.",
+  ],
+  [
+    "Applications",
+    "Rank apps by active time, count continuous sessions and set category, exclusion or project rules for future activity.",
+  ],
+  [
+    "AI Agents",
+    "Inspect current and past Claude Code and Codex sessions, including their local or imported origin, project and exit status. Runtime includes waits.",
+  ],
+  [
+    "Projects",
+    "Associate a project with an app or a session. Opt in to directory matching to use the longest matching project path when launching an agent.",
+  ],
+  [
+    "Insights",
+    "Compare a day, week or month with the preceding period. Explore the activity calendar heatmap, usage trends, hourly distribution and app switching frequency.",
+  ],
+  [
+    "Settings",
+    "Choose desktop and agent sources independently. Adjust the idle threshold, review retention and export or delete history.",
+  ],
+];
+const images = await Promise.all(
+  views.map(([label]) =>
+    Promise.all(
+      ["-dark", ""].map(async (theme) => {
+        const name = label === "AI Agents" ? "agents" : label.toLowerCase();
+        const src =
+          originals["../../docs/screenshots/" + name + theme + ".png"].default;
+        return (await getImage({ src, format: "webp", quality: 96 })).src;
+      }),
+    ),
+  ),
+);
+---
+
+<section id="features">
+  <h2>Explore DayTrace</h2>
+  <div class="controls">
+    <div class="views" role="group" aria-label="Application view">
+      {views.map(([label, desc], i) => (
+        <button
+          aria-pressed={i === 0 ? "true" : "false"}
+          data-dark={images[i][0]}
+          data-light={images[i][1]}
+          data-description={desc}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+    <button
+      id="theme"
+      aria-label="Show light screenshot"
+      title="Switch screenshot theme"
+    >
+      <Sun />
+      <Moon />
+    </button>
+  </div>
+  <p aria-live="polite" id="caption">
+    {views[0][1]}
+  </p>
+  <a class="shot" href={images[0][0]} aria-label="Open full-size screenshot">
+    <img
+      id="screen"
+      loading="lazy"
+      width="1120"
+      height="830"
+      src={images[0][0]}
+      alt="DayTrace Overview in dark mode with synthetic data"
+    />
+    <Maximize2 />
+  </a>
+</section>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".views button");
+  const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+  let light = false;
+  let selected = buttons[0];
+  function show() {
+    buttons.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button === selected)),
+    );
+    const screen = document.querySelector<HTMLImageElement>("#screen")!;
+    const mode = light ? "light" : "dark";
+    screen.src = selected.dataset[mode]!;
+    screen.alt =
+      "DayTrace " +
+      selected.textContent +
+      " in " +
+      mode +
+      " mode with synthetic data";
+    document.querySelector<HTMLAnchorElement>(".shot")!.href = screen.src;
+    document.querySelector("#caption")!.textContent =
+      selected.dataset.description!;
+    theme.setAttribute(
+      "aria-label",
+      "Show " + (light ? "dark" : "light") + " screenshot",
+    );
+    theme.classList.toggle("light", light);
+  }
+  buttons.forEach(
+    (button) =>
+      (button.onclick = () => {
+        selected = button;
+        show();
+      }),
+  );
+  theme.onclick = () => {
+    light = !light;
+    show();
+  };
+</script>
+<style>
+  #features {
+    text-align: center;
+  }
+  .controls,
+  .views {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .controls {
+    margin-top: 40px;
+  }
+  button {
+    padding: 11px 16px;
+    color: var(--muted);
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  [aria-pressed="true"] {
+    background: #1b2f50;
+    color: #a5caff;
+  }
+  #theme {
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    margin-left: 10px;
+    border: 1px solid var(--rule);
+  }
+  #theme:not(.light) svg:last-child,
+  #theme.light svg:first-child {
+    display: none;
+  }
+  p {
+    margin: 24px auto;
+    min-height: 3.4em;
+  }
+  .shot {
+    display: block;
+    position: relative;
+    max-width: 960px;
+    margin: auto;
+    cursor: zoom-in;
+  }
+  .shot svg {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 10px;
+    width: 42px;
+    height: 42px;
+    background: var(--ink);
+    border-radius: 8px;
+    color: white;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  @media (max-width: 700px) {
+    button {
+      padding: 9px;
+      font-size: 14px;
+    }
+    .controls {
+      margin-top: 18px;
+    }
+    #theme {
+      margin: 6px;
+    }
+  }
+</style>

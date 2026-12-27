@@ -1,0 +1,161 @@
+<section class="split" id="how">
+  <div>
+    <h2>One hour can tell two stories.</h2>
+    <p>
+      You’re reviewing a change in your editor while Codex runs in a terminal.
+      You switch to a browser. Claude Code starts on a remote project. How much
+      time did that take?
+    </p>
+    <p>
+      DayTrace counts simultaneous agent sessions once. Overlap is the part of
+      that coverage that coincides with active desktop time. Adding the two
+      totals would count those minutes twice.
+    </p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <strong>Activity timeline</strong>
+      <span>Synthetic example</span>
+    </div>
+    <div class="lane">
+      <span></span>
+      <div class="row">
+        {["09:00", "10:00", "11:00", "12:00"].map((t) => (
+          <span>{t}</span>
+        ))}
+      </div>
+    </div>
+    {["Human desktop", "Claude Code", "Codex"].map((label, i) => (
+      <div class="lane">
+        {label}
+        <div class="track">
+          <i
+            style={
+              "--start:" +
+              [0, 75, 95][i] +
+              ";--duration:" +
+              [120, 40, 40][i] +
+              ";--color:var(--" +
+              ["blue", "mint", "iris"][i] +
+              ")"
+            }
+          ></i>
+        </div>
+      </div>
+    ))}
+    <label for="shift" class="row">
+      Move both agent sessions <output id="time">10:15 – 11:15</output>
+    </label>
+    <input type="range" min="0" max="120" step="5" value="75" id="shift" />
+    <div class="totals" aria-live="polite">
+      {["Active time", "Agent coverage", "Overlap"].map((label, i) => (
+        <div>
+          {label}
+          <strong>{[120, 60, 45][i]} min</strong>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const slider = document.querySelector<HTMLInputElement>("#shift")!;
+  function clock(m: number) {
+    return (
+      String(9 + Math.floor(m / 60)).padStart(2, "0") +
+      ":" +
+      String(m % 60).padStart(2, "0")
+    );
+  }
+  function update() {
+    const start = slider.valueAsNumber;
+    const period = clock(start) + " – " + clock(start + 60);
+    document.querySelector("#time")!.textContent = period;
+    slider.setAttribute("aria-valuetext", period);
+    document.querySelectorAll<HTMLElement>(".track i").forEach((bar, i) => {
+      if (i) bar.style.setProperty("--start", String(start + (i - 1) * 20));
+    });
+    document.querySelector(".totals div:last-child strong")!.textContent =
+      Math.min(60, 120 - start) + " min";
+  }
+  slider.oninput = update;
+  update();
+</script>
+<style>
+  .demo {
+    background: var(--panel);
+    padding: clamp(15px, 3vw, 34px);
+    border: 1px solid var(--rule);
+    border-radius: 15px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .row,
+  .totals {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .row span,
+  .totals {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 125px 1fr;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .track {
+    background: #232731;
+    height: 18px;
+    border-radius: 4px;
+  }
+  .track i {
+    background: var(--color);
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    margin-left: calc(var(--start) * 100% / 180);
+    width: calc(var(--duration) * 100% / 180);
+  }
+  label {
+    margin-top: 28px;
+  }
+  input {
+    accent-color: var(--blue);
+    width: 100%;
+    margin: 0;
+    height: 40px;
+    cursor: ew-resize;
+  }
+  .totals {
+    margin-top: 10px;
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+  .totals strong {
+    display: block;
+    color: white;
+    font-size: 22px;
+  }
+  .totals div:last-child strong {
+    color: var(--iris);
+  }
+  @media (max-width: 560px) {
+    .demo,
+    .row span,
+    .totals {
+      font-size: 12px;
+    }
+    .lane {
+      grid-template-columns: 100px 1fr;
+    }
+    .lane .row span {
+      font-size: 10px;
+    }
+    .totals strong {
+      font-size: 17px;
+    }
+  }
+</style>

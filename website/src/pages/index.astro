@@ -1,0 +1,448 @@
+---
+import Layout from "../Layout.astro";
+import Github from "../Github.astro";
+import Tour from "../Tour.astro";
+import Overlap from "../Overlap.astro";
+import {
+  Download,
+  ChevronRight,
+  ArrowUpRight,
+  Plus,
+  ShieldCheck,
+  Server,
+  Monitor,
+} from "@lucide/astro";
+import { Image } from "astro:assets";
+import overview from "../../../docs/screenshots/overview-dark.png";
+import { file, repo, tag } from "../links";
+const faq = [
+  [
+    "What is DayTrace?",
+    "A local Linux activity tracker for individual developers. It brings application usage, projects and explicitly started coding agent sessions into one timeline.",
+  ],
+  [
+    "Which Linux distributions can I use?",
+    "Fedora 44 and Ubuntu 26.04 have package-level checks. Fedora 45 is expected to work but unverified. Native desktop acceptance is pending. Stock Ubuntu 24.04 ships Shell 46, which is incompatible.",
+  ],
+  [
+    "Does DayTrace require GNOME?",
+    "Desktop collection requires GNOME Shell 49–51 on Wayland. The service and command-line tools can run independently on a headless Linux host.",
+  ],
+  [
+    "Does it track my keystrokes?",
+    "No. The extension observes foreground application changes and idle state. It does not capture keys, screenshots or clipboard contents.",
+  ],
+  [
+    "Does it collect AI prompts or source code?",
+    "No. DayTrace measures process lifetimes and optional lifecycle markers. It does not read prompts, source code, transcripts or command output. Optional window titles can reveal filenames.",
+  ],
+  [
+    "Does my data leave my computer?",
+    "Records stay local by default. You choose whether to export data or transfer agent summaries from another machine. No cloud account is required.",
+  ],
+  [
+    "Can it track Claude Code and Codex?",
+    "Yes. Launch an installed agent through the DayTrace wrapper. Optional provider hooks are experimental and live delivery still needs verification.",
+  ],
+  [
+    "Does it support remote development?",
+    "You can register a device and manually pull a staged session summary over SFTP. Live OpenSSH transfer is still under beta verification.",
+  ],
+  [
+    "How does it differ from a traditional screen-time tracker?",
+    "A foreground app can tell you which window was active. DayTrace also shows when coding processes ran alongside that window, including concurrent sessions and waits.",
+  ],
+  [
+    "Is it ready for production use?",
+    "No. RC2 is a public testing candidate. Native GNOME Wayland acceptance is pending. Back up your data before upgrading.",
+  ],
+  [
+    "How can I report a bug?",
+    "Open a GitHub issue with the distribution, Shell version and steps to reproduce. Review diagnostics first. Keep history, private labels and credentials out of reports.",
+  ],
+];
+---
+
+<Layout
+  title="DayTrace — Privacy-first Linux activity tracker for developers"
+  description="Understand where your development time actually goes. See GNOME activity, projects, Claude Code and Codex sessions together on Linux. Local storage, opt-in tracking."
+>
+  <div class="hero">
+    <div class="waves" aria-hidden="true"></div>
+    <div class="intro">
+      <a class="status" href="/changelog/">
+        <i></i>Public beta <span>{tag}</span>
+        <ChevronRight size={15} />
+      </a>
+      <h1>
+        Your day, <span>in parallel.</span>
+      </h1>
+      <p>
+        DayTrace is a privacy-first Linux activity tracker that brings desktop
+        activity, project time, and AI coding agent sessions into one timeline.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/download/">
+          <Download size={19} />
+          Download for Linux
+        </a>
+        <a class="btn secondary" href={repo}>
+          <Github />
+          View on GitHub
+        </a>
+      </div>
+    </div>
+    <a
+      class="dashboard"
+      href={overview.src}
+      aria-label="Open full-size DayTrace dashboard"
+    >
+      <Image
+        src={overview}
+        alt="DayTrace Overview showing desktop and agent timelines, overlap and top applications with synthetic data"
+        quality={98}
+        priority
+      />
+    </a>
+  </div>
+  <div class="wrap home">
+    <Overlap />
+    <Tour />
+    <section class="split">
+      <h2>From your desktop to a remote shell.</h2>
+      <div class="list">
+        <h3>
+          <Monitor />
+          GNOME Shell
+        </h3>
+        <p>
+          Check status, open DayTrace, pause or resume from the experimental
+          panel menu. The user service keeps running after you close the window.
+        </p>
+        <h3>
+          <Server />
+          Remote sessions
+        </h3>
+        <p>
+          Register a device and pull exported agent summaries over SSH using
+          SFTP. You initiate each transfer. Live OpenSSH and provider hooks
+          still need beta verification.
+        </p>
+        <a href="/docs/#agents">Set up agent tracking</a>
+      </div>
+    </section>
+    <section class="split">
+      <div>
+        <h2>Private from the first launch.</h2>
+        <p>
+          New profiles start paused. Choose which apps to exclude before you opt
+          in. DayTrace runs locally without a cloud service or account.
+        </p>
+        <a href="/privacy/">Read about data handling</a>
+      </div>
+      <div class="privacy">
+        <ShieldCheck size={42} />
+        <h3>You control the history.</h3>
+        <p>
+          Set retention, export JSON or CSV, and erase selected dates or all
+          records. No keylogging, screenshots, agent prompts or source code
+          collection.
+        </p>
+      </div>
+    </section>
+    <section class="split">
+      <div>
+        <h2>Open down to the database.</h2>
+        <p>
+          DayTrace is released under the MIT license. Inspect the code, report
+          what happened on your system or help test the next release.
+        </p>
+        <div class="actions">
+          <a class="btn secondary" href={repo}>
+            <Github />
+            Explore source
+          </a>
+          <a href={repo + "#readme"}>Star on GitHub</a>
+        </div>
+      </div>
+      <div>
+        <h3>Native Linux architecture</h3>
+        <p>
+          The GJS extension sends observations from GNOME Shell to a Python
+          service managed by systemd in your user session. Only that service
+          writes to SQLite. The GTK4 and Libadwaita app reads reports through
+          the same local API as the CLI.
+        </p>
+        <div class="actions">
+          <a href={file + "docs/architecture.md"}>Architecture</a>
+          <a href={file + "CONTRIBUTING.md"}>Contribute</a>
+          <a href={repo + "/issues"}>Report a bug</a>
+        </div>
+      </div>
+    </section>
+    <section class="split">
+      <h2>Common questions</h2>
+      <div>
+        {faq.map(([q, a], i) => (
+          <details>
+            <summary>
+              {q}
+              <Plus size={20} />
+            </summary>
+            <p>
+              {a}{" "}
+              {i === 10 && (
+                <a href={repo + "/issues"}>
+                  Visit the issue tracker <ArrowUpRight size={15} />
+                </a>
+              )}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+    <section class="end">
+      <h2>See your day in DayTrace.</h2>
+      <p>Try the public beta on GNOME Wayland.</p>
+      <div class="actions">
+        <a class="btn" href="/download/">
+          <Download size={19} />
+          Download for Linux
+        </a>
+        <a href={repo}>View on GitHub</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+<style>
+  .hero {
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+    padding: 74px 0 64px;
+  }
+  .intro {
+    position: relative;
+    width: 92%;
+    margin: auto;
+  }
+  .status {
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #d8dce5;
+    text-decoration: none;
+    background: #10151e;
+    border: 1px solid #2b3341;
+    padding: 5px 10px 5px 14px;
+    border-radius: 30px;
+  }
+  .status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+  .status span {
+    color: #aeb9cb;
+    border-left: 1px solid #39404e;
+    padding-left: 10px;
+    font-family: monospace;
+  }
+  h1 {
+    font-size: clamp(54px, 6.55vw, 96px);
+    margin: 24px 0 18px;
+    font-weight: 620;
+    line-height: 1.06;
+  }
+  h1 span {
+    color: #8abaff;
+  }
+  .intro p,
+  .end p {
+    font-size: clamp(18px, 1.48vw, 22px);
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+    max-width: 685px;
+    margin: 0 auto 30px;
+    text-wrap: balance;
+  }
+  .hero .actions,
+  .end .actions {
+    justify-content: center;
+  }
+  .waves {
+    position: absolute;
+    inset: 92px 0 auto;
+    height: 550px;
+    background:
+      url(/traces.svg) center/100% 100% no-repeat,
+      radial-gradient(ellipse at 50% 94%, #19428875, transparent 58%),
+      radial-gradient(ellipse at 0 68%, #10467355, transparent 35%),
+      radial-gradient(ellipse at 100% 66%, #32235e55, transparent 34%);
+  }
+  .dashboard {
+    position: relative;
+    display: block;
+    max-width: 1040px;
+    width: 82%;
+    margin: 60px auto 0;
+    padding: 9px;
+    background: #ffffff0d;
+    box-shadow:
+      inset 0 0 0 1px #ffffff26,
+      0 24px 60px #0007;
+    border-radius: 22px;
+    cursor: zoom-in;
+  }
+  .dashboard img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+  }
+  .home {
+    max-width: 1090px;
+  }
+  .home :global(section) {
+    padding: 105px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .home :global(section:first-child) {
+    border: 0;
+    padding-top: 55px;
+  }
+  .home :global(.split) {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: 8%;
+    align-items: start;
+  }
+  .home :global(p) {
+    font-size: 17px;
+  }
+  h3 {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  h3 svg,
+  .privacy svg {
+    color: var(--mint);
+  }
+  .privacy svg {
+    margin-bottom: 18px;
+  }
+  .privacy {
+    padding: 36px;
+    background: #0d1c1e;
+    border-radius: 14px;
+  }
+  .privacy p,
+  .split p:last-child {
+    margin-bottom: 0;
+  }
+  details {
+    border-bottom: 1px solid var(--rule);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    font-size: 17px;
+    padding: 20px 0;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    flex: none;
+    color: var(--blue);
+  }
+  details[open] svg {
+    transform: rotate(45deg);
+  }
+  summary:hover {
+    color: var(--blue);
+  }
+  .end {
+    text-align: center;
+  }
+  .end p {
+    margin: 18px auto 28px;
+  }
+  @media (max-width: 960px) {
+    .home :global(.split) {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .home :global(section) {
+      padding: 68px 0;
+    }
+    .waves {
+      top: 185px;
+      height: 380px;
+    }
+    .dashboard {
+      width: 90%;
+    }
+    .intro p {
+      max-width: 570px;
+    }
+    .hero {
+      padding-top: 58px;
+    }
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding: 44px 0 14px;
+    }
+    h1 {
+      font-size: clamp(51px, 12vw, 68px);
+    }
+    h1 span {
+      display: block;
+    }
+    .intro p {
+      font-size: 17px;
+      max-width: 400px;
+    }
+    .hero .actions {
+      gap: 10px;
+    }
+    .hero .btn {
+      font-size: 14px;
+      padding: 12px;
+    }
+    .waves {
+      top: 315px;
+      height: 255px;
+      background-size: 150% 100%;
+    }
+    .dashboard {
+      margin-top: 55px;
+      width: 94%;
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .dashboard img {
+      border-radius: 8px;
+    }
+    .home :global(section) {
+      padding: 54px 0;
+    }
+    .privacy {
+      padding: 24px;
+    }
+  }
+  @media (max-width: 390px) {
+    .hero .btn {
+      padding-inline: 10px;
+      gap: 6px;
+      font-size: 13px;
+    }
+  }
+</style>
