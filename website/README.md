@@ -67,3 +67,16 @@ Validate the digests and release notes, synchronize exact commands and version r
 Edit the authoritative repository setup guide, extension guide, compatibility matrix and changelog first. [The guide adapter](src/guide.ts) extracts named sections, sanitizes rendered Markdown and separates commands for different providers. Add entries to its sections array for new anchors and navigation. Update selectors if upstream headings or the desktop configuration paragraph change. Preserve the distinction between enabling the extension and consenting to recording. Review each copied command and remove any remote image references. The product tour uses both screenshot themes from docs/screenshots. Replace only with real GTK captures using synthetic data.
 
 Vite may warn about /traces.svg while resolving CSS. Astro writes that SVG later during static route generation. Confirm dist/traces.svg is present in the finished output.
+
+## Impeccable design checks
+
+The Codex project hook looks for the Impeccable launcher at `.agents/skills/impeccable/scripts/impeccable` in the repository root. Install the skill there or link a trusted local installation. Keep machine-specific links and consent settings out of Git. Without the launcher the hook skips checks.
+
+Run these from the repository root to verify the hook and the website records.
+
+```sh
+.agents/skills/impeccable/scripts/impeccable hooks status
+.agents/skills/impeccable/scripts/impeccable doctor --target website
+```
+
+Reload Codex settings and review the project hook in `/hooks` before relying on automatic checks.
