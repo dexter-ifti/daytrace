@@ -1,0 +1,115 @@
+---
+import { Download } from "@lucide/astro";
+import Article from "../Article.astro";
+import { release, file } from "../links";
+import { compatibility, extension, part, markdown } from "../guide";
+import { assets, tag } from "../release.json";
+const packages = [
+  ["fedora", "Fedora 44", "RPM", "Fedora"],
+  ["ubuntu", "Ubuntu 26.04", "DEB", "Ubuntu"],
+  ["local", "User-local installation", "source archive", "Local archive"],
+  ["extension", "GNOME Shell extension", "extension ZIP", ""],
+];
+const toc = [
+  ["verify", "Verify downloads"],
+  ...packages,
+  ["compatibility", "Compatibility"],
+  ["next", "Setup and removal"],
+];
+---
+
+<Article
+  title="Download for Linux"
+  description={
+    tag +
+    " · Public beta for GNOME Wayland. Native acceptance is pending. Back up existing data before upgrading."
+  }
+  toc={toc}
+>
+  <section id="verify">
+    <h2>Choose one installation method</h2>
+    <p>
+      Desktop packages and the local installer include the GNOME extension.
+      Enable it separately after installation. You need Shell 49–51.{" "}
+      <strong>Ubuntu 24.04’s stock Shell 46 is incompatible.</strong>
+    </p>
+    <div class="actions">
+      {packages.slice(0, 3).map(([id, label]) => (
+        <a class="btn secondary small" href={"#" + id}>
+          {label}
+        </a>
+      ))}
+    </div>
+    <h3>Verify before installing</h3>
+    <p>
+      Save <a href={assets[4].url}>SHA256SUMS</a> and your chosen file in an
+      empty folder. Run this command there. Continue only if each chosen file
+      reports OK. Packages are unsigned. This checks for corruption.
+    </p>
+    <pre><code>sha256sum --ignore-missing -c SHA256SUMS</code></pre>
+    <div class="actions">
+      <a href={release}>RC2 release notes</a>
+      <a href={file + "docs/USER_SETUP_GUIDE.md"}>Setup guide on GitHub</a>
+    </div>
+  </section>
+  {packages.map(([id, label, type, key], i) => (
+    <section id={id}>
+      <h2>{label}</h2>
+      {id === "extension" && (
+        <p>
+          Use the standalone ZIP only with a separately installed service. Skip
+          this download for a normal desktop installation.{" "}
+          <a href="/docs/#extension">Enable the bundled extension</a>.
+        </p>
+      )}
+      <a class="btn" href={assets[i].url}>
+        <Download size={18} />
+        Download {type}
+      </a>
+      <details>
+        <summary>{assets[i].name} · SHA256</summary>
+        <code>{assets[i].sha256}</code>
+      </details>
+      <div set:html={markdown(key ? part(key) : extension)} />
+      {id === "extension" && (
+        <a href="/docs/#trouble">Troubleshoot the collector</a>
+      )}
+    </section>
+  ))}
+  <section id="compatibility">
+    <h2>Compatibility</h2>
+    <div set:html={markdown(compatibility)} />
+    <p>
+      <a href={file + "docs/compatibility.md"}>
+        See system requirements and testing evidence
+      </a>
+    </p>
+  </section>
+  <section id="next">
+    <h2>Setup and removal</h2>
+    <p>
+      Log out and back in. <a href="/docs/#launch">Start the service</a>, review
+      privacy settings and <a href="/docs/#extension">enable the extension</a>.
+      New profiles start paused. Upgrades retain prior consent.
+    </p>
+    <p>
+      To uninstall, pause, remove configured hooks, close DayTrace, disable the
+      extension and stop the service before removing the package. Removal keeps
+      your database.{" "}
+      <a href="/docs/#remove">
+        Follow the removal commands for your installation
+      </a>
+      .
+    </p>
+  </section>
+</Article>
+<style>
+  details {
+    margin: 16px 0 24px;
+    color: var(--muted);
+    font: 14px/1.8 monospace;
+  }
+  summary:hover {
+    color: white;
+  }
+</style>

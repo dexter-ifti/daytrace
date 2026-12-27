@@ -1,0 +1,208 @@
+---
+import Layout from "./Layout.astro";
+interface Props {
+  title: string;
+  description: string;
+  toc: string[][];
+}
+const { title, description, toc } = Astro.props;
+---
+
+<Layout title={title + " · DayTrace"} description={description}>
+  <div class="wrap article">
+    <div class="heading">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </div>
+    <div class="columns">
+      <aside>
+        <nav aria-label="On this page" class="toc">
+          <strong>On this page</strong>
+          {toc.map(([id, label]) => (
+            <a href={"#" + id}>{label}</a>
+          ))}
+        </nav>
+      </aside>
+      <article>
+        <slot />
+      </article>
+    </div>
+  </div>
+</Layout>
+<script>
+  document.querySelectorAll("article pre").forEach((pre) => {
+    const button = document.createElement("button");
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy commands");
+    button.onclick = async () => {
+      const code = pre.querySelector("code")!;
+      try {
+        await navigator.clipboard.writeText(code.textContent!.trim());
+        button.textContent = "Copied";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        button.textContent = "Select and copy";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 2400);
+    };
+    pre.append(button);
+  });
+</script>
+<style is:global>
+  .article {
+    max-width: 1080px;
+    padding-block: 86px 120px;
+    overflow-wrap: anywhere;
+  }
+  .heading {
+    margin-bottom: 52px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 24px;
+  }
+  .heading p {
+    font-size: 20px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 26% minmax(0, 1fr);
+    gap: 6%;
+  }
+  nav.toc {
+    display: grid;
+    position: sticky;
+    top: 24px;
+    gap: 0;
+    margin: 0;
+    max-height: 90vh;
+    overflow: auto;
+    background: none;
+    padding: 0;
+    width: auto;
+    border: 0;
+  }
+  .toc strong {
+    margin-bottom: 10px;
+  }
+  .toc a {
+    font-size: 14px;
+    padding: 5px 0;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: white;
+  }
+  article h2 {
+    font-size: 33px;
+    margin-bottom: 20px;
+    letter-spacing: -0.03em;
+  }
+  article h3 {
+    margin: 28px 0 14px;
+  }
+  article section + section {
+    margin-top: 48px;
+    border-top: 1px solid var(--rule);
+    padding-top: 46px;
+  }
+  article p,
+  article li {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #c1c7d2;
+  }
+  article li + li {
+    margin-top: 8px;
+  }
+  article ul {
+    padding-left: 22px;
+  }
+  article code {
+    color: #b5d3ff;
+    font-size: 0.9em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  article pre {
+    position: relative;
+    background: var(--panel);
+    padding: 22px 80px 22px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    white-space: pre-wrap;
+  }
+  article pre code {
+    font-size: 14px;
+    color: #e6ecf6;
+    line-height: 1.7;
+  }
+  article pre button {
+    position: absolute;
+    right: 8px;
+    top: 12px;
+    background: #282e39;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font: 500 13px Inter;
+  }
+  article pre button:hover {
+    background: #394359;
+  }
+  article table {
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+  }
+  article td,
+  article th {
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 8px;
+  }
+  article td {
+    color: #bbc4d6;
+  }
+  @media (max-width: 800px) {
+    .article {
+      padding-block: 50px;
+    }
+    .columns {
+      display: block;
+    }
+    .heading {
+      margin-bottom: 24px;
+    }
+    .heading p {
+      font-size: 17px;
+    }
+    .toc strong {
+      width: 100%;
+    }
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      position: static;
+      gap: 0 18px;
+      max-height: none;
+      margin-bottom: 38px;
+    }
+    article h2 {
+      font-size: 28px;
+    }
+    article table {
+      font-size: 13px;
+    }
+    article td,
+    article th {
+      padding: 10px 4px;
+    }
+    article pre {
+      padding: 52px 14px 18px;
+    }
+    article pre button {
+      top: 7px;
+    }
+  }
+</style>

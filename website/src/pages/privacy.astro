@@ -1,0 +1,69 @@
+---
+import Article from "../Article.astro";
+import { file } from "../links";
+const content = [
+  [
+    "consent",
+    "You start recording",
+    "On a new profile, collection starts paused. Choose desktop and agent sources in Settings, enable the extension for desktop activity and resume when ready. Updates preserve prior consent. Pausing interrupts measured agent sessions while the underlying commands can keep running.",
+  ],
+  [
+    "records",
+    "What gets recorded",
+    "Desktop records include app identifiers, time boundaries, idle state, categories and project labels. Window titles are off by default and can expose document names if enabled. Wrapped coding processes can add agent names, timing, origin, status and optional lifecycle markers. Gaps remain unknown.",
+  ],
+  [
+    "limits",
+    "What stays out",
+    "DayTrace does not log keystrokes, read the clipboard, take screenshots or collect browser history, prompts, transcripts, source code or command output. Process duration includes waits. It cannot tell whether you were paying attention or a model was computing.",
+  ],
+  [
+    "storage",
+    "Local storage",
+    "The service writes an unencrypted SQLite database at $XDG_DATA_HOME/daytrace/history.sqlite, normally ~/.local/share/daytrace/history.sqlite. File permissions limit access, but software running as your user can read it. No cloud account is required.",
+  ],
+  [
+    "exclude",
+    "Application exclusions",
+    "In Applications, choose New rule to exclude an app ID before recording. DayTrace retains that ID to discard future events. Excluding an app or turning off titles leaves earlier records in place.",
+  ],
+  [
+    "transfer",
+    "Optional remote transfers",
+    "You can export finished or interrupted local sessions and manually import them on another device. Experimental SFTP pulls use your SSH configuration and a staged file. Summaries include device and session IDs, timing, agent and project labels, status and exit code. There is no scheduled sync. Protect and remove staged files yourself.",
+  ],
+  [
+    "retention",
+    "Retention and backup",
+    "The default is 90 rolling days. Zero keeps all history. Shortening the period can permanently prune activity while retaining rules and projects. Automatic snapshots are off by default. Backups are unencrypted and survive pruning.",
+  ],
+  [
+    "export",
+    "Export and deletion",
+    "Export up to 366 dates at once as JSON or CSV from Settings. Files may include private titles and project names. Delete selected local dates to keep rules, or use Erase all to reset settings, projects, device identity and activity and pause collection. Erasure cannot guarantee forensic removal. Delete backups, exports and remote copies separately.",
+  ],
+  [
+    "site",
+    "This website",
+    "These pages use local fonts and images. They set no tracking cookies and include no analytics or third-party telemetry. Following a GitHub link or downloading a release connects you to GitHub.",
+  ],
+];
+---
+
+<Article
+  title="Privacy in DayTrace"
+  description="Choose what to record, how long to keep it and when to remove it. Your history stays on your machine unless you transfer or share it."
+  toc={content}
+>
+  {content.map(([id, label, body]) => (
+    <section id={id}>
+      <h2>{label}</h2>
+      <p>{body}</p>
+    </section>
+  ))}
+  <div class="actions">
+    <a href={file + "docs/privacy.md"}>Storage reference</a>
+    <a href="/docs/#backup">Backup instructions</a>
+    <a href={file + "docs/threat-model.md"}>Threat model</a>
+  </div>
+</Article>
