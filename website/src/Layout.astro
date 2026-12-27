@@ -1,0 +1,132 @@
+---
+import { Menu, Download, ArrowUpRight } from "@lucide/astro";
+import Github from "./Github.astro";
+import { repo, tag } from "./links";
+import font from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import "./base.css";
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const share = new URL("/social.png", Astro.site);
+const links = [
+  ["Features", "/#features"],
+  ["How it works", "/#how"],
+  ["Download", "/download/"],
+  ["Documentation", "/docs/"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/logo.svg" />
+    <link rel="preload" as="font" href={font} crossorigin="anonymous" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={share} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "DayTrace",
+        operatingSystem: "Linux",
+        applicationCategory: "DeveloperApplication",
+        softwareVersion: tag,
+        url: Astro.site,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+        license: repo + "/blob/main/LICENSE",
+      })}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/logo.svg" alt="" width="36" height="36" />
+          DayTrace
+        </a>
+        <nav id="nav" aria-label="Main">
+          {links.map(([label, url]) => (
+            <a
+              href={url}
+              aria-current={Astro.url.pathname === url ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+          <a class="git" href={repo}>
+            <Github />
+            GitHub
+            <ArrowUpRight size={15} />
+          </a>
+        </nav>
+        <a class="btn small" href="/download/">
+          <Download size={16} />
+          Download
+        </a>
+        <button
+          class="menu"
+          aria-label="Navigation menu"
+          aria-controls="nav"
+          aria-expanded="false"
+        >
+          <Menu />
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/logo.svg" alt="" width="30" height="30" />
+          DayTrace
+        </a>
+        <a href="/download/">Download</a>
+        <a href="/docs/">Docs</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/changelog/">Changelog</a>
+        <a href={repo}>GitHub</a>
+        <a href={repo + "/blob/main/LICENSE"}>MIT License</a>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>(".menu")!;
+      function toggle(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        document.querySelector("nav")!.classList.toggle("open", open);
+      }
+      menu.onclick = () =>
+        toggle(menu.getAttribute("aria-expanded") !== "true");
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          menu.getAttribute("aria-expanded") === "true"
+        ) {
+          toggle(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.contains(e.target as Node)) toggle(false);
+      });
+    </script>
+  </body>
+</html>
