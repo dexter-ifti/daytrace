@@ -8,7 +8,7 @@ from install import ROOT, UUID, files
 
 folder = ROOT / "extensions/gnome-shell"
 meta = json.loads((folder / "metadata.json").read_bytes())
-if meta["uuid"] != UUID or meta["shell-version"] != ["49", "50", "51"]:
+if meta["uuid"] != UUID or meta["shell-version"] != ["48", "49", "50", "51"]:
     raise SystemExit("Review UUID, compatibility matrix and doctor before packaging")
 version = runpy.run_path(str(ROOT / "src/daytrace/__init__.py"))["__version__"]
 out = ROOT / "dist" / f"daytrace-{version}.shell-extension.zip"

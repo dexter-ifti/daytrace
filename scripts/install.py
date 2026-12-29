@@ -89,7 +89,7 @@ def main():
                 raise SystemExit(
                     "Install GTK4, Adwaita 1.4+ and Python GI Cairo. See docs/install.md"
                 ) from exc
-            print("Check GNOME Shell 49–51 on Wayland separately for desktop tracking.")
+            print("Check GNOME Shell 48–51 on Wayland separately for desktop tracking.")
         print("Runtime prerequisites found. No changes made.")
         return
     if not args.system_root and any(c in str(Path.home()) for c in '\\"%$`\n\r'):

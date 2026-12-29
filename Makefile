@@ -11,9 +11,11 @@ check:
 	mypy src
 	$(MAKE) test
 
-.PHONY: rpm benchmark
+.PHONY: rpm packages benchmark
 rpm:
 	bash scripts/rpm.sh
+packages:
+	bash scripts/packages.sh
 benchmark:
 	python scripts/benchmark.py
 	python scripts/ui_benchmark.py

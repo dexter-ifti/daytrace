@@ -53,7 +53,7 @@ Set the output directory to website/dist. The included public/_headers file mark
 
 The site always offers the newest published GitHub release. A stable release takes priority over a candidate. Tags must look like v0.2.0-rc.3 or v1.0.0.
 
-[The release script](scripts/release.mjs) runs before each build. It finds that release, checks that it has exactly one RPM, DEB, source archive, extension ZIP and SHA256SUMS with a GitHub digest, and writes [the manifest](src/release.json). Version labels and download links come from the manifest. If GitHub is unreachable or the files are unexpected, the build keeps the checked-in manifest and warns.
+[The release script](scripts/release.mjs) runs before each build. It finds that release, checks that it has exactly one Fedora RPM, DEB, source archive, extension ZIP and SHA256SUMS with a GitHub digest, adds the RHEL, openSUSE and Arch packages when present, and writes [the manifest](src/release.json). Version labels and download links come from the manifest. If GitHub is unreachable or the files are unexpected, the build keeps the checked-in manifest and warns.
 
 Publishing a release starts the [website release workflow](../.github/workflows/website-release.yml). It commits the new manifest to main and the host redeploys. Run the workflow by hand to retry. It has write access to repository contents for this commit only.
 

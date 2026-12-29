@@ -56,6 +56,9 @@ export const sections = [
   ["verify", "Download and verify", part("Download and verify")],
   ["fedora", "Fedora installation", part("Fedora")],
   ["ubuntu", "Ubuntu installation", part("Ubuntu")],
+  ["el", "RHEL 10 family installation", part("RHEL 10 family")],
+  ["opensuse", "openSUSE installation", part("openSUSE")],
+  ["arch", "Arch installation", part("Arch")],
   ["local", "User-local installation", part("Local archive")],
   ["launch", "First launch", part("Start the service and open the app")],
   [

@@ -1,0 +1,18 @@
+# Maintainer: DayTrace contributors <116361491+dexter-ifti@users.noreply.github.com>
+# Packages the checkout it lives in. Build with scripts/arch.sh.
+pkgname=daytrace
+pkgver=0.2.0rc4
+pkgrel=1
+pkgdesc='Local desktop activity and agent session tracker'
+arch=(any)
+url='https://github.com/dexter-ifti/daytrace'
+license=(MIT)
+depends=('python>=3.12' python-gobject python-cairo gtk4 'libadwaita>=1.4' systemd tzdata)
+optdepends=('gnome-shell: desktop tracking, Shell 48-51 on Wayland'
+            'openssh: manual SFTP imports')
+
+package() {
+    cd "$startdir/../.."
+    /usr/bin/python3 scripts/install.py --system-root "$pkgdir"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

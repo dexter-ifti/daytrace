@@ -1,6 +1,10 @@
+# openSUSE leaves dist unset and names its introspection packages differently.
+%if 0%{?suse_version}
+%global dist .suse
+%endif
 Name: daytrace
 Version: 0.2.0
-Release: 0.3.rc3%{?dist}
+Release: 0.4.rc4%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
 URL: https://github.com/dexter-ifti/daytrace
@@ -10,11 +14,18 @@ BuildRequires: python3 >= 3.12
 Requires: python3 >= 3.12
 Requires: python3-gobject
 Requires: python3-cairo
+%if 0%{?suse_version}
+Requires: python3-gobject-cairo
+Requires: typelib-1_0-Gtk-4_0
+Requires: typelib-1_0-Adw-1 >= 1.4
+Requires: timezone
+%else
 Requires: gtk4
 Requires: libadwaita >= 1.4
-Requires: systemd
 Requires: tzdata
-Suggests: gnome-shell >= 49
+%endif
+Requires: systemd
+Suggests: gnome-shell >= 48
 Suggests: openssh-clients
 
 %description

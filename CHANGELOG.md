@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0rc4
+
+- Record desktop activity on GNOME Shell 48, the version in Debian 13 and openSUSE Leap 16.
+- Add packages for RHEL 10 and its rebuilds, openSUSE and Arch. Install the existing DEB on Debian 13.
+- Build every package in containers with one command and exercise the extension in a real headless GNOME Shell 48 to 51.
+- Name RHEL, CentOS, AlmaLinux, Rocky and openSUSE Leap in diagnostics.
+
 ## 0.2.0rc3
 
 - Start idle at the last input instead of counting the threshold as active.

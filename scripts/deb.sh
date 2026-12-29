@@ -20,7 +20,7 @@ Architecture: all
 Maintainer: DayTrace contributors <116361491+dexter-ifti@users.noreply.github.com>
 Homepage: https://github.com/dexter-ifti/daytrace
 Depends: python3 (>= 3.12), python3-gi, python3-gi-cairo, python3-cairo, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4), systemd, tzdata
-Suggests: gnome-shell (>= 49), openssh-client
+Suggests: gnome-shell (>= 48), openssh-client
 Description: Local GNOME activity and agent timelines
  Explore foreground intervals and explicitly wrapped coding sessions.
  Collection starts paused on new profiles.
