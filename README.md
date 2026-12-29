@@ -6,9 +6,9 @@
 
 DayTrace is a privacy-first Linux activity tracker that helps developers understand desktop activity, project time and AI coding agent sessions.
 
-**Public testing candidate · v0.2.0-rc.2** — Native GNOME Wayland testing is still underway. Back up existing data before upgrading. This build is unsuitable for production monitoring.
+**Public testing candidate · v0.2.0-rc.3** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
 
-[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.2) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
+[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.3) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
 ![Overview with synthetic data](docs/screenshots/overview.png)
 
@@ -22,7 +22,7 @@ These GTK screenshots use synthetic demonstration data. The Shell indicator awai
 
 ## What you can measure
 
-- Inspect foreground intervals, idle time and unknown gaps. Correct categories and assign projects.
+- Inspect foreground intervals, idle time, calls that keep the screen awake and suspended time. Missing data is shown, never guessed. Correct categories and assign projects.
 - Compare days and date ranges. See where coding agent processes overlap with desktop activity. Process lifetime can include waits. DayTrace makes no inference about attention or model activity.
 - Pause, exclude apps, set retention and export or erase local records.
 - Experimental integrations include provider hooks, manual SFTP imports, panel controls and notifications. Browser collection is unavailable.
@@ -34,13 +34,13 @@ Download one package and SHA256SUMS from the release into an empty directory. Ru
 ### Fedora Workstation
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm
 ```
 
 ### Ubuntu
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc2-1_all.deb
+sudo apt install ./daytrace_0.2.0rc3-1_all.deb
 ```
 
 For a user-local archive, upgrades or removal see [installation](docs/install.md).
@@ -50,7 +50,7 @@ For a user-local archive, upgrades or removal see [installation](docs/install.md
 1. Save work, sign out and back in. Run `daytrace service start` and open DayTrace from Activities.
 2. Review Settings and exclusions. The extension is bundled. Enable DayTrace in GNOME Extensions.
 3. Opt in with `daytrace resume`. Switch apps, wait 15 seconds and run `daytrace doctor`. Look for a connected collector and refresh Timeline with Ctrl+R.
-4. Optionally run `daytrace run --agent codex -- codex` or [configure Claude Code and hooks](docs/agents.md). Pause with `daytrace pause`.
+4. Optionally run `daytrace integrations setup claude` or `daytrace integrations setup codex` once to [record agent sessions](docs/agents.md). Pause with `daytrace pause`.
 
 ## Privacy
 

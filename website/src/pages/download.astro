@@ -1,7 +1,7 @@
 ---
 import { Download } from "@lucide/astro";
 import Article from "../Article.astro";
-import { release, file } from "../links";
+import { release, file, label as name } from "../links";
 import { compatibility, extension, part, markdown } from "../guide";
 import { assets, tag } from "../release.json";
 const packages = [
@@ -22,7 +22,7 @@ const toc = [
   title="Download for Linux"
   description={
     tag +
-    " · Public beta for GNOME Wayland. Native acceptance is pending. Back up existing data before upgrading."
+    " · Public beta for GNOME Wayland, tested on real hardware. Back up existing data before upgrading."
   }
   toc={toc}
 >
@@ -48,7 +48,7 @@ const toc = [
     </p>
     <pre><code>sha256sum --ignore-missing -c SHA256SUMS</code></pre>
     <div class="actions">
-      <a href={release}>RC2 release notes</a>
+      <a href={release}>{name} release notes</a>
       <a href={file + "docs/USER_SETUP_GUIDE.md"}>Setup guide on GitHub</a>
     </div>
   </section>
@@ -79,6 +79,13 @@ const toc = [
   <section id="compatibility">
     <h2>Compatibility</h2>
     <div set:html={markdown(compatibility)} />
+    <p>
+      DayTrace has recorded foreground activity, idle and lock periods over
+      several days on real GNOME Wayland hardware. The full checklist for each
+      distribution is still open, so{" "}
+      <a href={file + "docs/BETA_TESTING.md"}>reports from your machine</a>{" "}
+      help.
+    </p>
     <p>
       <a href={file + "docs/compatibility.md"}>
         See system requirements and testing evidence

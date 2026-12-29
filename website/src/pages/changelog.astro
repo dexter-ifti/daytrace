@@ -1,21 +1,23 @@
 ---
 import Article from "../Article.astro";
-import { file, repo, release } from "../links";
+import { file, repo, release, version, label, prerelease } from "../links";
 import { tag, date } from "../release.json";
 import { readFileSync } from "node:fs";
 import { markdown, part } from "../guide";
 const log = readFileSync("../CHANGELOG.md", "utf8");
+const versions = Array.from(log.matchAll(/^## (\d\S*)$/gm), (m) => m[1]);
+const earlier = versions.slice(versions.indexOf(version) + 1);
 ---
 
 <Article
   title="Changelog"
   description="Published DayTrace releases, compatibility changes and remaining beta limitations."
   toc={[
-    ["rc2", tag],
-    ["history", "Earlier development"],
+    ["current", tag],
+    ["history", "Earlier versions"],
   ]}
 >
-  <section id="rc2">
+  <section id="current">
     <p>
       <time datetime={date}>
         {new Date(date).toLocaleDateString("en-US", {
@@ -23,30 +25,31 @@ const log = readFileSync("../CHANGELOG.md", "utf8");
           timeZone: "UTC",
         })}
       </time>{" "}
-      · Prerelease
+      · {prerelease ? "Prerelease" : "Stable release"}
     </p>
     <h2>{tag}</h2>
-    <div set:html={markdown(part("0.2.0rc2", log))} />
+    <div set:html={markdown(part(version, log))} />
     <h3>Known limitations</h3>
     <p>
-      Native GNOME Wayland acceptance, live provider hooks and real OpenSSH
-      transfers still need verification. Packages are unsigned. Ubuntu 24.04’s
-      default Shell 46 cannot run the collector.
+      DayTrace is tested on real GNOME Wayland hardware. The kept awake and
+      suspended states, Codex hooks and real OpenSSH transfers still need
+      reports from real desktops. Packages are unsigned. Ubuntu 24.04’s default
+      Shell 46 cannot run the collector.
     </p>
     <div class="actions">
       <a class="btn" href="/download/">
-        Download RC2
+        Download {label}
       </a>
       <a href={release}>GitHub release</a>
     </div>
   </section>
   <section id="history">
-    <h2>Earlier development</h2>
+    <h2>Earlier versions</h2>
     <p>
-      These candidates appear in the repository changelog without separate
-      published GitHub releases or release dates.
+      From the repository changelog. Some early candidates were never published
+      as GitHub releases.
     </p>
-    {["0.2.0rc1", "0.1.0rc1"].map((version) => (
+    {earlier.map((version) => (
       <div>
         <h3>{version}</h3>
         <div

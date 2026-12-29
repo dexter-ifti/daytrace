@@ -16,15 +16,15 @@ import {
 } from "@lucide/astro";
 import { Image } from "astro:assets";
 import overview from "../../../docs/screenshots/overview-dark.png";
-import { file, repo, tag } from "../links";
+import { file, repo, tag, label, prerelease } from "../links";
 const faq = [
   [
     "What is DayTrace?",
-    "A local Linux activity tracker for individual developers. It brings application usage, projects and explicitly started coding agent sessions into one timeline.",
+    "A local Linux activity tracker for individual developers. It brings application usage, projects and coding agent sessions into one timeline.",
   ],
   [
     "Which Linux distributions can I use?",
-    "Fedora 44 and Ubuntu 26.04 have package-level checks. Fedora 45 is expected to work but unverified. Native desktop acceptance is pending. Stock Ubuntu 24.04 ships Shell 46, which is incompatible.",
+    "Fedora 44 and Ubuntu 26.04 packages are installed and checked on every build, and DayTrace is tested on real GNOME Wayland hardware. Fedora 45 is expected to work. Stock Ubuntu 24.04 ships Shell 46, which is incompatible.",
   ],
   [
     "Does DayTrace require GNOME?",
@@ -44,7 +44,11 @@ const faq = [
   ],
   [
     "Can it track Claude Code and Codex?",
-    "Yes. Launch an installed agent through the DayTrace wrapper. Optional provider hooks are experimental and live delivery still needs verification.",
+    "Yes. Run the setup command for Claude Code or Codex once and later sessions are recorded without a wrapper. You can also start any command through DayTrace. Claude Code hooks are checked with the real command-line tool. Codex hooks still need reports from real use.",
+  ],
+  [
+    "How does it treat calls, videos and sleep?",
+    "Idle starts at your last input. If you give no input while an app such as a call or video keeps the screen on, that time is shown as Kept awake instead. Confirmed sleep is shown as Suspended. DayTrace reads whether something is keeping the screen on, never what you are watching.",
   ],
   [
     "Does it support remote development?",
@@ -56,7 +60,10 @@ const faq = [
   ],
   [
     "Is it ready for production use?",
-    "No. RC2 is a public testing candidate. Native GNOME Wayland acceptance is pending. Back up your data before upgrading.",
+    prerelease
+      ? label +
+        " is a public beta. It is tested on real GNOME Wayland hardware, but not yet across every supported distribution. Back up your data before upgrading."
+      : "Yes, on the supported systems. Back up your data before upgrading.",
   ],
   [
     "How can I report a bug?",
@@ -73,7 +80,8 @@ const faq = [
     <div class="waves" aria-hidden="true"></div>
     <div class="intro">
       <a class="status" href="/changelog/">
-        <i></i>Public beta <span>{tag}</span>
+        <i></i>
+        {prerelease ? "Public beta" : "Latest release"} <span>{tag}</span>
         <ChevronRight size={15} />
       </a>
       <h1>
@@ -130,8 +138,8 @@ const faq = [
         </h3>
         <p>
           Register a device and pull exported agent summaries over SSH using
-          SFTP. You initiate each transfer. Live OpenSSH and provider hooks
-          still need beta verification.
+          SFTP. You initiate each transfer. Live OpenSSH transfers still need
+          beta verification.
         </p>
         <a href="/docs/#agents">Set up agent tracking</a>
       </div>
@@ -196,7 +204,7 @@ const faq = [
             </summary>
             <p>
               {a}{" "}
-              {i === 10 && (
+              {i === faq.length - 1 && (
                 <a href={repo + "/issues"}>
                   Visit the issue tracker <ArrowUpRight size={15} />
                 </a>
@@ -208,7 +216,7 @@ const faq = [
     </section>
     <section class="end">
       <h2>See your day in DayTrace.</h2>
-      <p>Try the public beta on GNOME Wayland.</p>
+      <p>Get {label} for GNOME Wayland.</p>
       <div class="actions">
         <a class="btn" href="/download/">
           <Download size={19} />

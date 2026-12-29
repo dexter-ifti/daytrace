@@ -1,6 +1,6 @@
-# Install RC2
+# Install RC3
 
-Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.2) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (49–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
+Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.3) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (49–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
@@ -9,20 +9,20 @@ sha256sum --ignore-missing -c SHA256SUMS
 Fedora 44 target, unsigned local package
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.2.rc2.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm
 ```
 
 Ubuntu 26.04 target
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc2-1_all.deb
+sudo apt install ./daytrace_0.2.0rc3-1_all.deb
 ```
 
 For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
 
 ```sh
-tar xf daytrace-0.2.0rc2.tar.gz
-cd daytrace-0.2.0rc2
+tar xf daytrace-0.2.0rc3.tar.gz
+cd daytrace-0.2.0rc3
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```

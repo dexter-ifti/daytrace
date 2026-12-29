@@ -1,5 +1,6 @@
 {
   "tag": "v0.2.0-rc.2",
+  "prerelease": true,
   "date": "2026-12-26",
   "assets": [
     {

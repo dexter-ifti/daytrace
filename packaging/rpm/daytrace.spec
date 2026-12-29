@@ -1,6 +1,6 @@
 Name: daytrace
 Version: 0.2.0
-Release: 0.2.rc2%{?dist}
+Release: 0.3.rc3%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
 URL: https://github.com/dexter-ifti/daytrace
@@ -18,7 +18,7 @@ Suggests: gnome-shell >= 49
 Suggests: openssh-clients
 
 %description
-Private foreground and wrapped agent activity timelines for GNOME.
+Private foreground and coding agent activity timelines for GNOME.
 Tracking is initially disabled.
 
 %prep

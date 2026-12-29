@@ -19,6 +19,10 @@ Lighthouse 13.9.1 and headless Chromium 161, one simulated mobile and one deskto
 | Mobile | 100 | 100 | 100 | 100 | 0.8 s | 1.5 s | 0 | 0 ms |
 | Desktop | 100 | 100 | 100 | 100 | 0.2 s | 0.4 s | 0 | 0 ms |
 
+## Release following · 29 December 2026
+
+The release script was run against simulated GitHub replies for a new candidate, a stable release published before a newer candidate, and a release with a missing package. It chose the candidate, chose the stable release, and kept the previous manifest. The site was built as RC3 and the Chromium suite passed all five routes and widths with no findings, including the default-state Axe scans. WebKit was not repeated because its system libraries were unavailable. Lighthouse was not repeated.
+
 ## Native verification
 
-The final make check passed 54 tests, including the GJS simulations. Repository checks use synthetic input and isolated XDG directories with D-Bus and Xvfb. No real GNOME Wayland session, live provider, SSH transfer or package installation was tested. No user profile was enabled. RC2 remains a public beta.
+RC2 recorded foreground activity, idle and lock periods over several days on real GNOME Wayland hardware. The history came from the maintainer and no distribution was recorded, so it does not complete the acceptance checklist for any of them. The kept awake and suspended states, Codex hooks, SSH transfer and notifications have not been confirmed on a real desktop. Repository checks use synthetic input and isolated XDG directories with D-Bus and Xvfb.
