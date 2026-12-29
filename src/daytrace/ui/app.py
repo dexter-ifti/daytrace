@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 
 from .. import __version__
-from ..analytics import trends
+from ..analytics import STATES, trends
 from ..core import Error, log
 from ..ipc import request
 from ..privacy import startup, write_file
@@ -22,6 +22,7 @@ from .widgets import (
     dropdown,
     duration,
     line,
+    state_name,
     text,
     timeline,
 )
@@ -256,7 +257,7 @@ class Window(Adw.ApplicationWindow):
                 "Enable tracking?",
                 [
                     (
-                        "Record foreground application IDs, idle time and wrapped agent metadata. Titles follow your settings.",
+                        "Record foreground application IDs, idle time and the lifetimes of agents you wrap or connect with hooks. Titles follow your settings.",
                         None,
                     )
                 ],
@@ -347,7 +348,7 @@ class Window(Adw.ApplicationWindow):
                     None,
                 ),
                 (
-                    "Foreground app IDs, idle periods and wrapped process lifetimes stay in your local XDG data folder under daytrace/history.sqlite. Titles default off. No keystrokes, prompts or command output.",
+                    "Foreground app IDs, idle periods and agent process lifetimes stay in your local XDG data folder under daytrace/history.sqlite. Titles default off. No keystrokes, prompts or command output.",
                     None,
                 ),
                 (
@@ -355,7 +356,7 @@ class Window(Adw.ApplicationWindow):
                     None,
                 ),
                 (
-                    "For coding sessions use daytrace run --agent NAME -- COMMAND. Review optional hooks with daytrace integrations doctor.",
+                    "For coding sessions run daytrace integrations setup claude or codex once, or start any command with daytrace run --agent NAME -- COMMAND.",
                     None,
                 ),
                 (
@@ -472,21 +473,39 @@ class Window(Adw.ApplicationWindow):
                     )
             self.body.append(
                 Gtk.Label(
-                    label="Active measures foreground use. Coverage combines simultaneous processes once. Overlap is the time both streams were observed.",
+                    label="Active measures foreground use up to your last input. Coverage combines simultaneous processes once. Overlap is the time both streams were observed.",
                     wrap=True,
                     xalign=0,
                     css_classes=["dim-label", "caption"],
                 )
             )
             self.body.append(
-                text(
-                    "  ·  ".join(
-                        k.title() + " " + duration(d["summary"][k])
-                        for k in ("locked", "paused", "excluded", "unknown")
+                Gtk.Label(
+                    label="  ·  ".join(
+                        [
+                            "Away (idle + locked) "
+                            + duration(d["summary"]["idle"] + d["summary"]["locked"])
+                        ]
+                        + [
+                            state_name(k) + " " + duration(d["summary"][k])
+                            for k in STATES
+                            if k != "idle" and d["summary"][k]
+                        ]
                     ),
-                    "caption",
+                    wrap=True,
+                    xalign=0,
+                    css_classes=["caption"],
                 )
             )
+            if d["summary"]["passive"] or d["summary"]["unknown"]:
+                self.body.append(
+                    Gtk.Label(
+                        label="Kept awake: no input while an app, such as a call or video, held the screen on. No data: the computer was off, no window had focus or the collector was not connected.",
+                        wrap=True,
+                        xalign=0,
+                        css_classes=["dim-label", "caption"],
+                    )
+                )
         if d["dense"] and self.page in (0, 1, 4):
             self.body.append(
                 Gtk.Label(
@@ -509,7 +528,7 @@ class Window(Adw.ApplicationWindow):
             if self.page:
                 c.append(
                     Gtk.Label(
-                        label="Light grey gaps are unknown · Blue grey idle · Purple lock · Amber pause · Rose exclusion",
+                        label="Light grey no data · Blue grey idle · Teal kept awake · Purple lock · Dark grey suspended · Amber pause · Rose exclusion",
                         wrap=True,
                         xalign=0,
                         css_classes=["caption", "dim-label"],
@@ -625,7 +644,7 @@ class Window(Adw.ApplicationWindow):
                 (
                     "state",
                     "States",
-                    ["active", "idle", "locked", "paused", "excluded", "unknown", "agents"],
+                    ["active", *STATES, "agents"],
                 ),
             ]
         ):
@@ -670,14 +689,14 @@ class Window(Adw.ApplicationWindow):
                         datetime.fromtimestamp(d["last_marker"] / 1000).strftime("%b %d %H:%M")
                         if d["last_marker"]
                         else "None received",
-                        "Wrappers enabled"
+                        "Agent tracking enabled"
                         if d["settings"]["agents"] and d["settings"]["enabled"]
                         else "Tracking disabled",
                     )
                 )
                 c.append(
                     Gtk.Label(
-                        label="Wrapper time includes waits. Inference is unknown. Only explicit wait pairs are measured.",
+                        label="Sessions span the life of an agent process and include waits. Inference is unknown. Only explicit wait pairs are measured.",
                         wrap=True,
                         xalign=0,
                     )
@@ -689,9 +708,11 @@ class Window(Adw.ApplicationWindow):
             info = (
                 r["status"] + " · " + r["origin"]
                 if "agent" in r
-                else r["category"] or r["state"].title()
+                else state_name("passive")
+                if r["state"] == "passive"
+                else r["category"] or state_name(r["state"])
             )
-            name = r.get("agent") or r.get("app") or r["state"].title()
+            name = r.get("agent") or r.get("app") or state_name(r["state"])
             event_row = line(
                 name,
                 duration(r["end"] - r["start"]),
@@ -752,7 +773,7 @@ class Window(Adw.ApplicationWindow):
         elif r["app"]:
             self.edit_rule(r, True, fields)
         else:
-            self.form(r["state"].title(), fields)
+            self.form(state_name(r["state"]), fields)
 
     def edit_rule(self, r, manual=False, fields=None):
         fields = fields or []
@@ -767,8 +788,10 @@ class Window(Adw.ApplicationWindow):
         )
         fields.extend([("Category", cat), ("Project · " + (r.get("source") or "unknown"), project)])
         exclude = Gtk.CheckButton(active=bool(r.get("excluded")))
+        past = Gtk.CheckButton()
         if not manual:
             fields.append(("Exclude from future collection", exclude))
+            fields.append(("Also recategorize past records, except manual corrections", past))
 
         def save():
             args = dict(
@@ -777,12 +800,18 @@ class Window(Adw.ApplicationWindow):
             if manual:
                 self.load("assign", id=r["id"], **args)
             else:
-                self.load("rule", app=app.get_text(), excluded=exclude.get_active(), **args)
+                self.load(
+                    "rule",
+                    app=app.get_text(),
+                    excluded=exclude.get_active(),
+                    past=past.get_active(),
+                    **args,
+                )
 
         self.form(r.get("app", "New rule"), fields, save)
 
     def applications(self):
-        c = self.section("Usage and future rules", button("New rule", lambda: self.edit_rule({})))
+        c = self.section("Usage and rules", button("New rule", lambda: self.edit_rule({})))
         d = self.data
         rules = {r["app"]: r for r in d["rules"]}
         for k in dict.fromkeys([*d["summary"]["apps"], *rules]):
@@ -1019,7 +1048,7 @@ class Window(Adw.ApplicationWindow):
         )
         for key, title in [
             ("desktop", "Desktop collection"),
-            ("agents", "Agent wrappers"),
+            ("agents", "Agent sessions"),
             ("titles", "Save window titles (sensitive)"),
         ]:
             row = line(title, "")

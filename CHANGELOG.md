@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Start idle at the last input instead of counting the threshold as active.
+- Add a kept awake state for calls and videos, and a suspended state for confirmed sleep. Migrate to schema 6 without changing existing records.
+- Stop counting time before the first observation as unknown. Label unknown time as no data and explain it.
+- Record Claude Code and Codex sessions from hooks without the wrapper. Run integrations setup again to replace the old commands.
+- Run wrapped commands when tracking is unavailable, and continue in a new session after sleep, pause or restart.
+- Optionally apply a category rule to past records.
+
 ## 0.2.0rc2
 
 - Add Ubuntu DEB, standalone GNOME ZIP and package transaction checks.

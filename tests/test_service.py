@@ -109,7 +109,7 @@ def test_headless_management(service, tmp_path, monkeypatch):
     def cli(*args):
         return json.loads(subprocess.check_output([sys.executable, "-m", "daytrace", *args]))
 
-    assert cli("database", "stats")["schema"] == 5
+    assert cli("database", "stats")["schema"] == 6
     assert cli("integrations", "doctor")["service"] == "running"
     assert cli("devices", "add", "lab", "--ssh-host", "lab-vps")[0]["health"] == "new"
     assert not cli("devices", "remove", "lab")

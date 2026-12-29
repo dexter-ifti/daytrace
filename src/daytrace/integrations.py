@@ -21,12 +21,16 @@ EVENTS = {
 }
 
 
-def groups(tool):
+def groups(tool, legacy=False):
+    # Before hooks could open sessions the commands carried no agent name.
+    name = "" if legacy else f" --agent {tool}"
     events = EVENTS | (
         {"StopFailure": "failure", "PostToolUseFailure": "tool_failed"} if tool == "claude" else {}
     )
     return {
-        event: {"hooks": [{"type": "command", "command": f"daytrace mark {state} </dev/null"}]}
+        event: {
+            "hooks": [{"type": "command", "command": f"daytrace mark {state}{name} </dev/null"}]
+        }
         for event, state in events.items()
     }
 
@@ -66,6 +70,14 @@ def manage(tool, install):
         return
     hooks = data.setdefault("hooks", {})
     changed = False
+    for key, group in groups(tool, True).items():
+        entries = hooks.get(key, [])
+        require(isinstance(entries, list))
+        if group in entries:
+            entries.remove(group)
+            if not entries:
+                del hooks[key]
+            changed = True
     for key, group in groups(tool).items():
         entries = hooks.get(key, [])
         require(isinstance(entries, list))
@@ -113,6 +125,11 @@ def doctor():
                 if len(installed) == len(groups(tool))
                 else "partial"
                 if installed
+                else "outdated"
+                if any(
+                    isinstance(hooks.get(k), list) and v in hooks[k]
+                    for k, v in groups(tool, True).items()
+                )
                 else "absent"
             )
         except (Error, OSError):

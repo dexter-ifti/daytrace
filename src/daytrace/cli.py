@@ -144,7 +144,7 @@ def doctor():
                 ),
                 (
                     all(
-                        agents[k]["configuration"] not in ("partial", "unreadable")
+                        agents[k]["configuration"] not in ("partial", "outdated", "unreadable")
                         for k in ("claude", "codex")
                     ),
                     "Review optional hook files with daytrace integrations doctor locally.",
@@ -172,7 +172,9 @@ def run():
         help="Allow matching current directory against saved projects",
     )
     runner.add_argument("command", nargs=argparse.REMAINDER)
-    commands.add_parser("mark").add_argument("state", choices=MARKERS)
+    mark = commands.add_parser("mark")
+    mark.add_argument("state", choices=MARKERS)
+    mark.add_argument("--agent", help="Let a provider hook open a session for its own process")
     commands.add_parser("ui").add_argument("--demo", action="store_true")
     port = commands.add_parser("sessions")
     port.add_argument("operation", choices=["export", "import"])
@@ -273,7 +275,7 @@ def run():
     if args.action == "run":
         return wrap(args.agent, args.project, args.command, args.directory)
     if args.action == "mark":
-        return marker(args.state)
+        return marker(args.state, args.agent)
     if args.action == "doctor":
         if args.export:
             from .privacy import write_file

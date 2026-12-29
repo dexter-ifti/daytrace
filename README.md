@@ -23,7 +23,7 @@ These GTK screenshots use synthetic demonstration data. The Shell indicator awai
 ## What you can measure
 
 - Inspect foreground intervals, idle time and unknown gaps. Correct categories and assign projects.
-- Compare days and date ranges. See where wrapped coding processes overlap with desktop activity. Process lifetime can include waits. DayTrace makes no inference about attention or model activity.
+- Compare days and date ranges. See where coding agent processes overlap with desktop activity. Process lifetime can include waits. DayTrace makes no inference about attention or model activity.
 - Pause, exclude apps, set retention and export or erase local records.
 - Experimental integrations include provider hooks, manual SFTP imports, panel controls and notifications. Browser collection is unavailable.
 

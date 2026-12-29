@@ -6,6 +6,7 @@ __pycache__/
 *.db*
 build/
 dist/
+data/
 *.rpm
 
 .coverage*

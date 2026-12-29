@@ -9,7 +9,7 @@ from pathlib import Path
 from .core import Error, private
 from .storage import Store, checked_settings, now, require
 
-VERSION = 5
+VERSION = 6
 
 
 def location(s):
@@ -81,6 +81,7 @@ def restore(s, name, confirm):
                 staged.commit()
                 staged.backup(s.db)
     s.beats.clear()
+    s.attached.clear()
     s.paused = s.current = s.focus = None
     s.high = s.scalar("SELECT coalesce(max(end),0) FROM activity")
     return dict(recovery=safety, paused=True)

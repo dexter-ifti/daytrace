@@ -41,6 +41,11 @@ def mono() -> int:
     return time.monotonic_ns() // 1_000_000
 
 
+def slept() -> int:
+    """Milliseconds this boot has spent suspended. The monotonic clock stops, boottime does not."""
+    return (time.clock_gettime_ns(time.CLOCK_BOOTTIME) - time.monotonic_ns()) // 1_000_000
+
+
 def require(ok: object):
     if not ok:
         raise Error("Invalid request or value")
@@ -78,7 +83,7 @@ class Store:
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         version = self.scalar("PRAGMA user_version")
-        require(version in (0, 1, 2, 3, 4, 5))
+        require(version in (0, 1, 2, 3, 4, 5, 6))
         with self.db:
             if version:
                 self.db.execute("BEGIN")
@@ -114,6 +119,22 @@ class Store:
                     "CREATE TABLE goals(id INTEGER PRIMARY KEY,kind TEXT,minutes INTEGER,target TEXT,notify INTEGER,sent TEXT)"
                 )
                 self.db.execute("PRAGMA user_version=5")
+            if version < 6:
+                # SQLite cannot widen a CHECK in place. Dropping the table drops its trigger and indexes.
+                columns = "id,start,end,app,title,category,project,source,state"
+                for statement in (
+                    """CREATE TABLE activity_6(id INTEGER PRIMARY KEY AUTOINCREMENT,start INTEGER,end INTEGER CHECK(end>=start),app TEXT REFERENCES apps(app),title TEXT,category TEXT,project TEXT,source TEXT,
+                    state TEXT DEFAULT 'idle' CHECK(state IN ('active','idle','passive','locked','suspended','paused','excluded','unknown')))""",
+                    f"INSERT INTO activity_6({columns}) SELECT {columns} FROM activity",
+                    "DROP TABLE activity",
+                    "ALTER TABLE activity_6 RENAME TO activity",
+                    "CREATE UNIQUE INDEX chronological ON activity(start)",
+                    "CREATE INDEX activity_end ON activity(end)",
+                    """CREATE TRIGGER app_state AFTER INSERT ON activity WHEN new.app IS NOT NULL AND new.state NOT IN ('active','passive')
+                    BEGIN UPDATE activity SET state='active' WHERE id=new.id; END""",
+                    "PRAGMA user_version=6",
+                ):
+                    self.db.execute(statement)
             self.db.execute("DELETE FROM activity WHERE start=end")
             require(
                 not self.scalar("""SELECT EXISTS(SELECT 1 FROM
@@ -125,9 +146,12 @@ class Store:
         self.focus: tuple | None = None
         self.last = 0
         self.tick = -1
+        self.slept = slept()
         self.high = self.scalar("SELECT coalesce(max(end),0) FROM activity")
 
         self.beats: dict[str, tuple[int, int]] = {}
+        # Sessions opened by provider hooks: id -> (pid, kernel start time)
+        self.attached: dict[str, tuple[int, int]] = {}
         self.paused: tuple[int, int] | None = None
 
     @contextmanager
@@ -140,14 +164,24 @@ class Store:
             self.high,
             self.paused,
             self.beats.copy(),
+            self.attached.copy(),
+            self.slept,
         )
         try:
             with self.db:
                 yield
         except BaseException:
-            self.current, self.focus, self.last, self.tick, self.high, self.paused, self.beats = (
-                saved
-            )
+            (
+                self.current,
+                self.focus,
+                self.last,
+                self.tick,
+                self.high,
+                self.paused,
+                self.beats,
+                self.attached,
+                self.slept,
+            ) = saved
             raise
 
     def disconnect(self):
@@ -191,15 +225,53 @@ class Store:
                 self.disconnect()
         self.last, self.tick = at, tick
 
+    def wake(self, at: int, tick: int, total: int):
+        """Record a suspend the kernel clocks confirm. Anything else stays an unknown gap."""
+        asleep, self.slept = total - self.slept, total
+        if self.current is None or asleep < 1500:
+            return
+        awake = tick - self.tick
+        if not 0 <= awake <= 30000 or abs(at - self.last - awake - asleep) >= 1500:
+            return
+        self.disconnect()
+        end = min(at, self.high + asleep)
+        self.db.execute(
+            "INSERT INTO activity(start,end,state) VALUES(?,?,'suspended')", (self.high, end)
+        )
+        self.high = end
+
+    def backdate(self, at: int, idle: int, app: str | None) -> int:
+        """Trim touching foreground time after the last input and return where it now ends."""
+        floor = at - idle
+        states = "'active'" if app else "'active','unknown','excluded'"
+        while at > floor:
+            row = self.db.execute(
+                f"""SELECT id,start FROM activity WHERE end=? AND start<end AND state IN ({states})
+                AND (? IS NULL OR app=?)""",
+                (at, app, app),
+            ).fetchone()
+            if not row:
+                break
+            at = max(floor, row["start"])
+            if at == row["start"]:
+                self.db.execute("DELETE FROM activity WHERE id=?", (row["id"],))
+            else:
+                self.db.execute("UPDATE activity SET end=? WHERE id=?", (at, row["id"]))
+        return at
+
     def stop(self, at: int, tick: int):
         self.advance(at, tick)
         if self.current is not None:
             self.db.execute("DELETE FROM activity WHERE id=? AND start=end", (self.current,))
         self.current = self.focus = None
 
-    def observe(self, state: str, app: str | None, title: str | None, at: int, tick: int):
-        require(state in State)
-        if state == State.ACTIVE:
+    def observe(
+        self, state: str, app: str | None, title: str | None, at: int, tick: int, idle: int = 0
+    ):
+        require(state in State and state not in (State.PAUSED, State.SUSPENDED))
+        require(type(idle) is int and idle >= 0)
+        foreground = state in (State.ACTIVE, State.PASSIVE)
+        if foreground:
             label(app, 256)
         else:
             require(app is None and title is None)
@@ -212,7 +284,7 @@ class Store:
         if state == State.NONE:
             state = State.UNKNOWN
         if cfg["enabled"] and cfg["desktop"]:
-            if state == State.ACTIVE:
+            if foreground:
                 if self.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,)).rowcount:
                     require(self.scalar("SELECT count(*) FROM apps") <= 5000)
                 category, project, excluded = self.db.execute(
@@ -238,10 +310,13 @@ class Store:
         self.current = None
         self.focus = focus
         if focus and at >= self.high:
-            self.db.execute("DELETE FROM activity WHERE start=? AND start=end", (at,))
+            start = at
+            if state in (State.IDLE, State.PASSIVE):
+                start = self.backdate(at, idle, focus[0])
+            self.db.execute("DELETE FROM activity WHERE start=? AND start=end", (start,))
             self.current = self.db.execute(
                 "INSERT INTO activity(start,end,app,title,category,project,source,state) VALUES(?,?,?,?,?,?,?,?)",
-                (at, at, *focus),
+                (start, at, *focus),
             ).lastrowid
             self.high = at
 

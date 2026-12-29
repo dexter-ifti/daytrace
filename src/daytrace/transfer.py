@@ -37,7 +37,7 @@ def receive(s: Store, records, alias=None, final=False):
         require(type(a) is type(b) is int and 0 < a <= b <= now() + 300000)
         status, code = r["status"], r["code"]
         require(
-            (status == "interrupted" and code is None)
+            (status in ("interrupted", "ended") and code is None)
             or (
                 type(code) is int
                 and (

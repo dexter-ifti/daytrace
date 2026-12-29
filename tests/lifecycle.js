@@ -15,6 +15,7 @@ function fire(name, value) {
         if (key === name) fn(null, value);
 }
 let idle = 0;
+let inhibited = 0;
 const watches = new Map();
 const monitor = {
     get_idletime: () => idle,
@@ -60,6 +61,14 @@ function exercise() {
         idle=70000;
         watches.get(ext._idle)();
         if(seen.at(-1)!=='idle')throw Error('idle');
+        ext._session={get_cached_property:()=>({get_uint32:()=>inhibited})};
+        inhibited=4;
+        ext._send();
+        if(seen.at(-1)!=='idle')throw Error('suspend inhibitor is not idle inhibitor');
+        inhibited=12;
+        ext._send();
+        if(seen.at(-1)!=='passive')throw Error('kept awake');
+        inhibited=0;
         idle=0;
         const active=watches.get(ext._active);
         watches.delete(ext._active);

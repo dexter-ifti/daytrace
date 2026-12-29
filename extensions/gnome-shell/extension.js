@@ -36,6 +36,15 @@ export default class DayTrace extends Extension {
             if (!sleeping) this._wake = true;
             this._send();
         });
+        const cancel = this._cancel;
+        Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START, null,
+            'org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager',
+            cancel, (_, res) => {
+                try {
+                    const proxy = Gio.DBusProxy.new_for_bus_finish(res);
+                    if (!cancel.is_cancelled()) this._session = proxy;
+                } catch { return; } // idle is then reported without the inhibitor check
+            });
         this._timer = GLib.timeout_add_seconds(0, 10, () => {
             this._send();
             return GLib.SOURCE_CONTINUE;
@@ -86,13 +95,14 @@ export default class DayTrace extends Extension {
         const win = global.display.focus_window;
         const event = snapshot(cfg, this._sleep || Main.screenShield?.locked ||
             Main.sessionMode.isLocked, this._monitor, win,
-            w => Shell.WindowTracker.get_default().get_window_app(w));
+            w => Shell.WindowTracker.get_default().get_window_app(w),
+            this._inhibited());
         this._untitle();
         if (cfg.titles && event.app) {
             this._window = win;
             this._title = win.connect('notify::title', () => this._send());
         }
-        if (event.state === 'idle' && !this._active) {
+        if (['idle', 'passive'].includes(event.state) && !this._active) {
             this._active = this._monitor.add_user_active_watch(() => {
                 this._active = 0;
                 this._send();
@@ -120,6 +130,11 @@ export default class DayTrace extends Extension {
         });
     }
 
+    // SessionManager flag 8 blocks marking the session idle. Who asked is never read.
+    _inhibited() {
+        return !!((this._session?.get_cached_property('InhibitedActions')?.get_uint32() ?? 0) & 8);
+    }
+
     _untitle() {
         if (this._window) this._window.disconnect(this._title);
         this._window = null;
@@ -135,7 +150,7 @@ export default class DayTrace extends Extension {
         this._signals = [];
         this._unwatch();
         this._untitle();
-        this._monitor = null;
+        this._monitor = this._session = null;
         post({state: 'none'}, null, () => {});
     }
 }
