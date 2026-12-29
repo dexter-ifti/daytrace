@@ -14,11 +14,12 @@ def configure(s: Store, key, value):
         s.db.execute("UPDATE sessions SET status='interrupted' WHERE status='running'")
 
 
-def rule(s: Store, app, category, project, excluded):
+def rule(s: Store, app, category, project, excluded, past=False):
     label(app, 256)
     label(category)
     require(
         type(excluded) is bool
+        and type(past) is bool
         and s.scalar("SELECT count(*) FROM categories WHERE name=?", category)
     )
     if project is not None:
@@ -33,6 +34,10 @@ def rule(s: Store, app, category, project, excluded):
         category=excluded.category,project=excluded.project,excluded=excluded.excluded""",
         (app, category, project, excluded),
     )
+    if past:
+        s.db.execute(
+            "UPDATE activity SET category=? WHERE app=? AND source IS NOT 'manual'", (category, app)
+        )
 
 
 def category(s: Store, name):

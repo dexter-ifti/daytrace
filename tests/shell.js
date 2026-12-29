@@ -7,9 +7,14 @@ const observe=(locked,w,app)=>snapshot(cfg,locked,{get_idletime:()=>idle},w,()=>
 if(observe(false,win,'a').app!=='a'||observe(false,null).state!=='none'||
     observe(true,win).state!=='locked'||observe(false,win,'secret').state!=='excluded')throw Error('focus');
 idle=61000;
-if(observe(false,win).state!=='idle')throw Error('idle');
+const event=observe(false,win);
+if(event.state!=='idle'||event.idle!==61000)throw Error('idle');
+const held=(w,app)=>snapshot(cfg,false,{get_idletime:()=>idle},w,()=>({get_id:()=>app}),true);
+const call=held(win,'meet');
+if(call.state!=='passive'||call.app!=='meet'||call.idle!==61000)throw Error('kept awake');
+if(held(win,'secret').state!=='excluded'||held(null).state!=='idle')throw Error('kept awake privacy');
 const loop = new GLib.MainLoop(null,false);
 let received;
-post({state:'idle'},null,data=>{received=data;loop.quit();});
+post({state:'idle',idle},null,data=>{received=data;loop.quit();});
 loop.run();
 if(!received?.enabled)throw Error('no reply');

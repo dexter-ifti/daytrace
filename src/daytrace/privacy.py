@@ -30,6 +30,7 @@ def delete(s: Store, confirm, first=None, last=None):
         s.high = 0
         s.paused = None
         s.beats.clear()
+        s.attached.clear()
         return
     a, b = bounds(first, last)
     require(confirm == "DELETE RANGE")

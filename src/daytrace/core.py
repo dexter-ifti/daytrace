@@ -34,6 +34,8 @@ def unique(pairs):
 class State(StrEnum):
     ACTIVE = "active"
     IDLE = "idle"
+    PASSIVE = "passive"
+    SUSPENDED = "suspended"
     LOCKED = "locked"
     UNKNOWN = "unknown"
     EXCLUDED = "excluded"

@@ -25,18 +25,22 @@ def union(rows):
     return spans
 
 
+STATES = ("idle", "passive", "locked", "suspended", "paused", "excluded", "unknown")
+
+
 def metrics(human, sessions):
     apps: dict = defaultdict(lambda: {"duration": 0, "runs": 0})
     cats: dict = defaultdict(int)
-    states = dict(idle=0, locked=0, paused=0, excluded=0, unknown=0)
+    states = dict.fromkeys(STATES, 0)
     active = switches = longest = run = overlap = idx = 0
     continuous = streak = 0
     last = previous = None
     spans = union(sessions)
     for r in human:
         a, b, app = r["start"], r["end"], r["app"]
-        if not app:
-            states[r.get("state", "idle")] += b - a
+        state = r.get("state", "active" if app else "idle")
+        if state != "active":
+            states[state] += b - a
             continue
         streak = (streak if last == a else 0) + b - a
         continuous = max(continuous, streak)
@@ -133,9 +137,9 @@ def patterns(rows, sessions, first, last, top):
             day = local.date()
             slot = days[str(day)]
             n = end - t
-            if r["state"] in ("idle", "active"):
+            if r["state"] in ("idle", "passive", "active"):
                 slot["observed"] += n
-            if r["app"]:
+            if r["state"] == "active":
                 slot["active"] += n
                 if r["app"] in top:
                     apps = slot["apps"]
@@ -174,6 +178,8 @@ def report(s: Store, first: str, last: str):
     from itertools import groupby
 
     stamp = now()
+    # Time before the first retained observation was never tracked, so it is not a gap.
+    since = s.scalar("SELECT coalesce(min(start),?) FROM activity", stamp)
     # Only the immediate predecessor can cross the lower bound.
     lo = s.scalar("SELECT coalesce(max(start),?) FROM activity WHERE start<=?", a, a)
     dense = (
@@ -230,7 +236,7 @@ def report(s: Store, first: str, last: str):
         directories[name].append(path)
     weekly: dict = defaultdict(int)
     for r in activity(s, week[0], b) if projects else ():
-        if r["app"]:
+        if r["state"] == "active":
             weekly[r["project"]] += r["end"] - r["start"]
     for p in projects:
         name = p["name"]
@@ -251,10 +257,8 @@ def report(s: Store, first: str, last: str):
     def period(x, y):
         rows = h if x == a and y == b and not dense else activity(s, x, y)
         result = metrics(rows, clip(agents, x, y))
-        known = sum(
-            result[k] for k in ("idle", "paused", "locked", "excluded", "unknown", "active")
-        )
-        result["unknown"] += max(0, min(stamp, y) - x - known)
+        known = result["active"] + sum(result[k] for k in STATES)
+        result["unknown"] += max(0, min(stamp, y) - max(since, x) - known)
         return result
 
     from .goals import progress
@@ -274,6 +278,7 @@ def report(s: Store, first: str, last: str):
         start=a,
         end=b,
         dense=dense,
+        measured_from=max(a, min(since, stamp, b)),
         measured_until=min(stamp, b),
         human=h,
         sessions=g,

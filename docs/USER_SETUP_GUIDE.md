@@ -84,14 +84,14 @@ When ready to store app identifiers, durations, idle intervals and opted-in sess
 
 ## Optional coding sessions
 
-Enable agent collection and resume first. Test without a provider using `daytrace run --agent example -- sleep 15`. Check AI Agents. To measure an installed provider, launch it through its wrapper.
+Enable agent collection and resume first. Test without a provider using `daytrace run --agent example -- sleep 15`. Check AI Agents. To measure an installed provider, set up its hooks below, or launch it through its wrapper.
 
 ```sh
 daytrace run --agent claude -- claude
 daytrace run --agent codex -- codex
 ```
 
-Process lifetime includes waits. No transcripts, prompts or command output are inspected. Pausing or restarting can interrupt measurement while the child continues. For experimental lifecycle markers close agents, privately back up ~/.claude/settings.json or ~/.codex/hooks.json if present, then choose only the corresponding setup command. Review provider trust prompts before approving.
+Process lifetime includes waits. No transcripts, prompts or command output are inspected. Pausing or restarting can interrupt measurement while the child continues. With hooks, sessions are recorded without the wrapper. First close agents, privately back up ~/.claude/settings.json or ~/.codex/hooks.json if present, then choose only the corresponding setup command. Review provider trust prompts before approving.
 
 ```sh
 daytrace integrations setup claude
@@ -99,7 +99,7 @@ daytrace integrations setup codex
 daytrace integrations doctor
 ```
 
-Keep the last output private. Configuration alone cannot verify delivery. Start a fresh wrapped session.
+Keep the last output private. Configuration alone cannot verify delivery. Start a fresh agent session.
 
 ## Optional remote import
 

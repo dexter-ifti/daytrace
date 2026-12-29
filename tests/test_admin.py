@@ -10,7 +10,7 @@ def test_admin(service):
     def db(action, **kw):
         return request("database", action=action, **kw)
 
-    assert db("stats")["schema"] == 5 and db("validate")["integrity"]
+    assert db("stats")["schema"] == 6 and db("validate")["integrity"]
     assert db("retention")["activity"]["remove"] == 0
     request("project", name="demo", path=None)
     request("resume")

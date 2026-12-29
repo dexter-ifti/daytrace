@@ -146,3 +146,42 @@ def test_index_lower_bound_crossing(store):
     assert d["summary"]["idle"] == b - a - 5
     assert d["summary"]["unknown"] == 5
     assert d["previous"]["idle"] == 15
+
+
+def test_untracked_time_is_not_a_gap(store, monkeypatch):
+    from daytrace.timeline import gaps
+
+    day = "2025-02-01"
+    a, b = bounds(day, day)
+    monkeypatch.setattr("daytrace.analytics.now", lambda: b + 5)
+    assert report(store, day, day)["summary"]["unknown"] == 0
+    for x, y, state in [(100, 200, "idle"), (300, 400, "suspended")]:
+        store.db.execute(
+            "INSERT INTO activity(start,end,state) VALUES(?,?,?)", (a + x, a + y, state)
+        )
+    d = report(store, day, day)
+    assert d["measured_from"] == a + 100
+    assert d["summary"]["unknown"] == b - a - 300
+    assert d["summary"]["suspended"] == 100
+    assert next(gaps(d))["state"] == "idle"
+    assert d["previous"]["unknown"] == 0
+
+
+def test_rule_can_update_past_records(store):
+    from daytrace.preferences import rule
+
+    for i, app in enumerate(["a", "a", "b"]):
+        store.db.execute("INSERT OR IGNORE INTO apps(app) VALUES(?)", (app,))
+        store.db.execute(
+            "INSERT INTO activity(start,end,app,category) VALUES(?,?,?,'Uncategorized')",
+            (i, i + 1, app),
+        )
+    assign(store, 1, "Research", None)
+
+    def categories():
+        return [r[0] for r in store.db.execute("SELECT category FROM activity ORDER BY start")]
+
+    rule(store, "a", "Development", None, False)
+    assert categories() == ["Research", "Uncategorized", "Uncategorized"]
+    rule(store, "a", "Development", None, False, True)
+    assert categories() == ["Research", "Development", "Uncategorized"]

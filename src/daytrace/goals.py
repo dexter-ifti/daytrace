@@ -38,7 +38,7 @@ def progress(s, day, claim=False):
     totals: dict = {}
     if any(r["kind"] == "project" for r in result):
         for row in activity(s, midnight(monday), end):
-            if row["app"]:
+            if row["state"] == "active":
                 project = row["project"]
                 totals[project] = totals.get(project, 0) + row["end"] - row["start"]
     for r in result:

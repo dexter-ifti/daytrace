@@ -25,6 +25,21 @@ def test_manage(name, tmp_path, monkeypatch, service):
         manage(name, True)
 
 
+def test_outdated_hooks_are_replaced(tmp_path, monkeypatch, service):
+    from daytrace.integrations import groups
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    service()
+    path = config("claude")
+    path.parent.mkdir()
+    path.write_text(json.dumps({"hooks": {k: [v] for k, v in groups("claude", True).items()}}))
+    assert doctor()["claude"]["configuration"] == "outdated"
+    manage("claude", True)
+    assert json.loads(path.read_text())["hooks"] == {k: [v] for k, v in groups("claude").items()}
+    manage("claude", False)
+    assert not json.loads(path.read_text())["hooks"]
+
+
 def test_phases():
     events = [
         dict(at=i * 10, state=k)

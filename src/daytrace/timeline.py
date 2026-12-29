@@ -18,7 +18,7 @@ def lanes(sessions):
 
 
 def gaps(data):
-    cursor = data["start"]
+    cursor = data.get("measured_from", data["start"])
     for r in data["human"]:
         if cursor < r["start"]:
             yield dict(

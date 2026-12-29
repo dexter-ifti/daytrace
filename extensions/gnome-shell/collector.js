@@ -1,15 +1,18 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-export function snapshot(cfg, locked, monitor, window, getApp) {
+// inhibited: an application, such as a call or video player, is keeping the session awake.
+export function snapshot(cfg, locked, monitor, window, getApp, inhibited = false) {
     if (locked) return {state: 'locked'};
     if (!cfg.enabled) return {state: 'none'};
-    if (monitor.get_idletime() >= cfg.timeout * 1000) return {state: 'idle'};
+    const idle = monitor.get_idletime();
+    const away = idle >= cfg.timeout * 1000;
+    if (away && !inhibited) return {state: 'idle', idle};
     const app = window && getApp(window)?.get_id();
     if (cfg.excluded.includes(app)) return {state: 'excluded'};
-    if (!app || app.length > 256) return {state: 'none'};
+    if (!app || app.length > 256) return away ? {state: 'idle', idle} : {state: 'none'};
     const title = cfg.titles ? window.get_title()?.replace(/[\p{C}\p{Z}]/gu, ' ').trim().slice(0, 512) : null;
-    return {state: 'active', app, title: title || null};
+    return {state: away ? 'passive' : 'active', app, title: title || null, ...(away && {idle})};
 }
 
 // One request per connection. All I/O runs through the Shell main loop.

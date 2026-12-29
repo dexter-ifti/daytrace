@@ -6,14 +6,14 @@ import signal
 import stat
 from datetime import date
 
-from .agents import handle
+from .agents import handle, poll
 from .analytics import bounds, report
 from .core import Error, Paths, log, private, private_file, unique
 from .ipc import LIMIT, MAX_REPLY, peer
 from .preferences import category, configure, rule
 from .privacy import delete, history
 from .projects import assign, assign_agent, project
-from .storage import Store, mono, now, require
+from .storage import Store, mono, now, require, slept
 from .transfer import portable, receive
 
 
@@ -52,7 +52,7 @@ class Service:
                 enabled=s.settings()["enabled"],
                 desktop=s.settings()["desktop"],
                 active=s.scalar(
-                    "SELECT coalesce(sum(min(end,?)-max(start,?)),0) FROM activity WHERE start<? AND end>? AND app IS NOT NULL",
+                    "SELECT coalesce(sum(min(end,?)-max(start,?)),0) FROM activity WHERE start<? AND end>? AND state='active'",
                     b,
                     a,
                     b,
@@ -123,15 +123,18 @@ class Service:
             return result
         if op == "observe":
             reset = d.pop("reset", False)
+            idle = d.pop("idle", 0)
             require(type(reset) is bool)
             require(set(d) == {"state", "app", "title", "tick"})
             tick = d["tick"]
             require(
                 type(tick) is int and 0 <= mono() - tick <= 5000 and isinstance(d["state"], str)
             )
+            if tick > s.tick:
+                s.wake(now(), tick, slept())
             if reset and tick > s.tick:
                 s.disconnect()
-            s.observe(d["state"], d["app"], d["title"], now(), tick)
+            s.observe(d["state"], d["app"], d["title"], now(), tick, idle)
             self.seen = mono()
             cfg = s.settings()
             return {
@@ -195,6 +198,7 @@ class Service:
             except Exception as exc:
                 log("backup_failed", exc)
         with self.s.transaction():
+            poll(self.s, now())
             self.s.db.execute(
                 "UPDATE sessions SET status='interrupted' WHERE status='running' AND end<?",
                 (now() - 30000,),
@@ -239,7 +243,7 @@ async def serve():
             while not stop.is_set():
                 api.maintain()
                 try:
-                    await asyncio.wait_for(stop.wait(), 30)
+                    await asyncio.wait_for(stop.wait(), 10 if s.attached else 30)
                 except TimeoutError:
                     continue
             server.close()

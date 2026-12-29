@@ -21,6 +21,10 @@ def duration(ms):
     return ("−" if ms < 0 else "") + (f"{h}h {m:02}m" if h else f"{m}m" if m else f"{seconds}s")
 
 
+def state_name(state):
+    return {"passive": "Kept awake", "unknown": "No data"}.get(state, state.capitalize())
+
+
 def clock(t):
     return datetime.fromtimestamp(t / 1000).strftime("%H:%M")
 
@@ -109,6 +113,8 @@ def timeline(data, open_event):
         paused="#d1903b",
         excluded="#aa5764",
         idle="#8498ad",
+        passive="#4f9d98",
+        suspended="#4b5563",
         agents="#9b6cd6",
     ).items():
         color = Gdk.RGBA()

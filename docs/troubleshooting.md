@@ -6,11 +6,11 @@ Run `daytrace doctor`, `systemctl --user status daytrace.service` and `journalct
 
 ## Missing observations
 
-Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.local`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock and exclusions have their own states. Suspend, lost contact and missing app IDs leave unknown time. Idle inhibitors and desktop mapping can affect results. There is no X11 polling fallback.
+Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.local`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock and exclusions have their own states. Confirmed sleep is shown as suspended. Power off, lost contact and missing app IDs leave time with no data. With an idle inhibitor, time without input is shown as kept awake. If GNOME locks the screen before the DayTrace idle threshold, time away is recorded as locked. Set a threshold shorter than the GNOME screen blank delay to see it as idle first. There is no X11 polling fallback.
 
 ## Agent shows unknown or interrupted
 
-Wrap the command from the start and check the service and agent permission first. Wait time requires explicit markers. Pausing, losing the wrapper or restarting the service can interrupt a measurement while the process continues. No process discovery or transcript replay occurs.
+Run `daytrace integrations doctor`. Outdated or absent hooks record nothing outside the wrapper, so run setup again. Check the service and agent permission, and that daytrace is on the PATH of the application that starts the agent. Wait time requires explicit markers. Pausing, losing the wrapper or restarting the service can interrupt a measurement while the process continues. Agents are followed only after one of their hooks reports in. There is no scan for processes and no transcript replay.
 
 ## Missing UI or export
 
