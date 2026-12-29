@@ -14,3 +14,5 @@ gh release edit "$TAG" --draft=false --prerelease --latest=false
 ```
 
 Inspect draft attachments before the edit. Download again anonymously after publication and compare checksums against the reviewed bundle. Verify README links and that GitHub marks the release as a prerelease.
+
+Publishing also starts the website release workflow. It commits the new download manifest to main and the site redeploys. Move Unreleased under the new version in CHANGELOG.md and update the setup guide filenames first. See the [website guide](../website/README.md).

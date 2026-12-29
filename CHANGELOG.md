@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0rc3
 
 - Start idle at the last input instead of counting the threshold as active.
 - Add a kept awake state for calls and videos, and a suspended state for confirmed sleep. Migrate to schema 6 without changing existing records.
@@ -30,4 +30,4 @@
 - Added interval analytics, title controls, exclusions, history export and deletion.
 - Added user installation, an RPM recipe, automated tests and resource benchmarks.
 
-Native Fedora and live provider verification are pending. See the [release report](docs/release-candidate.md).
+Native Fedora and live provider verification were pending at that release. See the [release report](docs/release-candidate.md).

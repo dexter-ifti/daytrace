@@ -16,7 +16,7 @@ Open the address printed by Astro. The five routes use trailing slashes. Edit th
 
 ## Build and verify
 
-Set SITE_URL to the origin that will actually serve the site. The default https://dexter-ifti.github.io is an unverified development placeholder. The origin controls canonicals, Open Graph, structured data, robots and sitemap. Use an HTTPS domain root without a path prefix. Rebuild whenever the domain changes.
+Set SITE_URL to the origin that will actually serve the site. The default is the production address, https://daytrace-gray.vercel.app. The origin controls canonicals, Open Graph, structured data, robots and sitemap. Use an HTTPS domain root without a path prefix. Rebuild whenever the domain changes.
 
 ```sh
 npm run check
@@ -51,16 +51,18 @@ Set the output directory to website/dist. The included public/_headers file mark
 
 ## Maintain releases
 
-The approved candidate is intentionally pinned. The prebuild script fetches its GitHub release metadata once and checks the expected tag, prerelease status, asset names, URLs and SHA256 digests against [the local manifest](src/release.json). Offline, rate-limited or changed responses leave the reviewed manifest in use with a warning. Review unexpected differences before publishing.
+The site always offers the newest published GitHub release. A stable release takes priority over a candidate. Tags must look like v0.2.0-rc.3 or v1.0.0.
 
-For a new candidate, update the tag and expected files in [the release script](scripts/release.mjs) and [links](src/links.ts). Keep the package order aligned with [download options](src/pages/download.astro). Then run
+[The release script](scripts/release.mjs) runs before each build. It finds that release, checks that it has exactly one RPM, DEB, source archive, extension ZIP and SHA256SUMS with a GitHub digest, and writes [the manifest](src/release.json). Version labels and download links come from the manifest. If GitHub is unreachable or the files are unexpected, the build keeps the checked-in manifest and warns.
+
+Publishing a release starts the [website release workflow](../.github/workflows/website-release.yml). It commits the new manifest to main and the host redeploys. Run the workflow by hand to retry. It has write access to repository contents for this commit only.
+
+Before publishing, move Unreleased in CHANGELOG.md under the new version. The changelog page fails to build without that section, which leaves the previous site online. Update the filenames in the setup guide, the compatibility matrix, and the testing statements on the home, download and changelog pages. To refresh by hand run
 
 ```sh
 node scripts/release.mjs --refresh
 git diff -- src/release.json
 ```
-
-Validate the digests and release notes, synchronize exact commands and version references, update compatibility and FAQ copy, and move published history into [the changelog](src/pages/changelog.astro). A stable release requires an explicit status change in the validator and copy. Check the GitHub targets listed by npm run qa and repeat the build and browser tests before committing.
 
 ## Maintain documentation
 
