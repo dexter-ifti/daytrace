@@ -6,9 +6,9 @@
 
 DayTrace is a privacy-first Linux activity tracker that helps developers understand desktop activity, project time and AI coding agent sessions.
 
-**Public testing candidate · v0.2.0-rc.3** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
+**Public testing candidate · v0.2.0-rc.4** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
 
-[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.3) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
+[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
 ![Overview with synthetic data](docs/screenshots/overview.png)
 
@@ -34,13 +34,21 @@ Download one package and SHA256SUMS from the release into an empty directory. Ru
 ### Fedora Workstation
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
 ```
 
-### Ubuntu
+### Ubuntu and Debian 13
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc3-1_all.deb
+sudo apt install ./daytrace_0.2.0rc4-1_all.deb
+```
+
+### RHEL 10 family, openSUSE and Arch
+
+```sh
+sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.4.rc4.suse.noarch.rpm
+sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst
 ```
 
 For a user-local archive, upgrades or removal see [installation](docs/install.md).
@@ -60,10 +68,9 @@ New profiles start paused. Existing consent survives updates. Records stay in an
 
 | Platform | Status for this candidate |
 |---|---|
-| Fedora 44 and Ubuntu 26.04 | Package-level verified in x86_64 containers, native GNOME pending |
-| Fedora 45 | Expected, unverified |
+| Fedora 44/45, Ubuntu 26.04, Debian 13, RHEL 10 family, openSUSE Tumbleweed and Leap 16, Arch | Package and extension verified in containers with a headless GNOME Shell, native desktop pending |
 | Ubuntu 24.04 arm64 | Package build and synthetic tests only, stock Shell 46 unsupported |
-| Ubuntu 22.04, X11 or Shell outside 49–51 | Unsupported for desktop tracking |
+| Ubuntu 22.04, X11 or Shell outside 48–51 | Unsupported for desktop tracking |
 
 No native desktop has completed acceptance. See the [compatibility matrix](docs/compatibility.md) and [verification record](docs/phase-3-progress.md).
 

@@ -13,3 +13,24 @@ Ubuntu 24.04 arm64, separate system libraries, Xvfb and session bus. Run `PYTHON
 | Native package upgrades from prior RPM | Pending, previous binaries lack verified build provenance |
 
 On each target test a fresh account and a separately backed-up old profile. Confirm no new history before consent. Restart with `systemctl --user restart daytrace.service`. Confirm paused state or prior consent as appropriate, extension reconnect, no fabricated interval across the outage and unchanged earlier dates. Check panel enable/disable, launcher icons, lock, idle, suspend, optional hooks and removal. Record exact distro, architecture and Shell version separately. See [desktop gates](fedora-acceptance.md).
+
+## RC4 distributions and real Shell sessions
+
+Run on 29 December 2026 from an uncommitted tree based on 5173bfb, in arm64 containers. `make packages` built each package, resolved dependencies with the native package manager, ran the smoke test, drove the installed extension in that distribution's GNOME Shell and removed the package.
+
+| Container | Package | Shell | Session test |
+|---|---|---|---|
+| Fedora 44 | fc44 RPM | 50.7 | Passed |
+| Fedora 45 | fc44 RPM | 51.2 | Passed |
+| Ubuntu 26.04 | DEB | 50.1 | Passed |
+| Debian 13 | DEB | 48.7 | Passed |
+| AlmaLinux 10 | el10 RPM | 49.5 | Passed |
+| openSUSE Tumbleweed | suse RPM | 51.2 | Passed |
+| openSUSE Leap 16.0 | suse RPM | 48.4 | Passed |
+| Arch Linux ARM | pkg.tar.zst | 51.2 | Passed |
+
+[The session test](../tests/shell/drive.py) checks that nothing is recorded before consent, then focus, switching, idle, kept awake, lock, sleep, service restart, 20 disable and enable cycles, pause, absent titles and a Shell log without extension errors. Windows, the monitor, logind, GDM and the session manager are synthetic. It does not cover hardware input, real suspend, the panel menu, a systemd login or an upgrade.
+
+Shell 51 crashes at startup with or without DayTrace when no font is installed, so the containers add one.
+
+The full Python suite was run separately on the unreleased RC3 packages with a virtual display. It passed 67 tests with Python 3.12 to 3.15, GTK 4.16 to 4.24 and Adwaita 1.6 to 1.10 on Fedora 45, AlmaLinux 10, Tumbleweed, Leap 16.0, Debian 13 and Arch Linux ARM. The browser prototype test was skipped because Node was absent. The official x86_64 Arch image and the workflow changes have not run yet.

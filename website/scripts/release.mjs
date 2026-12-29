@@ -4,11 +4,17 @@ const api = "https://api.github.com/repos/dexter-ifti/daytrace/releases";
 const files = "https://github.com/dexter-ifti/daytrace/releases/download/";
 // The order matches the download page.
 const required = [
-  /^daytrace-[\w.-]+\.noarch\.rpm$/,
+  /^daytrace-[\w.-]+\.fc\d+\.noarch\.rpm$/,
   /^daytrace_[\w.-]+_all\.deb$/,
   /^daytrace-[\d.]+(rc\d+)?\.tar\.gz$/,
   /^daytrace-[\w.]+\.shell-extension\.zip$/,
   /^SHA256SUMS$/,
+];
+// Appended after the required files when a release has them. RC3 and older do not.
+const optional = [
+  /^daytrace-[\w.-]+\.el\d+\.noarch\.rpm$/,
+  /^daytrace-[\w.-]+\.suse\.noarch\.rpm$/,
+  /^daytrace-[\w.-]+-any\.pkg\.tar\.zst$/,
 ];
 const path = "src/release.json";
 const fallback = await readFile(path, "utf8").catch(() => null);
@@ -25,7 +31,8 @@ try {
   const r = releases.find((r) => !r.prerelease) ?? releases[0];
   if (!r) throw Error("No published release");
   const tag = r.tag_name;
-  const assets = required.map((pattern) => {
+  const present = optional.filter((p) => r.assets.some((a) => p.test(a.name)));
+  const assets = [...required, ...present].map((pattern) => {
     const matches = r.assets.filter((a) => pattern.test(a.name));
     const [asset] = matches;
     if (

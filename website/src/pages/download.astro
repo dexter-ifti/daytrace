@@ -4,15 +4,25 @@ import Article from "../Article.astro";
 import { release, file, label as name } from "../links";
 import { compatibility, extension, part, markdown } from "../guide";
 import { assets, tag } from "../release.json";
+const asset = (ending: string) => assets.find((a) => a.name.endsWith(ending));
 const packages = [
-  ["fedora", "Fedora 44", "RPM", "Fedora"],
-  ["ubuntu", "Ubuntu 26.04", "DEB", "Ubuntu"],
-  ["local", "User-local installation", "source archive", "Local archive"],
-  ["extension", "GNOME Shell extension", "extension ZIP", ""],
-];
+  ["fedora", "Fedora 44 and 45", "RPM", "Fedora", assets[0]],
+  ["ubuntu", "Ubuntu 26.04 and Debian 13", "DEB", "Ubuntu", assets[1]],
+  ["el", "RHEL 10 family", "RPM", "RHEL 10 family", asset(".el10.noarch.rpm")],
+  ["opensuse", "openSUSE", "RPM", "openSUSE", asset(".suse.noarch.rpm")],
+  ["arch", "Arch Linux", "package", "Arch", asset("-any.pkg.tar.zst")],
+  [
+    "local",
+    "User-local installation",
+    "source archive",
+    "Local archive",
+    assets[2],
+  ],
+  ["extension", "GNOME Shell extension", "extension ZIP", "", assets[3]],
+].filter((p) => p[4]) as [string, string, string, string, (typeof assets)[0]][];
 const toc = [
   ["verify", "Verify downloads"],
-  ...packages,
+  ...packages.map(([id, label]) => [id, label]),
   ["compatibility", "Compatibility"],
   ["next", "Setup and removal"],
 ];
@@ -30,11 +40,11 @@ const toc = [
     <h2>Choose one installation method</h2>
     <p>
       Desktop packages and the local installer include the GNOME extension.
-      Enable it separately after installation. You need Shell 49–51.{" "}
+      Enable it separately after installation. You need Shell 48–51.{" "}
       <strong>Ubuntu 24.04’s stock Shell 46 is incompatible.</strong>
     </p>
     <div class="actions">
-      {packages.slice(0, 3).map(([id, label]) => (
+      {packages.slice(0, -1).map(([id, label]) => (
         <a class="btn secondary small" href={"#" + id}>
           {label}
         </a>
@@ -52,7 +62,7 @@ const toc = [
       <a href={file + "docs/USER_SETUP_GUIDE.md"}>Setup guide on GitHub</a>
     </div>
   </section>
-  {packages.map(([id, label, type, key], i) => (
+  {packages.map(([id, label, type, key, asset]) => (
     <section id={id}>
       <h2>{label}</h2>
       {id === "extension" && (
@@ -62,13 +72,13 @@ const toc = [
           <a href="/docs/#extension">Enable the bundled extension</a>.
         </p>
       )}
-      <a class="btn" href={assets[i].url}>
+      <a class="btn" href={asset.url}>
         <Download size={18} />
         Download {type}
       </a>
       <details>
-        <summary>{assets[i].name} · SHA256</summary>
-        <code>{assets[i].sha256}</code>
+        <summary>{asset.name} · SHA256</summary>
+        <code>{asset.sha256}</code>
       </details>
       <div set:html={markdown(key ? part(key) : extension)} />
       {id === "extension" && (

@@ -1,6 +1,6 @@
-# Install RC3
+# Install RC4
 
-Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.3) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (49–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
+Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (48–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
@@ -9,20 +9,26 @@ sha256sum --ignore-missing -c SHA256SUMS
 Fedora 44 target, unsigned local package
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
 ```
 
 Ubuntu 26.04 target
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc3-1_all.deb
+sudo apt install ./daytrace_0.2.0rc4-1_all.deb
 ```
+
+Debian 13 uses the same DEB. Other targets
+
+- RHEL 10, AlmaLinux, Rocky or CentOS Stream `sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm`
+- openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.4.rc4.suse.noarch.rpm`
+- Arch `sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst`
 
 For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
 
 ```sh
-tar xf daytrace-0.2.0rc3.tar.gz
-cd daytrace-0.2.0rc3
+tar xf daytrace-0.2.0rc4.tar.gz
+cd daytrace-0.2.0rc4
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -41,6 +47,17 @@ daytrace ui
 
 Alternatively open DayTrace in Activities. Check service running and database ok. A fresh profile stays paused. Existing consent persists. Review privacy before enabling the extension and resuming. If dependencies fail use the distribution packages above. For file conflicts use the matching installer to remove the old version. Never overwrite edited files.
 
+## Build packages
+
+With Docker or Podman, build every package from a Git checkout. Each one is installed, smoke tested, driven in a real headless GNOME Shell and removed in a disposable container. Results land in dist. Nothing is installed on the host.
+
+```sh
+make packages
+bash scripts/packages.sh arch
+```
+
+The second form builds selected targets from fedora, el, opensuse, deb and arch. The official Arch image is x86_64 only, so set ARCH_IMAGE elsewhere. The packages contain no compiled code and one build serves every architecture. On Arch itself `bash scripts/arch.sh` builds without a container.
+
 ## Maintenance
 
 Pause, remove any hooks you installed, exit DayTrace, disable the extension and stop the service.
@@ -56,7 +73,9 @@ Before upgrading privately copy the stopped data directory including sidecars. R
 For removal choose only your method. Run the local command from the matching source folder.
 
 - Fedora `sudo dnf remove daytrace`
-- Ubuntu `sudo apt remove daytrace`
+- Ubuntu or Debian `sudo apt remove daytrace`
+- openSUSE `sudo zypper remove daytrace`
+- Arch `sudo pacman -R daytrace`
 - Local `/usr/bin/python3 scripts/install.py --uninstall`
 
 Run `systemctl --user daemon-reload` and log in again. Removal retains history. For permanent deletion use Settings → Erase all before removal and delete private backups and exports separately. See [privacy](privacy.md).

@@ -76,8 +76,26 @@ jobs:
           name: ubuntu
           path: dist/*.deb
           if-no-files-found: error
+  distributions:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # fedora and deb repeat the checks on Fedora 45 and Debian 13. Their release files come from the jobs above.
+        target: [fedora, el, opensuse, deb, arch]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/packages.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: contains(fromJSON('["el", "opensuse", "arch"]'), matrix.target)
+        with:
+          name: ${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
   bundle:
-    needs: [test, fedora, ubuntu]
+    needs: [test, fedora, ubuntu, distributions]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -86,8 +104,8 @@ jobs:
           merge-multiple: true
       - working-directory: release
         run: |
-          test "$(find . -type f | wc -l)" -eq 7
-          sha256sum *.rpm *.deb *.whl *.tar.gz *.zip USER_SETUP_GUIDE.md > SHA256SUMS
+          test "$(find . -type f | wc -l)" -eq 10
+          sha256sum *.rpm *.deb *.pkg.tar.zst *.whl *.tar.gz *.zip USER_SETUP_GUIDE.md > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

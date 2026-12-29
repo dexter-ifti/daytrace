@@ -61,7 +61,7 @@ def doctor():
     )
     version = match[1] if match else "unknown"
     session = allowed(os.getenv("XDG_SESSION_TYPE"), "wayland", "x11", "tty")
-    target = version.split(".")[0] in ("49", "50", "51") and session == "wayland"
+    target = version.split(".")[0] in ("48", "49", "50", "51") and session == "wayland"
     desktop = os.getenv("XDG_CURRENT_DESKTOP", "").upper().split(":")
     uuid = "daytrace@daytrace.local"
     info = probe("gnome-extensions", "info", uuid)
@@ -95,7 +95,17 @@ def doctor():
     return {
         "daytrace": __version__,
         "os": allowed(
-            distro.get("ID"), "ubuntu", "fedora", "debian", "arch", "opensuse-tumbleweed"
+            distro.get("ID"),
+            "ubuntu",
+            "fedora",
+            "debian",
+            "arch",
+            "opensuse-tumbleweed",
+            "opensuse-leap",
+            "rhel",
+            "centos",
+            "almalinux",
+            "rocky",
         ),
         "os_version": release if re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,2})?", release) else "unknown",
         "desktop": next((d for d in ("GNOME", "KDE", "XFCE") if d in desktop), "unknown"),
@@ -127,7 +137,7 @@ def doctor():
             msg
             for ok, msg in [
                 (ui, "Install GTK4, Libadwaita 1.4+ and PyGObject with Cairo for desktop views."),
-                (target, "Desktop collection requires GNOME Shell 49–51 on Wayland."),
+                (target, "Desktop collection requires GNOME Shell 48–51 on Wayland."),
                 (live, "Run systemctl --user daemon-reload then daytrace service start."),
                 (
                     database != "failed",
