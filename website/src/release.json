@@ -1,32 +1,47 @@
 {
-  "tag": "v0.2.0-rc.3",
+  "tag": "v0.2.0-rc.4",
   "prerelease": true,
   "date": "2026-12-29",
   "assets": [
     {
-      "name": "daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm",
-      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.3/daytrace-0.2.0-0.3.rc3.fc44.noarch.rpm",
-      "sha256": "5a3a94a75ea6a0362be2b70f18daafae4c54aac78aff51f4b98afbdc1e2b9650"
+      "name": "daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm",
+      "sha256": "2f820a5fde35ceb27e0e797ff9964b0f4fe79068b0629330724b8cf9bbd57113"
     },
     {
-      "name": "daytrace_0.2.0rc3-1_all.deb",
-      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.3/daytrace_0.2.0rc3-1_all.deb",
-      "sha256": "9ce97b779d2a7cfa0f52acdc2736be0aa7f1195b2623eaaab4aa6bfa8ec4b698"
+      "name": "daytrace_0.2.0rc4-1_all.deb",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace_0.2.0rc4-1_all.deb",
+      "sha256": "f4c797e0275110de6372331421351e15a0c9d583f9a949a7895c5fbb80575454"
     },
     {
-      "name": "daytrace-0.2.0rc3.tar.gz",
-      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.3/daytrace-0.2.0rc3.tar.gz",
-      "sha256": "d2f4073770d14b16d95ea5c900f6488e02fdaa40e0c215352341d1bdd138fa73"
+      "name": "daytrace-0.2.0rc4.tar.gz",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0rc4.tar.gz",
+      "sha256": "a57ed17c852839712066731ec6e7c6e12035e118e6ef23ea71ad03a60f14caf5"
     },
     {
-      "name": "daytrace-0.2.0rc3.shell-extension.zip",
-      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.3/daytrace-0.2.0rc3.shell-extension.zip",
-      "sha256": "dee9ea3c865cac5b1a43c653698ad6712cb99db05c7e81afb4a5c038d9d94156"
+      "name": "daytrace-0.2.0rc4.shell-extension.zip",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0rc4.shell-extension.zip",
+      "sha256": "69fca5ce34836ec32c15583c7bf5e7b1f5f28b09a102f02b9b4c8e0c892af208"
     },
     {
       "name": "SHA256SUMS",
-      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.3/SHA256SUMS",
-      "sha256": "92be77e4c8563f603355fd900544cef801c4d56c2cfb5319aedfd223b05ca5cf"
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/SHA256SUMS",
+      "sha256": "b7aab12d2409803712fb8f611f30bc9684bd7376db196c38d005e6b2c6d74ff8"
+    },
+    {
+      "name": "daytrace-0.2.0-0.4.rc4.el10.noarch.rpm",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0-0.4.rc4.el10.noarch.rpm",
+      "sha256": "14f21c6b043d2f478cbeb15003b3acf0a13f4bbc40b9554188aeb6d2bf7cd432"
+    },
+    {
+      "name": "daytrace-0.2.0-0.4.rc4.suse.noarch.rpm",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0-0.4.rc4.suse.noarch.rpm",
+      "sha256": "71433465bca6d96c0b6e1e5bd09fb3670bf1b3ec7a8c8bb7cf6eadc984149ed9"
+    },
+    {
+      "name": "daytrace-0.2.0rc4-1-any.pkg.tar.zst",
+      "url": "https://github.com/dexter-ifti/daytrace/releases/download/v0.2.0-rc.4/daytrace-0.2.0rc4-1-any.pkg.tar.zst",
+      "sha256": "dfe96f6b2f8f36bd23c3448931c2d79b5eb0ced37a5d847fee9e40762be64ad2"
     }
   ]
 }
