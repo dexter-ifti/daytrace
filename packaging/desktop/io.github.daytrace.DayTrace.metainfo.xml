@@ -6,7 +6,8 @@
   <summary>Explore foreground activity and coding sessions</summary>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
-  <url type="homepage">https://github.com/dexter-ifti/daytrace</url>
+  <url type="homepage">https://daytrace.xyz</url>
+  <url type="vcs-browser">https://github.com/dexter-ifti/daytrace</url>
   <description>
     <p>Inspect measured foreground activity, idle periods and coding agent processes on your own machine. Collection starts paused.</p>
     <p>Explore a timeline, compare local dates and group applications by project. Desktop observations require the optional GNOME Shell extension.</p>

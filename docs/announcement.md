@@ -4,4 +4,4 @@ DayTrace 0.2.0 RC4 is available for testing on GNOME Wayland. It shows foregroun
 
 We’re looking for testers on Fedora, Ubuntu 26.04, Debian 13, RHEL 10 and its rebuilds, openSUSE and Arch. Packages and the extension pass in containers and RC2 has been used on real hardware. We need more real desktop reports on idle, video calls, suspend and agent hooks. This is a prerelease. Please use a test account or back up existing data first.
 
-[Download RC4](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Get started](https://github.com/dexter-ifti/daytrace/blob/main/QUICKSTART.md) · [Report a success or failure](https://github.com/dexter-ifti/daytrace/blob/main/docs/BETA_TESTING.md)
+[Website](https://daytrace.xyz) · [Download RC4](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Get started](https://github.com/dexter-ifti/daytrace/blob/main/QUICKSTART.md) · [Report a success or failure](https://github.com/dexter-ifti/daytrace/blob/main/docs/BETA_TESTING.md)
