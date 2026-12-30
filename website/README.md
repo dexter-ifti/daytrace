@@ -16,7 +16,7 @@ Open the address printed by Astro. The five routes use trailing slashes. Edit th
 
 ## Build and verify
 
-Set SITE_URL to the origin that will actually serve the site. The default is the production address, https://daytrace-gray.vercel.app. The origin controls canonicals, Open Graph, structured data, robots and sitemap. Use an HTTPS domain root without a path prefix. Rebuild whenever the domain changes.
+Set SITE_URL to the origin that will actually serve the site. The default is the production address, https://daytrace.xyz. The origin controls canonicals, Open Graph, structured data, robots and sitemap. Use an HTTPS domain root without a path prefix. Rebuild whenever the domain changes.
 
 ```sh
 npm run check

@@ -7,7 +7,7 @@ Version: 0.2.0
 Release: 0.4.rc4%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
-URL: https://github.com/dexter-ifti/daytrace
+URL: https://daytrace.xyz
 Source0: daytrace-%{version}.tar.gz
 BuildArch: noarch
 BuildRequires: python3 >= 3.12

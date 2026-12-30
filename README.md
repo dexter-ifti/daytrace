@@ -8,7 +8,7 @@ DayTrace is a privacy-first Linux activity tracker that helps developers underst
 
 **Public testing candidate · v0.2.0-rc.4** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
 
-[Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
+[Website](https://daytrace.xyz) · [Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
 ![Overview with synthetic data](docs/screenshots/overview.png)
 

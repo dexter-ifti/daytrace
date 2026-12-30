@@ -5,7 +5,7 @@ pkgver=0.2.0rc4
 pkgrel=1
 pkgdesc='Local desktop activity and agent session tracker'
 arch=(any)
-url='https://github.com/dexter-ifti/daytrace'
+url='https://daytrace.xyz'
 license=(MIT)
 depends=('python>=3.12' python-gobject python-cairo gtk4 'libadwaita>=1.4' systemd tzdata)
 optdepends=('gnome-shell: desktop tracking, Shell 48-51 on Wayland'
