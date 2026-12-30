@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -45,3 +47,33 @@ def test_default_data_directory(tmp_path):
     folder = tmp_path / ".local/share/daytrace"
     private(folder)
     assert not (folder / "history.sqlite").exists()
+
+
+def test_upgrade_replaces_old_extension_uuid(tmp_path):
+    env = dict(os.environ, HOME=str(tmp_path))
+    cmd = [sys.executable, "scripts/install.py"]
+    subprocess.run(cmd, check=True, env=env)
+    prefix = tmp_path / ".local"
+    extensions = prefix / "share/gnome-shell/extensions"
+    new, old = extensions / "daytrace@daytrace.xyz", extensions / "daytrace@daytrace.local"
+    # Recreate the layout installed through 0.2.0rc4.
+    new.rename(old)
+    manifest = prefix / "share/daytrace/installed.json"
+    names = json.loads(manifest.read_bytes())
+    names = {k.replace("daytrace@daytrace.xyz", old.name): v for k, v in names.items()}
+    manifest.write_text(json.dumps(names))
+    for args in ([], ["--uninstall"], ["--upgrade", "--headless"]):
+        assert subprocess.run([*cmd, *args], env=env).returncode
+        assert len(list(old.iterdir())) == 3
+    script = old / "extension.js"
+    original = script.read_bytes()
+    script.write_bytes(b"edited")
+    assert subprocess.run([*cmd, "--upgrade"], env=env).returncode
+    assert script.read_bytes() == b"edited" and not new.exists()
+    script.write_bytes(original)
+    subprocess.run([*cmd, "--upgrade"], check=True, env=env)
+    assert not old.exists() and len(list(new.iterdir())) == 3
+    for name, digest in json.loads(manifest.read_bytes()).items():
+        assert hashlib.sha256((prefix / name).read_bytes()).hexdigest() == digest
+    subprocess.run([*cmd, "--uninstall"], check=True, env=env)
+    assert not extensions.exists()

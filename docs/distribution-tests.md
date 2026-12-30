@@ -34,3 +34,20 @@ Run on 29 December 2026 from an uncommitted tree based on 5173bfb, in arm64 cont
 Shell 51 crashes at startup with or without DayTrace when no font is installed, so the containers add one.
 
 The full Python suite was run separately on the unreleased RC3 packages with a virtual display. It passed 67 tests with Python 3.12 to 3.15, GTK 4.16 to 4.24 and Adwaita 1.6 to 1.10 on Fedora 45, AlmaLinux 10, Tumbleweed, Leap 16.0, Debian 13 and Arch Linux ARM. The browser prototype test was skipped because Node was absent. The official x86_64 Arch image and the workflow changes have not run yet.
+
+## RC5 extension UUID change
+
+Run on 30 December 2026 from an uncommitted tree based on 7681823, in arm64 containers, with the same package and session tests as RC4 and the new UUID daytrace@daytrace.xyz.
+
+| Container | Package | Shell | Session test |
+|---|---|---|---|
+| Fedora 44 | fc44 RPM | 50.7 | Passed |
+| Fedora 45 | fc44 RPM | 51.2 | Passed |
+| AlmaLinux 10 | el10 RPM | 49.5 | Passed |
+| openSUSE Tumbleweed | suse RPM | 51.2 | Passed |
+| openSUSE Leap 16.0 | suse RPM | 48.4 | Passed |
+| Ubuntu 26.04 | DEB | 50.1 | Passed |
+| Debian 13 | DEB | 48.7 | Passed |
+| Arch Linux ARM | pkg.tar.zst | 51.2 | Passed |
+
+`make check` passed 69 tests on Ubuntu 24.04 with a virtual display. The upgrade script moved local installs of 0.1 RC1, bffa3e0 and the RC4 tag to RC5 with history and paused consent intact. Upgrading an installed RC4 package with a package manager, and enabling the new UUID on a real desktop, are pending.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0rc5
+
+- Change the GNOME extension UUID from daytrace@daytrace.local to daytrace@daytrace.xyz. Enable the extension again after upgrading.
+- Remove unmodified extension files under the old UUID during a local upgrade.
+- Add the project link, the app requirement and the lock screen explanation required by extensions.gnome.org.
+
 ## 0.2.0rc4
 
 - Record desktop activity on GNOME Shell 48, the version in Debian 13 and openSUSE Leap 16.

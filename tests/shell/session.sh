@@ -15,7 +15,7 @@ cat >"$home/start" <<START
 export HOME=$home XDG_RUNTIME_DIR=$home/run XDG_DATA_HOME=$home/data XDG_CONFIG_HOME=$home/config
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_ID=c1 GSETTINGS_BACKEND=keyfile
 cd "$home"
-gsettings set org.gnome.shell enabled-extensions "['daytrace@daytrace.local']"
+gsettings set org.gnome.shell enabled-extensions "['daytrace@daytrace.xyz']"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version 99
 DBUS_SYSTEM_BUS_ADDRESS=\$(dbus-daemon --session --fork --print-address)
 export DBUS_SYSTEM_BUS_ADDRESS

@@ -63,7 +63,7 @@ def doctor():
     session = allowed(os.getenv("XDG_SESSION_TYPE"), "wayland", "x11", "tty")
     target = version.split(".")[0] in ("48", "49", "50", "51") and session == "wayland"
     desktop = os.getenv("XDG_CURRENT_DESKTOP", "").upper().split(":")
-    uuid = "daytrace@daytrace.local"
+    uuid = "daytrace@daytrace.xyz"
     info = probe("gnome-extensions", "info", uuid)
     installed = bool(info) or any(
         (root / "gnome-shell/extensions" / uuid / "metadata.json").is_file()

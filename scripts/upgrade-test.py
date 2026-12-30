@@ -74,6 +74,6 @@ def exercise(root, commit):
     print(commit, "passed")
 
 
-for ref in ("v0.1.0-rc.1", "bffa3e0"):
+for ref in ("v0.1.0-rc.1", "bffa3e0", "v0.2.0-rc.4"):
     with tempfile.TemporaryDirectory() as tmp:
         exercise(Path(tmp), ref)
