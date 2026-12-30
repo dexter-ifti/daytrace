@@ -140,6 +140,8 @@ export default class DayTrace extends Extension {
         this._window = null;
     }
 
+    // unlock-dialog keeps this extension running on the lock screen so locked time is recorded as
+    // locked instead of missing. The panel button is hidden and no application or title is read there.
     disable() {
         this._cancel.cancel();
         this._checking = false;

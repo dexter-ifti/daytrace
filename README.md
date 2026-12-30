@@ -6,9 +6,9 @@
 
 DayTrace is a privacy-first Linux activity tracker that helps developers understand desktop activity, project time and AI coding agent sessions.
 
-**Public testing candidate · v0.2.0-rc.4** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
+**Public testing candidate · v0.2.0-rc.5** — Tested on real GNOME Wayland hardware since RC2. The new idle, call and suspend states and agent hooks still need reports from more machines. Back up existing data before upgrading. This build is unsuitable for production monitoring.
 
-[Website](https://daytrace.xyz) · [Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
+[Website](https://daytrace.xyz) · [Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
 ![Overview with synthetic data](docs/screenshots/overview.png)
 
@@ -34,21 +34,21 @@ Download one package and SHA256SUMS from the release into an empty directory. Ru
 ### Fedora Workstation
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
 ```
 
 ### Ubuntu and Debian 13
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc4-1_all.deb
+sudo apt install ./daytrace_0.2.0rc5-1_all.deb
 ```
 
 ### RHEL 10 family, openSUSE and Arch
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.4.rc4.suse.noarch.rpm
-sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
+sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst
 ```
 
 For a user-local archive, upgrades or removal see [installation](docs/install.md).

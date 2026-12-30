@@ -5,7 +5,7 @@ export HOME=$(mktemp -d)
 export XDG_RUNTIME_DIR="$HOME/run" XDG_DATA_HOME="$HOME/data" XDG_CONFIG_HOME="$HOME/config"
 mkdir -m700 "$XDG_RUNTIME_DIR"
 test -f /usr/lib/systemd/user/daytrace.service
-test -f /usr/share/gnome-shell/extensions/daytrace@daytrace.local/metadata.json
+test -f /usr/share/gnome-shell/extensions/daytrace@daytrace.xyz/metadata.json
 test -f /usr/share/icons/hicolor/scalable/apps/io.github.daytrace.DayTrace.svg
 desktop-file-validate /usr/share/applications/io.github.daytrace.DayTrace.desktop
 test ! -e "$XDG_DATA_HOME/daytrace/history.sqlite"

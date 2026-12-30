@@ -1,7 +1,8 @@
 {
-  "uuid": "daytrace@daytrace.local",
+  "uuid": "daytrace@daytrace.xyz",
   "name": "DayTrace",
-  "description": "Report foreground applications and idle state to the private DayTrace service. Window titles require explicit permission.",
+  "description": "Report foreground applications and idle state to the private DayTrace service on this computer. Requires the DayTrace app from https://daytrace.xyz. Window titles require explicit permission.",
+  "url": "https://github.com/dexter-ifti/daytrace",
   "shell-version": ["48", "49", "50", "51"],
   "session-modes": ["user", "unlock-dialog"]
 }

@@ -1,6 +1,6 @@
-# Install RC4
+# Install RC5
 
-Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (48–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
+Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (48–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
@@ -9,26 +9,26 @@ sha256sum --ignore-missing -c SHA256SUMS
 Fedora 44 target, unsigned local package
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
 ```
 
 Ubuntu 26.04 target
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc4-1_all.deb
+sudo apt install ./daytrace_0.2.0rc5-1_all.deb
 ```
 
 Debian 13 uses the same DEB. Other targets
 
-- RHEL 10, AlmaLinux, Rocky or CentOS Stream `sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm`
-- openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.4.rc4.suse.noarch.rpm`
-- Arch `sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst`
+- RHEL 10, AlmaLinux, Rocky or CentOS Stream `sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm`
+- openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm`
+- Arch `sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst`
 
 For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
 
 ```sh
-tar xf daytrace-0.2.0rc4.tar.gz
-cd daytrace-0.2.0rc4
+tar xf daytrace-0.2.0rc5.tar.gz
+cd daytrace-0.2.0rc5
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -64,11 +64,11 @@ Pause, remove any hooks you installed, exit DayTrace, disable the extension and 
 
 ```sh
 daytrace pause
-gnome-extensions disable daytrace@daytrace.local
+gnome-extensions disable daytrace@daytrace.xyz
 systemctl --user disable --now daytrace.service
 ```
 
-Before upgrading privately copy the stopped data directory including sidecars. Repeat the package install with the newer file. For local manifest installs use `/usr/bin/python3 scripts/install.py --upgrade` from the new tree in the same mode. Remove pre-manifest 0.1 with its original installer first. Never open migrated data with an older version.
+Before upgrading privately copy the stopped data directory including sidecars. Repeat the package install with the newer file. For local manifest installs use `/usr/bin/python3 scripts/install.py --upgrade` from the new tree in the same mode. Remove pre-manifest 0.1 with its original installer first. Never open migrated data with an older version. RC5 changed the extension UUID. Coming from RC4 or older, log in again and run `gnome-extensions enable daytrace@daytrace.xyz`. If you installed the extension ZIP separately, first remove it with `gnome-extensions uninstall daytrace@daytrace.local`.
 
 For removal choose only your method. Run the local command from the matching source folder.
 

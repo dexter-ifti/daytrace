@@ -4,7 +4,7 @@
 %endif
 Name: daytrace
 Version: 0.2.0
-Release: 0.4.rc4%{?dist}
+Release: 0.5.rc5%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
 URL: https://daytrace.xyz
@@ -46,7 +46,7 @@ Tracking is initially disabled.
 %{_bindir}/daytrace-daemon
 %{_prefix}/lib/systemd/user/daytrace.service
 %{_datadir}/daytrace
-%{_datadir}/gnome-shell/extensions/daytrace@daytrace.local
+%{_datadir}/gnome-shell/extensions/daytrace@daytrace.xyz
 %{_datadir}/applications/io.github.daytrace.DayTrace.desktop
 %{_datadir}/icons/hicolor/scalable/apps/io.github.daytrace.DayTrace.svg
 %{_datadir}/icons/hicolor/symbolic/apps/io.github.daytrace.DayTrace-symbolic.svg

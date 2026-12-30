@@ -10,7 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ID = "io.github.daytrace.DayTrace"
-UUID = "daytrace@daytrace.local"
+UUID = "daytrace@daytrace.xyz"
+OLD_UUID = "daytrace@daytrace.local"  # through 0.2.0rc4
+EXTENSION = ("metadata.json", "extension.js", "collector.js")
 
 
 def files(system=False, headless=False):
@@ -32,7 +34,7 @@ runpy.run_module('{module}',run_name='__main__')
     yield "share/daytrace/LICENSE", (ROOT / "LICENSE").read_bytes(), 0o644
     if headless:
         return
-    for f in ("metadata.json", "extension.js", "collector.js"):
+    for f in EXTENSION:
         yield (
             f"share/gnome-shell/extensions/{UUID}/{f}",
             (ROOT / "extensions/gnome-shell" / f).read_bytes(),
@@ -97,6 +99,7 @@ def main():
     entries = list(files(bool(args.system_root), args.headless))
     manifest = prefix / "share/daytrace/installed.json"
     previous = {}
+    stale = set()
     if not args.system_root:
         if manifest.is_symlink() or any(p.is_symlink() for p in manifest.parents):
             raise SystemExit("Refusing linked installation path")
@@ -105,7 +108,10 @@ def main():
             if not manifest.is_file() or manifest.stat().st_size > 65536:
                 raise SystemExit("Invalid installation manifest")
             previous = json.loads(manifest.read_bytes())
-            if not isinstance(previous, dict) or not set(previous) <= set(expected):
+            if args.upgrade and not args.headless and isinstance(previous, dict):
+                stale = {f"share/gnome-shell/extensions/{OLD_UUID}/{f}" for f in EXTENSION}
+                stale &= set(previous)
+            if not isinstance(previous, dict) or not set(previous) - stale <= set(expected):
                 raise SystemExit("Use matching installer mode or remove with original checkout")
         if args.upgrade and not previous:
             raise SystemExit("No manifest. Remove RC1 using its original installer first.")
@@ -140,20 +146,35 @@ def main():
             )
         ):
             raise SystemExit(f"Refusing to replace a different file: {target}")
+    for name in stale:
+        target = prefix / name
+        if (
+            any(p.is_symlink() for p in target.parents)
+            or target.is_symlink()
+            or (target.exists() and not upgrade_ok(name, target))
+        ):
+            raise SystemExit(f"Refusing to remove a different file: {target}")
+
+    def remove(target):
+        target.unlink(missing_ok=True)
+        for parent in target.parents:
+            if parent == prefix or not parent.exists() or any(parent.iterdir()):
+                break
+            parent.rmdir()
+
     if not args.system_root and not args.uninstall:
         # The default database shares this directory with local program files.
         manifest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if manifest.parent.stat().st_uid != os.getuid():
             raise SystemExit("Expected an owned local DayTrace directory")
         manifest.parent.chmod(0o700)
+    # Before the manifest is replaced, so an interrupted upgrade can be repeated.
+    for name in stale:
+        remove(prefix / name)
     for name, body, mode in entries:
         target = prefix / name
         if args.uninstall:
-            target.unlink(missing_ok=True)
-            for parent in target.parents:
-                if parent == prefix or not parent.exists() or any(parent.iterdir()):
-                    break
-                parent.rmdir()
+            remove(target)
         elif args.upgrade and target.exists():
             with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as out:
                 os.fchmod(out.fileno(), mode)

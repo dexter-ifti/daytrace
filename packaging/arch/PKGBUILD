@@ -1,7 +1,7 @@
 # Maintainer: DayTrace contributors <116361491+dexter-ifti@users.noreply.github.com>
 # Packages the checkout it lives in. Build with scripts/arch.sh.
 pkgname=daytrace
-pkgver=0.2.0rc4
+pkgver=0.2.0rc5
 pkgrel=1
 pkgdesc='Local desktop activity and agent session tracker'
 arch=(any)

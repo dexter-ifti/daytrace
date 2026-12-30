@@ -13,7 +13,7 @@ from daytrace.core import Paths  # noqa: E402
 from daytrace.ipc import request  # noqa: E402
 
 HERE = Path(__file__).parent
-UUID = "daytrace@daytrace.local"
+UUID = "daytrace@daytrace.xyz"
 RUNTIME = Path(os.environ["XDG_RUNTIME_DIR"])
 LOG = Path(os.environ["HOME"], "shell.log")
 ENV = dict(os.environ, WAYLAND_DISPLAY="wayland-0", GDK_BACKEND="wayland", GSK_RENDERER="cairo")

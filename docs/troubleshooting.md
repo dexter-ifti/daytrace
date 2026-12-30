@@ -6,7 +6,7 @@ Run `daytrace doctor`, `systemctl --user status daytrace.service` and `journalct
 
 ## Missing observations
 
-Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.local`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock and exclusions have their own states. Confirmed sleep is shown as suspended. Power off, lost contact and missing app IDs leave time with no data. With an idle inhibitor, time without input is shown as kept awake. If GNOME locks the screen before the DayTrace idle threshold, time away is recorded as locked. Set a threshold shorter than the GNOME screen blank delay to see it as idle first. There is no X11 polling fallback.
+Check `gnome-shell --version`, `echo "$XDG_SESSION_TYPE"` and `gnome-extensions info daytrace@daytrace.xyz`. Log out and back in after installing. Check user extensions are allowed. Enable the extension, verify consent and the Desktop collection switch, then refresh after 15 seconds. Only the GNOME collector provides desktop data. Lock and exclusions have their own states. Confirmed sleep is shown as suspended. Power off, lost contact and missing app IDs leave time with no data. With an idle inhibitor, time without input is shown as kept awake. If GNOME locks the screen before the DayTrace idle threshold, time away is recorded as locked. Set a threshold shorter than the GNOME screen blank delay to see it as idle first. There is no X11 polling fallback.
 
 ## Agent shows unknown or interrupted
 

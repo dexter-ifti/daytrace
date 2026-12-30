@@ -13,14 +13,14 @@ Look for Shell 48, 49, 50 or 51, wayland and Python 3.12 or newer. Stock Ubuntu 
 
 ## Download and verify
 
-Open [RC4 assets](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.4). In a new folder save SHA256SUMS and one of the following files. Use the named archive for a local install. GitHub's automatic source links and the Python wheel are different files.
+Open [RC5 assets](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5). In a new folder save SHA256SUMS and one of the following files. Use the named archive for a local install. GitHub's automatic source links and the Python wheel are different files.
 
-- Fedora — daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
-- Ubuntu and Debian 13 — daytrace_0.2.0rc4-1_all.deb
-- RHEL 10 family — daytrace-0.2.0-0.4.rc4.el10.noarch.rpm
-- openSUSE — daytrace-0.2.0-0.4.rc4.suse.noarch.rpm
-- Arch — daytrace-0.2.0rc4-1-any.pkg.tar.zst
-- Local — daytrace-0.2.0rc4.tar.gz
+- Fedora — daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
+- Ubuntu and Debian 13 — daytrace_0.2.0rc5-1_all.deb
+- RHEL 10 family — daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
+- openSUSE — daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
+- Arch — daytrace-0.2.0rc5-1-any.pkg.tar.zst
+- Local — daytrace-0.2.0rc5.tar.gz
 
 Open a terminal in that folder. This checks downloaded files for corruption. Packages are unsigned and the checksum list comes from the same release.
 
@@ -33,13 +33,13 @@ Require OK for each file you chose. Stop if a filename is missing or fails. Down
 ### Fedora
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.4.rc4.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
 ```
 
 ### Ubuntu
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc4-1_all.deb
+sudo apt install ./daytrace_0.2.0rc5-1_all.deb
 ```
 
 Debian 13 uses the same package and command.
@@ -49,7 +49,7 @@ Debian 13 uses the same package and command.
 For RHEL 10, AlmaLinux, Rocky and CentOS Stream.
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
 ```
 
 ### openSUSE
@@ -57,13 +57,13 @@ sudo dnf install ./daytrace-0.2.0-0.4.rc4.el10.noarch.rpm
 For Tumbleweed and Leap 16. The flag is needed because packages are unsigned, so verify the checksum first.
 
 ```sh
-sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.4.rc4.suse.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
 ```
 
 ### Arch
 
 ```sh
-sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst
+sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst
 ```
 
 ### Local archive
@@ -71,8 +71,8 @@ sudo pacman -U ./daytrace-0.2.0rc4-1-any.pkg.tar.zst
 Install dependencies with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` on Fedora or `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0` on Ubuntu. Keep the extracted directory for removal.
 
 ```sh
-tar xf daytrace-0.2.0rc4.tar.gz
-cd daytrace-0.2.0rc4
+tar xf daytrace-0.2.0rc5.tar.gz
+cd daytrace-0.2.0rc5
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -90,7 +90,7 @@ daytrace --version
 daytrace doctor
 ```
 
-Check for 0.2.0rc4, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. To start it at future logins use `systemctl --user enable daytrace.service`. Fresh profiles start paused. Prior consent persists.
+Check for 0.2.0rc5, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. To start it at future logins use `systemctl --user enable daytrace.service`. Fresh profiles start paused. Prior consent persists.
 
 ## Configure before recording
 
@@ -101,8 +101,8 @@ In Settings review desktop and agent sources. Leave titles off to avoid storing 
 All three desktop methods install the extension. Only a separate service setup needs the optional ZIP. See [extension lifecycle](https://github.com/dexter-ifti/daytrace/blob/main/docs/extension.md). To allow Shell to contact DayTrace run
 
 ```sh
-gnome-extensions enable daytrace@daytrace.local
-gnome-extensions info daytrace@daytrace.local
+gnome-extensions enable daytrace@daytrace.xyz
+gnome-extensions info daytrace@daytrace.xyz
 ```
 
 When ready to store app identifiers, durations, idle intervals and opted-in session metadata, run `daytrace resume`. Switch between two non-excluded applications, leave each open for 15 seconds, then run `daytrace doctor`. Expect collector connected. Open Timeline and press Ctrl+R. A heartbeat can arrive while paused. Verify actual intervals. Run `daytrace pause` to stop recording.
@@ -148,7 +148,7 @@ Verify the source identity independently. Refresh the source export before anoth
 
 ## Updates
 
-Pause and exit the app. Disable the extension and stop the service as below. Privately copy the entire stopped data directory including SQLite sidecars before migration. With a local install the same directory can contain program files. Keep the backup outside the installation. Verify the new package and repeat the install command with its new filename. For a manifest-based local installation run `/usr/bin/python3 scripts/install.py --upgrade` inside the new extracted folder. For 0.1 remove using the old installer first. Preserve the same headless option if used. Repeat login and startup. Never downgrade a migrated database.
+Pause and exit the app. Disable the extension and stop the service as below. Privately copy the entire stopped data directory including SQLite sidecars before migration. With a local install the same directory can contain program files. Keep the backup outside the installation. Verify the new package and repeat the install command with its new filename. For a manifest-based local installation run `/usr/bin/python3 scripts/install.py --upgrade` inside the new extracted folder. For 0.1 remove using the old installer first. Preserve the same headless option if used. Repeat login and startup. Never downgrade a migrated database. RC5 changed the extension UUID. Coming from RC4 or older, log in again and run `gnome-extensions enable daytrace@daytrace.xyz`. If you installed the extension ZIP separately, first remove it with `gnome-extensions uninstall daytrace@daytrace.local`. To disable the older extension use its old UUID.
 
 ## Removal and data deletion
 
@@ -163,7 +163,7 @@ daytrace integrations remove codex
 Close the app. Skip the extension command on headless hosts.
 
 ```sh
-gnome-extensions disable daytrace@daytrace.local
+gnome-extensions disable daytrace@daytrace.xyz
 systemctl --user disable --now daytrace.service
 ```
 
@@ -173,7 +173,7 @@ Choose one removal command.
 - Ubuntu — `sudo apt remove daytrace`
 - Local — `/usr/bin/python3 scripts/install.py --uninstall` from the matching extracted folder
 
-Run `systemctl --user daemon-reload` and log in again. For a separately installed ZIP use `gnome-extensions uninstall daytrace@daytrace.local`. Removal keeps the unencrypted database in `$XDG_DATA_HOME/daytrace` (normally ~/.local/share/daytrace). Erase all leaves snapshots, exports and remote copies. Delete these separately using Files after confirming their location. Erasure cannot guarantee forensic removal.
+Run `systemctl --user daemon-reload` and log in again. For a separately installed ZIP use `gnome-extensions uninstall daytrace@daytrace.xyz`. Removal keeps the unencrypted database in `$XDG_DATA_HOME/daytrace` (normally ~/.local/share/daytrace). Erase all leaves snapshots, exports and remote copies. Delete these separately using Files after confirming their location. Erasure cannot guarantee forensic removal.
 
 ## If something fails
 
