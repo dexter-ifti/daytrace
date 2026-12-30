@@ -1,0 +1,45 @@
+---
+import { getImage } from "astro:assets";
+import video from "./walkthrough.mp4?url";
+import still from "./walkthrough.png";
+const poster = await getImage({ src: still, format: "webp", quality: 90 });
+---
+
+<section class="split" id="walkthrough">
+  <div>
+    <h2>See it in 74 seconds.</h2>
+    <p>
+      Follow one day through DayTrace. Start with the totals, zoom into a
+      morning when Claude Code and Codex ran together, then see where the time
+      went by project and by hour.
+    </p>
+    <p>
+      It ends in Settings, where you choose what is recorded and pause or erase
+      it. Everything shown is synthetic demo data. The video has on-screen text
+      and music, with no narration.
+    </p>
+  </div>
+  <video
+    controls
+    playsinline
+    preload="none"
+    width="720"
+    height="720"
+    poster={poster.src}
+    aria-label="DayTrace walkthrough, 74 seconds, music only"
+  >
+    <source src={video} type="video/mp4" />
+    <a href={video}>Watch the DayTrace walkthrough</a>
+  </video>
+</section>
+<style>
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 15px;
+  }
+</style>

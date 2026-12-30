@@ -68,6 +68,8 @@ git diff -- src/release.json
 
 Edit the authoritative repository setup guide, extension guide, compatibility matrix and changelog first. [The guide adapter](src/guide.ts) extracts named sections, sanitizes rendered Markdown and separates commands for different providers. Add entries to its sections array for new anchors and navigation. Update selectors if upstream headings or the desktop configuration paragraph change. Preserve the distinction between enabling the extension and consenting to recording. Review each copied command and remove any remote image references. The product tour uses both screenshot themes from docs/screenshots. Replace only with real GTK captures using synthetic data.
 
+The home page plays src/walkthrough.mp4 and shows src/walkthrough.png until the visitor presses play. Use H.264 with AAC audio, keep it to a few megabytes, move the index to the front with ffmpeg's `-movflags +faststart` and strip metadata. If the length changes, update the wording in [Walkthrough](src/Walkthrough.astro).
+
 Vite may warn about /traces.svg while resolving CSS. Astro writes that SVG later during static route generation. Confirm dist/traces.svg is present in the finished output.
 
 ## Impeccable design checks
