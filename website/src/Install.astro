@@ -1,0 +1,41 @@
+---
+import { getImage } from "astro:assets";
+import video from "./install.mp4?url";
+import captions from "./install.vtt?url&no-inline";
+import still from "./install.png";
+const poster = await getImage({ src: still, format: "webp", quality: 90 });
+---
+
+<section id="watch">
+  <h2>Watch the installation</h2>
+  <p>
+    The whole process in 61 seconds, from checking your desktop to turning on
+    recording. The video is narrated, with optional English captions. The app
+    screens show synthetic demo data.
+  </p>
+  <video
+    controls
+    playsinline
+    preload="none"
+    width="1920"
+    height="1080"
+    poster={poster.src}
+    aria-label="How to install DayTrace, 61 seconds, narrated"
+  >
+    <source src={video} type="video/mp4" />
+    <track kind="captions" src={captions} srclang="en" label="English" />
+    <a href={video}>Watch how to install DayTrace</a>
+  </video>
+</section>
+<style>
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 15px;
+  }
+</style>
