@@ -1,33 +1,37 @@
-# DayTrace 0.2.0 RC5 · public beta
+# DayTrace 0.2.0 RC6 · public beta
 
 **Your day, in parallel.**
 
-DayTrace is a local Linux activity tracker for developers. This release gives the GNOME extension a permanent identity and prepares it for extensions.gnome.org.
+DayTrace is a local Linux activity tracker for developers. This release keeps recording after you restart your computer.
 
 ## What changed
 
-- **The extension has a new UUID**, `daytrace@daytrace.xyz`. It was `daytrace@daytrace.local`. GNOME treats it as a new extension, so **you must enable it again after upgrading**.
-- The extension description now says that it needs the DayTrace app and links to the project.
-- A local archive upgrade removes the old extension files. It stops if you edited them.
+- **Enabling tracking now offers to start DayTrace at login.** Before, the service stopped at your next logout or restart and nothing was recorded until you started it again.
+- Overview, `daytrace doctor` and `daytrace resume` tell you when login start is off.
+- The Fedora and RHEL packages now install a library the app needs on systems without GNOME Shell.
 
 What is recorded and how it is measured have not changed since RC3.
 
 ## Before you upgrade
 
-From RC3 or RC4 the history format is unchanged. From RC2 or older, history moves to schema 6. Existing records are kept, but the older version cannot open an upgraded database. Run `daytrace pause` and stop the service, then copy the data directory. Log out and back in after installing so GNOME loads the new extension, then run `gnome-extensions enable daytrace@daytrace.xyz`. Nothing from the desktop is recorded until you do. If you installed the extension ZIP separately, first run `gnome-extensions uninstall daytrace@daytrace.local`. Otherwise two copies can report at once. If you set up agent hooks in RC2, run the setup command again.
+**If you already enabled tracking, open DayTrace after upgrading and choose Start at login**, or run `systemctl --user enable daytrace.service`. An upgrade does not change this for you.
+
+From RC3 or newer the history format is unchanged. From RC2 or older, history moves to schema 6. Existing records are kept, but the older version cannot open an upgraded database. Run `daytrace pause` and stop the service, then copy the data directory. Log out and back in after installing.
+
+From RC4 or older the extension has a new UUID, so run `gnome-extensions enable daytrace@daytrace.xyz`. Nothing from the desktop is recorded until you do. If you installed the extension ZIP separately, first run `gnome-extensions uninstall daytrace@daytrace.local`. Otherwise two copies can report at once. If you set up agent hooks in RC2, run the setup command again.
 
 ## Try it
 
 Back up existing data first. Download SHA256SUMS and the package for your system into a clean folder. Require OK from `sha256sum --ignore-missing -c SHA256SUMS`. Packages are unsigned.
 
-- Fedora 44 and 45 — `sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm`
-- Ubuntu 26.04 and Debian 13 — `sudo apt install ./daytrace_0.2.0rc5-1_all.deb`
-- RHEL 10, AlmaLinux, Rocky, CentOS Stream — `sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm`
-- openSUSE — `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm`
-- Arch — `sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst`
-- Local archive — use daytrace-0.2.0rc5.tar.gz with the [setup guide](https://github.com/dexter-ifti/daytrace/blob/main/docs/USER_SETUP_GUIDE.md).
+- Fedora 44 and 45 — `sudo dnf install ./daytrace-0.2.0-0.6.rc6.fc44.noarch.rpm`
+- Ubuntu 26.04 and Debian 13 — `sudo apt install ./daytrace_0.2.0rc6-1_all.deb`
+- RHEL 10, AlmaLinux, Rocky, CentOS Stream — `sudo dnf install ./daytrace-0.2.0-0.6.rc6.el10.noarch.rpm`
+- openSUSE — `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.6.rc6.suse.noarch.rpm`
+- Arch — `sudo pacman -U ./daytrace-0.2.0rc6-1-any.pkg.tar.zst`
+- Local archive — use daytrace-0.2.0rc6.tar.gz with the [setup guide](https://github.com/dexter-ifti/daytrace/blob/main/docs/USER_SETUP_GUIDE.md).
 
-Desktop installs include the extension. Log out and back in, run `daytrace service start` and open DayTrace. Review exclusions, enable DayTrace in Extensions and opt in with `daytrace resume`. Fresh profiles start paused. Old profiles keep consent. Switch applications, wait 15 seconds, run `daytrace doctor` and refresh Timeline. Pause with `daytrace pause`.
+Desktop installs include the extension. Log out and back in, run `daytrace service start` and open DayTrace. Review exclusions, enable DayTrace in Extensions, then press Enable in the app and keep the login option ticked. Fresh profiles start paused. Old profiles keep consent. Switch applications, wait 15 seconds, run `daytrace doctor` and refresh Timeline. Pause with `daytrace pause`.
 
 ## Evidence and open gates
 

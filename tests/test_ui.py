@@ -125,3 +125,77 @@ def test_first_run(service):
     assert not request("status")["settings"]["enabled"]
     assert win.data["settings"]["onboarded"]
     win.close()
+
+
+@pytest.mark.skipif(not os.getenv("DISPLAY"), reason="Run under Xvfb")
+@pytest.mark.parametrize("login", [True, False])
+def test_login_start(service, monkeypatch, login):
+    from daytrace.ipc import request
+    from daytrace.ui import app as ui
+
+    changes = []
+
+    def startup(enabled=None):
+        if enabled is not None:
+            changes.append(enabled)
+        return "enabled" if changes else "disabled"
+
+    monkeypatch.setattr(ui, "startup", startup)
+    service()
+    request("configure", key="onboarded", value=True)
+    app = ui.Adw.Application(application_id=f"io.github.daytrace.Login{login}")
+    app.register()
+    win = ui.Window(app, False)
+    win.present()
+    deadline = time.monotonic() + 5
+
+    def wait():
+        while not win.pause.get_sensitive():
+            ui.GLib.MainContext.default().iteration(False)
+            assert time.monotonic() < deadline
+
+    def walk(widget):
+        yield widget
+        child = widget.get_first_child()
+        while child:
+            yield from walk(child)
+            child = child.get_next_sibling()
+
+    def notice():
+        return any(w.get_tooltip_text() == "Start at login" for w in walk(win.body))
+
+    wait()
+    assert not notice() and not changes
+    win.toggle_tracking()
+    dialog = next(
+        w
+        for w in ui.Gtk.Window.get_toplevels()
+        if isinstance(w, ui.Adw.MessageDialog) and w.get_transient_for() == win
+    )
+    check = next(w for w in walk(dialog.get_extra_child()) if isinstance(w, ui.Gtk.CheckButton))
+    assert check.get_active()
+    check.set_active(login)
+    dialog.response("yes")
+    wait()
+    assert request("status")["settings"]["enabled"]
+    assert changes == ([True] if login else [])
+    assert notice() is not login
+    win.close()
+
+
+@pytest.mark.skipif(not os.getenv("DISPLAY"), reason="Run under Xvfb")
+def test_login_failure_keeps_paused(service, monkeypatch):
+    from daytrace.core import Error
+    from daytrace.ipc import request
+    from daytrace.ui import app as ui
+
+    def startup(enabled=None):
+        if enabled:
+            raise Error("Could not change startup. Check user service installation.")
+        return "disabled"
+
+    monkeypatch.setattr(ui, "startup", startup)
+    service()
+    with pytest.raises(Error):
+        ui.Client(False).work("resume", {"login": True}, "2026-01-01", "2026-01-01")
+    assert not request("status")["settings"]["enabled"]

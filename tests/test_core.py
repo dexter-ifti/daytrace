@@ -48,3 +48,19 @@ def test_safe_doctor(tmp_path, monkeypatch):
     assert out.stat().st_mode & 0o777 == 0o600
     with pytest.raises(Error):
         cli.run()
+
+
+@pytest.mark.parametrize("state,hint", [("disabled", True), ("enabled", False)])
+def test_resume_login_hint(monkeypatch, capsys, state, hint):
+    import json
+    import sys
+
+    from daytrace import cli
+
+    monkeypatch.setattr(cli, "startup", lambda: state)
+    monkeypatch.setattr(cli, "request", lambda op: {"service": "running"})
+    monkeypatch.setattr(sys, "argv", ["daytrace", "resume"])
+    assert cli.run() == 0
+    out, err = capsys.readouterr()
+    assert json.loads(out) == {"service": "running"}
+    assert (cli.LOGIN_HINT in err) is hint

@@ -39,15 +39,11 @@ npx astro preview stop
 
 Set TEST_URL without a trailing slash for a different local port. Generated full-page screenshots, link lists and JSON reports are under artifacts/ and ignored by Git. See [verification](VERIFICATION.md) for the measured run and native testing boundary. Before commits also run the root make check as described in the repository README.
 
-## Deploy to Cloudflare Pages
+## Deploy to Vercel
 
-Use the full repository checkout and leave the project root at the repository root. Select Node 24, set SITE_URL to the intended public origin, and use this build command.
+The production site runs on Vercel. Set the root directory to website and include files outside it, because the build reads the guides and screenshots in the parent tree. Select Node 24. Set SITE_URL when the public origin is not https://daytrace.xyz.
 
-```sh
-cd website && npm ci && npm run build
-```
-
-Set the output directory to website/dist. The included public/_headers file marks hashed Astro assets immutable. HTML and release information should revalidate. On other static hosts, serve the same directory at the domain root and reproduce those headers. A GitHub Pages project under a /daytrace/ prefix would need base-path changes to absolute internal links and assets first. No publishing workflow or DNS changes are included.
+[vercel.json](vercel.json) sets the security headers and marks hashed Astro assets immutable. HTML and release information should revalidate. After changing it check a deployment with `curl -I`. On another static host, serve dist/ at the domain root, use dist/404.html for missing pages and reproduce those headers. A GitHub Pages project under a /daytrace/ prefix would need base-path changes to absolute internal links and assets first.
 
 ## Maintain releases
 

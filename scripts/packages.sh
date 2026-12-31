@@ -18,6 +18,7 @@ run() { # image, commands
         "$1" bash -euo pipefail -c "cp -r /src /work; cd /work; $2"
 }
 
+# Tests start from a clean image. Build tools can hide a dependency the package fails to declare.
 # Shell 51 crashes at startup when no font is installed, so each target adds one.
 shell='bash tests/shell/session.sh'
 removed='test ! -e /usr/bin/daytrace; test ! -e /usr/share/daytrace'
@@ -43,17 +44,23 @@ for target; do
     mkdir "$work/$target"
     case $target in
         fedora)
-            run docker.io/library/fedora:44 "$dnf_build; $dnf_test"
+            run docker.io/library/fedora:44 "$dnf_build"
+            run docker.io/library/fedora:44 "$dnf_test"
             run docker.io/library/fedora:45 "$dnf_test"
             ;;
-        el) run docker.io/library/almalinux:10 "$dnf_build; $dnf_test" ;;
+        el)
+            run docker.io/library/almalinux:10 "$dnf_build"
+            run docker.io/library/almalinux:10 "$dnf_test"
+            ;;
         opensuse)
-            run docker.io/opensuse/tumbleweed "$zypper_build; $zypper_test"
+            run docker.io/opensuse/tumbleweed "$zypper_build"
+            run docker.io/opensuse/tumbleweed "$zypper_test"
             run docker.io/opensuse/leap:16.0 "$zypper_test"
             ;;
         deb)
             run docker.io/library/ubuntu:26.04 "apt-get update -qq; apt-get install -y -qq python3
-                bash scripts/deb.sh; cp dist/*.deb /out; $apt_test"
+                bash scripts/deb.sh; cp dist/*.deb /out"
+            run docker.io/library/ubuntu:26.04 "$apt_test"
             run docker.io/library/debian:13 "$apt_test"
             ;;
         arch)

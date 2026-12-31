@@ -68,6 +68,11 @@ class Client:
         elif op == "startup" and not self.demo:
             startup(kw["enabled"])
             self.startup_status = None
+        elif op == "resume" and kw.pop("login", False) and not self.demo:
+            # Change startup first. If it fails nothing is recorded and the dialog can be retried.
+            startup(True)
+            self.startup_status = None
+            self.call(op)
         elif op:
             self.call(op, **kw)
         if not self.demo and self.startup_status is None:
@@ -253,15 +258,25 @@ class Window(Adw.ApplicationWindow):
         if self.data["settings"]["enabled"]:
             self.load("pause")
         else:
+            fields = [
+                (
+                    "Record foreground application IDs, idle time and the lifetimes of agents you wrap or connect with hooks. Titles follow your settings.",
+                    None,
+                )
+            ]
+            login = Gtk.CheckButton(label="Start DayTrace when I log in", active=True)
+            offer = self.startup_status == "disabled"
+            if offer:
+                fields.append(
+                    (
+                        "Unless DayTrace starts at login, recording stops at your next logout or restart.",
+                        login,
+                    )
+                )
             self.form(
                 "Enable tracking?",
-                [
-                    (
-                        "Record foreground application IDs, idle time and the lifetimes of agents you wrap or connect with hooks. Titles follow your settings.",
-                        None,
-                    )
-                ],
-                lambda: self.load("resume"),
+                fields,
+                lambda: self.load("resume", login=offer and login.get_active()),
                 "Enable",
             )
 
@@ -344,7 +359,7 @@ class Window(Adw.ApplicationWindow):
             "Welcome to DayTrace",
             [
                 (
-                    "Tracking starts paused. Run daytrace resume when ready and use Pause in the header or top panel at any time.",
+                    "Tracking starts paused. Press Enable when ready, choose whether DayTrace starts at login, and use Pause in the header or top panel at any time.",
                     None,
                 ),
                 (
@@ -375,7 +390,8 @@ class Window(Adw.ApplicationWindow):
             t = Gtk.Label(label=name, wrap=True, xalign=0)
             content.append(t)
             if widget is not None:
-                widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
+                if not (isinstance(widget, Gtk.CheckButton) and widget.get_label()):
+                    widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
                 content.append(widget)
         dialog.set_extra_child(content)
         dialog.add_response("cancel", "Cancel" if save else "Close")
@@ -417,6 +433,13 @@ class Window(Adw.ApplicationWindow):
                         "warning",
                     )
                 )
+            if not self.demo and enabled and self.startup_status == "disabled":
+                notice = box(True, 12)
+                notice.append(
+                    text("Recording stops at your next logout or restart", "warning", True)
+                )
+                notice.append(button("Start at login", lambda: self.load("startup", enabled=True)))
+                self.body.append(notice)
             grid = Gtk.FlowBox(
                 selection_mode=Gtk.SelectionMode.NONE,
                 homogeneous=True,

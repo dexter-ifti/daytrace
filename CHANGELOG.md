@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0rc6
+
+- Offer to start DayTrace at login when you enable tracking. Before this, recording stopped at the next logout or restart unless you found the setting.
+- Warn in Overview, diagnostics and `daytrace resume` when login start is off.
+- Require gobject-introspection in the Fedora and RHEL packages so the app opens without GNOME Shell installed.
+- Test each package in a clean container, separate from the one that built it.
+
 ## 0.2.0rc5
 
 - Change the GNOME extension UUID from daytrace@daytrace.local to daytrace@daytrace.xyz. Enable the extension again after upgrading.

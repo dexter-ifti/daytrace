@@ -51,3 +51,13 @@ Run on 30 December 2026 from an uncommitted tree based on 7681823, in arm64 cont
 | Arch Linux ARM | pkg.tar.zst | 51.2 | Passed |
 
 `make check` passed 69 tests on Ubuntu 24.04 with a virtual display. The upgrade script moved local installs of 0.1 RC1, bffa3e0 and the RC4 tag to RC5 with history and paused consent intact. Upgrading an installed RC4 package with a package manager, and enabling the new UUID on a real desktop, are pending.
+
+## RC6 login start and clean test containers
+
+Run on 31 December 2026 from an uncommitted tree based on be90356, in arm64 containers. Each package is now installed in a fresh image, separate from the one that built it. RC5 on Fedora 44 without GNOME Shell could not open the app because the cairo typelib was missing. The build tools had hidden this.
+
+Fedora 44, Fedora 45, AlmaLinux 10, Ubuntu 26.04, Debian 13 and Arch Linux ARM passed the package and headless Shell session tests. The login checkbox label changed after these builds. openSUSE was not run because the Leap repository metadata failed its checksum that day.
+
+`make check` passed 74 tests on Ubuntu 24.04 with a virtual display and no skips.
+
+The DEB was also tested in an Ubuntu 26.04 container running systemd as init. With tracking enabled and login start off, the service was inactive after a container restart and a new login. With login start on, it was running and tracking was still enabled. No GNOME session was involved. A restart of a real desktop, including the extension reconnecting, is pending.
