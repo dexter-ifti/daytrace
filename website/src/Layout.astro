@@ -1,7 +1,7 @@
 ---
-import { Menu, Download, ArrowUpRight } from "@lucide/astro";
+import { Menu, Download, ArrowUpRight, Heart } from "@lucide/astro";
 import Github from "./Github.astro";
-import { repo, tag } from "./links";
+import { author, repo, sponsor, tag } from "./links";
 import font from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import "./base.css";
 interface Props {
@@ -46,6 +46,7 @@ const links = [
         applicationCategory: "DeveloperApplication",
         softwareVersion: tag,
         url: Astro.site,
+        author: { "@type": "Person", name: "dexter-ifti", url: author },
         offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
         license: repo + "/blob/main/LICENSE",
       })}
@@ -103,8 +104,18 @@ const links = [
         <a href="/docs/">Docs</a>
         <a href="/privacy/">Privacy</a>
         <a href="/changelog/">Changelog</a>
+        <a href="/brand/">Brand</a>
         <a href={repo}>GitHub</a>
         <a href={repo + "/blob/main/LICENSE"}>MIT License</a>
+      </div>
+      <div class="wrap credit">
+        <span>
+          Made by <a href={author}>dexter-ifti</a>
+        </span>
+        <a class="sponsor" href={sponsor}>
+          <Heart size={16} />
+          Sponsor DayTrace
+        </a>
       </div>
     </footer>
     <script>

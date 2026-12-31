@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Astro. The five routes use trailing slashes. Edit the shared header and metadata in [Layout](src/Layout.astro), reading layout in [Article](src/Article.astro), and typography and colors in [base.css](src/base.css). [Design direction](DESIGN.md) and [product context](PRODUCT.md) describe the constraints.
+Open the address printed by Astro. The six routes use trailing slashes. Edit the shared header and metadata in [Layout](src/Layout.astro), reading layout in [Article](src/Article.astro), and typography and colors in [base.css](src/base.css). [Design direction](DESIGN.md) and [product context](PRODUCT.md) describe the constraints.
 
 ## Build and verify
 
@@ -73,6 +73,15 @@ The home page plays src/walkthrough.mp4 and shows src/walkthrough.png until the 
 The download page plays src/install.mp4 the same way, with src/install.png as the still and src/install.vtt as captions. The narration, captions and commands must match the setup guide, so replace all three together when an installation step changes. If the length changes, update the wording in [Install](src/Install.astro).
 
 Vite may warn about /traces.svg while resolving CSS. Astro writes that SVG later during static route generation. Confirm dist/traces.svg is present in the finished output.
+
+## Maintain the brand kit
+
+The [brand page](src/pages/brand.astro) offers the files in public/brand/. The SVG logos and outlined wordmarks are checked in. [The brand script](scripts/brand.mjs) renders the README banner, the release image, both video stills and the PNG logo from the shared [traces](src/traces.ts). It needs Playwright Chromium. The release image uses the tag in the manifest unless you pass one.
+
+```sh
+npm run brand
+npm run brand -- v0.2.0-rc.6
+```
 
 ## Impeccable design checks
 

@@ -1,6 +1,8 @@
-<img src="packaging/desktop/io.github.daytrace.DayTrace.svg" width="80" alt="DayTrace logo">
+![DayTrace. Your day, in parallel.](docs/brand/banner.png)
 
 # DayTrace
+
+**Your day, in parallel.** No account. No cloud. Starts paused.
 
 ![Public beta](https://img.shields.io/badge/status-public%20beta-orange) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -77,6 +79,8 @@ No native desktop has completed acceptance. See the [compatibility matrix](docs/
 ## Support
 
 Read [troubleshooting](docs/troubleshooting.md) or [open an issue](https://github.com/dexter-ifti/daytrace/issues/new/choose). Review `daytrace doctor --export diagnostics.json` before attaching the file. Keep private data out of reports. [Security reports](SECURITY.md)
+
+DayTrace is made by [dexter-ifti](https://github.com/dexter-ifti). If it helps you, [sponsor the work](https://github.com/sponsors/dexter-ifti).
 
 ## Development
 

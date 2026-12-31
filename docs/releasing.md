@@ -1,6 +1,6 @@
 # Maintainer release procedure
 
-Update Python version, spec release, RPM guard, PKGBUILD version, AppStream, guides, notes and README links together. Use a clean checkout. Run make check before committing and make packages before tagging. Review all tracked paths and scan all history for secrets. Verify the owner, visibility, license, intended branch and tests before pushing.
+Update Python version, spec release, RPM guard, PKGBUILD version, AppStream, guides, notes and README links together. Keep the tagline "Your day, in parallel." under the title of the release notes. Refresh the release image with `cd website && npm run brand -- "$TAG"`, commit docs/brand/release.png and use it in release posts. Use a clean checkout. Run make check before committing and make packages before tagging. Review all tracked paths and scan all history for secrets. Verify the owner, visibility, license, intended branch and tests before pushing.
 
 The checks workflow runs on main, PRs, manual dispatch and version tags. It has read-only repository access. The bundle requires all test and transaction jobs. Review coverage and skips, verify staged archives and keep native observations separate. A tag alone cannot publish.
 

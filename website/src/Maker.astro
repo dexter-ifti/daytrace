@@ -1,0 +1,55 @@
+---
+import { Heart } from "@lucide/astro";
+import { Image } from "astro:assets";
+import { author, sponsor } from "./links";
+import photo from "./maker.jpg";
+---
+
+<section class="split" id="maker">
+  <h2>Claude was coding. Codex was coding. What was I doing?</h2>
+  <div>
+    <p>
+      I couldn't answer that at the end of a day, so I built DayTrace. My screen
+      gets one line. Every agent gets its own. If there's a gap, it stays a gap,
+      because I'd rather see a hole than a guess.
+    </p>
+    <p>It all stays on your machine. I don't want your data either.</p>
+    <div class="by">
+      <Image src={photo} alt="" width={56} height={56} densities={[1, 2]} />
+      <span>
+        <a href={author}>dexter-ifti</a>
+        <small>Maker of DayTrace</small>
+      </span>
+      <a class="btn secondary sponsor" href={sponsor}>
+        <Heart size={18} />
+        Sponsor my work
+      </a>
+    </div>
+  </div>
+</section>
+<style>
+  .by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+  }
+  img {
+    border-radius: 50%;
+  }
+  small {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .btn {
+    margin-left: auto;
+    text-decoration: none;
+  }
+  @media (max-width: 640px) {
+    .btn {
+      margin-left: 0;
+    }
+  }
+</style>

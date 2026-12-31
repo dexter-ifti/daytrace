@@ -9,7 +9,8 @@
     "check": "astro check",
     "lint": "eslint src scripts astro.config.mjs && prettier --check src scripts",
     "prebuild": "node scripts/release.mjs",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "brand": "node scripts/brand.mjs"
   },
   "license": "MIT",
   "type": "module",

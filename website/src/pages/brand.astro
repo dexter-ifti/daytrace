@@ -1,0 +1,198 @@
+---
+import Article from "../Article.astro";
+import banner from "../../../docs/brand/banner.png?url";
+import { repo } from "../links";
+const toc = [
+  ["logo", "Logo"],
+  ["wordmark", "Wordmark"],
+  ["colors", "Colors"],
+  ["traces", "The traces"],
+  ["words", "Name and tagline"],
+];
+const logos = [
+  ["daytrace-logo.svg", "Color", "dark"],
+  ["daytrace-logo-white.svg", "White", "dark"],
+  ["daytrace-logo-black.svg", "Black", "light"],
+];
+const wordmarks = [
+  ["daytrace-wordmark-on-dark.svg", "For dark backgrounds", "dark"],
+  ["daytrace-wordmark-on-light.svg", "For light backgrounds", "light"],
+];
+const colors = [
+  ["Ink", "#090b10", "Background"],
+  ["Blue", "#83b6ff", "Desktop time"],
+  ["Mint", "#58dfc1", "Agent activity"],
+  ["Iris", "#b09afd", "Agent activity"],
+  ["Action", "#2864df", "Buttons"],
+];
+---
+
+<Article
+  title="Brand kit"
+  description="Logos, colors and wording for articles, videos and packages about DayTrace."
+  toc={toc}
+>
+  <section id="logo">
+    <h2>Logo</h2>
+    <p>
+      Use the color logo when you can. The one-color versions are for print,
+      stickers and places where color won't work.
+    </p>
+    <div class="files">
+      {logos.map(([name, label, tone]) => (
+        <a class={tone} href={"/brand/" + name} download>
+          <img src={"/brand/" + name} alt="" width="96" height="96" />
+          <span>{label} SVG</span>
+        </a>
+      ))}
+    </div>
+    <p>
+      <a href="/brand/daytrace-logo-512.png" download>
+        Color PNG, 512 pixels
+      </a>
+    </p>
+  </section>
+  <section id="wordmark">
+    <h2>Wordmark</h2>
+    <p>
+      The name is set in Instrument Sans and converted to outlines, so no font
+      is needed.
+    </p>
+    <div class="files wide">
+      {wordmarks.map(([name, label, tone]) => (
+        <a class={tone} href={"/brand/" + name} download>
+          <img src={"/brand/" + name} alt="" />
+          <span>{label}, SVG</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section id="colors">
+    <h2>Colors</h2>
+    <ul class="colors">
+      {colors.map(([name, hex, use]) => (
+        <li>
+          <i style={{ background: hex }} />
+          <strong>{name}</strong>
+          <code>{hex}</code>
+          <span>{use}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section id="traces">
+    <h2>The traces</h2>
+    <p>
+      Three bundles of lines, one for your desktop and two for agents, running
+      side by side. Keep all three colors together and leave the lines behind
+      the content.
+    </p>
+    <img
+      class="banner"
+      src={banner}
+      alt="DayTrace banner with mint, blue and iris traces"
+      width="1600"
+      height="500"
+    />
+    <p>
+      <a href={banner} download="daytrace-banner.png">
+        Banner PNG
+      </a>{" "}
+      ·{" "}
+      <a href="/traces.svg" download="daytrace-traces.svg">
+        Traces SVG
+      </a>
+    </p>
+  </section>
+  <section id="words">
+    <h2>Name and tagline</h2>
+    <p>
+      Write DayTrace as one word with a capital D and T. The tagline is “Your
+      day, in parallel.”
+    </p>
+    <p>
+      In one sentence: DayTrace is a privacy-first Linux activity tracker that
+      brings desktop activity, project time and AI coding agent sessions into
+      one timeline.
+    </p>
+    <p>
+      Please don't stretch or recolor the logo, or use it in a way that suggests
+      DayTrace endorses another product. Something missing?{" "}
+      <a href={repo + "/issues"}>Open an issue</a>.
+    </p>
+  </section>
+</Article>
+<style>
+  .files {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 24px 0;
+  }
+  .wide {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .files a {
+    display: grid;
+    justify-items: center;
+    align-content: space-between;
+    gap: 22px;
+    padding: 30px 14px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .files img {
+    max-width: 100%;
+  }
+  .wide img {
+    width: 230px;
+  }
+  .dark {
+    background: var(--panel);
+  }
+  .files .light {
+    background: #f6f6f7;
+    color: #1d4fb8;
+  }
+  .colors {
+    list-style: none;
+    padding: 0;
+  }
+  .colors li {
+    display: grid;
+    grid-template-columns: 40px 70px 90px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .colors i {
+    height: 40px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px #ffffff30;
+  }
+  .colors strong {
+    color: var(--text);
+  }
+  .banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--rule);
+  }
+  @media (max-width: 640px) {
+    .files,
+    .wide {
+      grid-template-columns: 1fr;
+    }
+    .colors li {
+      grid-template-columns: 40px 60px 1fr;
+    }
+    .colors span {
+      display: none;
+    }
+  }
+</style>

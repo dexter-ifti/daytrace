@@ -1,5 +1,7 @@
 # DayTrace 0.2.0 RC5 · public beta
 
+**Your day, in parallel.**
+
 DayTrace is a local Linux activity tracker for developers. This release gives the GNOME extension a permanent identity and prepares it for extensions.gnome.org.
 
 ## What changed

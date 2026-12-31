@@ -163,6 +163,21 @@ footer .bar {
 footer .brand {
   margin-right: auto;
 }
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 26px;
+  padding-bottom: 40px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sponsor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 h1,
 h2,
 h3 {

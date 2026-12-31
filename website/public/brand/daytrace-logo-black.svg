@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DayTrace">
+  <mask id="lines" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+    <rect width="128" height="128" fill="#fff"/>
+    <path d="M34 41h59M34 64h27m19 0h14M34 87h12m19 0h29" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"/>
+  </mask>
+  <rect x="8" y="8" width="112" height="112" rx="27" fill="#090b10" mask="url(#lines)"/>
+</svg>

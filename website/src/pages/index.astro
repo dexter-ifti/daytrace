@@ -5,6 +5,7 @@ import Github from "../Github.astro";
 import Tour from "../Tour.astro";
 import Overlap from "../Overlap.astro";
 import Walkthrough from "../Walkthrough.astro";
+import Maker from "../Maker.astro";
 import {
   Download,
   ChevronRight,
@@ -102,6 +103,10 @@ const faq = [
           View on GitHub
         </a>
       </div>
+      <a class="promise" href="/privacy/">
+        <ShieldCheck size={17} />
+        No account. No cloud. Starts paused.
+      </a>
     </div>
     <a
       class="dashboard"
@@ -195,6 +200,7 @@ const faq = [
         </div>
       </div>
     </section>
+    <Maker />
     <section class="split">
       <h2>Common questions</h2>
       <div>
@@ -287,6 +293,22 @@ const faq = [
   .hero .actions,
   .end .actions {
     justify-content: center;
+  }
+  .promise {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    font-size: 15px;
+    color: #c5cad4;
+    text-decoration: none;
+  }
+  .promise:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .promise svg {
+    color: var(--mint);
   }
   .waves {
     position: absolute;
@@ -434,8 +456,8 @@ const faq = [
       padding: 12px;
     }
     .waves {
-      top: 285px;
-      height: 255px;
+      top: 325px;
+      height: 225px;
       background-size: 112% 100%;
     }
     .dashboard {
