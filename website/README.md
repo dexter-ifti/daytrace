@@ -70,6 +70,8 @@ Edit the authoritative repository setup guide, extension guide, compatibility ma
 
 The home page plays src/walkthrough.mp4 and shows src/walkthrough.png until the visitor presses play. Use H.264 with AAC audio, keep it to a few megabytes, move the index to the front with ffmpeg's `-movflags +faststart` and strip metadata. If the length changes, update the wording in [Walkthrough](src/Walkthrough.astro).
 
+The download page plays src/install.mp4 the same way, with src/install.png as the still and src/install.vtt as captions. The narration, captions and commands must match the setup guide, so replace all three together when an installation step changes. If the length changes, update the wording in [Install](src/Install.astro).
+
 Vite may warn about /traces.svg while resolving CSS. Astro writes that SVG later during static route generation. Confirm dist/traces.svg is present in the finished output.
 
 ## Impeccable design checks

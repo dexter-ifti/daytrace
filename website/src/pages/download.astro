@@ -1,6 +1,7 @@
 ---
 import { Download } from "@lucide/astro";
 import Article from "../Article.astro";
+import Install from "../Install.astro";
 import { release, file, label as name } from "../links";
 import { compatibility, extension, part, markdown } from "../guide";
 import { assets, tag } from "../release.json";
@@ -22,6 +23,7 @@ const packages = [
 ].filter((p) => p[4]) as [string, string, string, string, (typeof assets)[0]][];
 const toc = [
   ["verify", "Verify downloads"],
+  ["watch", "Watch the installation"],
   ...packages.map(([id, label]) => [id, label]),
   ["compatibility", "Compatibility"],
   ["next", "Setup and removal"],
@@ -62,6 +64,7 @@ const toc = [
       <a href={file + "docs/USER_SETUP_GUIDE.md"}>Setup guide on GitHub</a>
     </div>
   </section>
+  <Install />
   {packages.map(([id, label, type, key, asset]) => (
     <section id={id}>
       <h2>{label}</h2>

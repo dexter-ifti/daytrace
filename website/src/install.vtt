@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00.600 --> 00:02.740
+Here's how to install DayTrace on Linux.
+
+00:03.240 --> 00:06.417
+You need GNOME 48 to 51, running on Wayland.
+
+00:07.517 --> 00:13.796
+Go to daytrace.xyz, and download the package for your distribution, plus the checksum file.
+
+00:13.796 --> 00:15.797
+Save both in an empty folder.
+
+00:16.397 --> 00:19.617
+Open a terminal in that folder and check the download.
+
+00:19.617 --> 00:20.631
+It should say OK.
+
+00:21.931 --> 00:23.221
+Now install it.
+
+00:23.221 --> 00:24.855
+On Fedora, use dnf.
+
+00:24.855 --> 00:28.124
+On Ubuntu 26.04 or Debian 13, use apt.
+
+00:28.124 --> 00:33.543
+The download page has the commands for RHEL, openSUSE and Arch.
+
+00:34.443 --> 00:37.926
+Log out, then log back in, so GNOME can find the extension.
+
+00:38.626 --> 00:41.049
+Start the service, and enable the extension.
+
+00:43.649 --> 00:45.416
+Open DayTrace from Activities.
+
+00:45.416 --> 00:46.830
+Nothing is recorded yet.
+
+00:46.830 --> 00:51.306
+Look through the settings, and press Enable, and confirm, when you're ready.
+
+00:52.607 --> 00:53.134
+That's it.
+
+00:53.134 --> 00:56.351
+Your day fills in as you work, and it stays on your computer.
+
+00:57.151 --> 00:59.156
+Get it at daytrace.xyz.
