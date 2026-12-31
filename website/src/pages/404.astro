@@ -1,0 +1,26 @@
+---
+import Layout from "../Layout.astro";
+import { repo } from "../links";
+---
+
+<Layout
+  title="Page not found · DayTrace"
+  description="This page does not exist on the DayTrace website."
+>
+  <section class="wrap missing">
+    <h1>There’s no data here.</h1>
+    <p>This page doesn’t exist, or it has moved.</p>
+    <div class="actions">
+      <a class="btn" href="/">
+        Go to the home page
+      </a>
+      <a href="/docs/">Read the documentation</a>
+      <a href={repo + "/issues"}>Report a broken link</a>
+    </div>
+  </section>
+</Layout>
+<style>
+  .missing {
+    padding-block: 120px;
+  }
+</style>

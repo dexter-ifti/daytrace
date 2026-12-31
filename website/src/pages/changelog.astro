@@ -31,10 +31,11 @@ const earlier = versions.slice(versions.indexOf(version) + 1);
     <div set:html={markdown(part(version, log))} />
     <h3>Known limitations</h3>
     <p>
-      DayTrace is tested on real GNOME Wayland hardware. The kept awake and
-      suspended states, Codex hooks and real OpenSSH transfers still need
-      reports from real desktops. Packages are unsigned. Ubuntu 24.04’s default
-      Shell 46 cannot run the collector.
+      RC2 recorded several days on a real GNOME Wayland desktop. No distribution
+      has finished the full desktop checklist. The kept awake and suspended
+      states, Codex hooks and real OpenSSH transfers still need reports from
+      real desktops. Packages are unsigned. Ubuntu 24.04’s default Shell 46
+      cannot run the collector.
     </p>
     <div class="actions">
       <a class="btn" href="/download/">

@@ -1,6 +1,6 @@
 # Set up DayTrace on Linux
 
-Use your regular login. Only package installation and removal need administrator privileges. This candidate targets Fedora Workstation 44/45, Ubuntu 26.04, Debian 13, RHEL 10 and its rebuilds, openSUSE and Arch on GNOME Wayland. It has been tested on real GNOME Wayland hardware. The full acceptance checklist is still open. [Compatibility and evidence](https://github.com/dexter-ifti/daytrace/blob/main/docs/compatibility.md)
+Use your regular login. Only package installation and removal need administrator privileges. This candidate targets Fedora Workstation 44/45, Ubuntu 26.04, Debian 13, RHEL 10 and its rebuilds, openSUSE and Arch on GNOME Wayland. RC2 recorded several days of activity on a real GNOME Wayland desktop. No distribution has finished the full desktop checklist yet. [Compatibility and evidence](https://github.com/dexter-ifti/daytrace/blob/main/docs/compatibility.md)
 
 ```sh
 cat /etc/os-release
@@ -68,7 +68,7 @@ sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst
 
 ### Local archive
 
-Install dependencies with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` on Fedora or `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0` on Ubuntu. Keep the extracted directory for removal.
+Install dependencies with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita gobject-introspection` on Fedora or `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0` on Ubuntu. Keep the extracted directory for removal.
 
 ```sh
 tar xf daytrace-0.2.0rc5.tar.gz
@@ -90,7 +90,7 @@ daytrace --version
 daytrace doctor
 ```
 
-Check for 0.2.0rc5, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. To start it at future logins use `systemctl --user enable daytrace.service`. Fresh profiles start paused. Prior consent persists.
+Check for 0.2.0rc5, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. The service runs until you log out. The next step makes it start at login. Fresh profiles start paused. Prior consent persists.
 
 ## Configure before recording
 
@@ -105,7 +105,7 @@ gnome-extensions enable daytrace@daytrace.xyz
 gnome-extensions info daytrace@daytrace.xyz
 ```
 
-When ready to store app identifiers, durations, idle intervals and opted-in session metadata, run `daytrace resume`. Switch between two non-excluded applications, leave each open for 15 seconds, then run `daytrace doctor`. Expect collector connected. Open Timeline and press Ctrl+R. A heartbeat can arrive while paused. Verify actual intervals. Run `daytrace pause` to stop recording.
+When ready to store app identifiers, durations, idle intervals and opted-in session metadata, press Enable in DayTrace or run `daytrace resume`. Then run `systemctl --user enable daytrace.service` so it starts at login. From RC6 the Enable dialog offers this. Without login start, recording stops when you log out or restart. Settings can change it later. Switch between two non-excluded applications, leave each open for 15 seconds, then run `daytrace doctor`. Expect collector connected. Open Timeline and press Ctrl+R. A heartbeat can arrive while paused. Verify actual intervals. Run `daytrace pause` to stop recording.
 
 ![Timeline example with synthetic data](https://raw.githubusercontent.com/dexter-ifti/daytrace/main/docs/screenshots/timeline-dark.png)
 

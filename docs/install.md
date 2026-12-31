@@ -24,7 +24,7 @@ Debian 13 uses the same DEB. Other targets
 - openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm`
 - Arch `sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst`
 
-For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
+For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita gobject-introspection` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
 
 ```sh
 tar xf daytrace-0.2.0rc5.tar.gz
@@ -45,7 +45,7 @@ daytrace doctor
 daytrace ui
 ```
 
-Alternatively open DayTrace in Activities. Check service running and database ok. A fresh profile stays paused. Existing consent persists. Review privacy before enabling the extension and resuming. If dependencies fail use the distribution packages above. For file conflicts use the matching installer to remove the old version. Never overwrite edited files.
+Alternatively open DayTrace in Activities. Check service running and database ok. A fresh profile stays paused. Existing consent persists. Review privacy before enabling the extension and resuming. Run `systemctl --user enable daytrace.service` or, from RC6, tick the login option when you enable tracking. Otherwise recording stops when you log out or restart. If dependencies fail use the distribution packages above. For file conflicts use the matching installer to remove the old version. Never overwrite edited files.
 
 ## Build packages
 

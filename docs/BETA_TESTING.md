@@ -19,6 +19,7 @@ Mark each item pass, fail or untested. Include unexpected results and the first 
 - [ ] **Lock and unlock** — Lock for a minute. Confirm the panel hides personal details and no foreground work is attributed to the locked interval.
 - [ ] **Suspend and resume** — Save work first. Check for reconnection and a Suspended interval of the right length.
 - [ ] **Restart** — Run `systemctl --user restart daytrace.service`. Allow 30 seconds. Confirm recovery, prior consent and no invented events during the gap.
+- [ ] **Reboot** — Enable tracking and login start, restart the computer and log in. Switch apps without starting anything by hand. Expect new Timeline records.
 - [ ] **Agents** — With agent tracking allowed run `daytrace run --agent example -- sleep 15`. Verify one short process lifetime in AI Agents. Run `daytrace integrations setup claude` or `codex`, start that agent without the wrapper and check for its session.
 - [ ] **Remote** — Optional. Use the guide's explicit export and SFTP import on two trusted test accounts. Repeat the same import and check for duplicates.
 - [ ] **Today** — Compare Overview with Timeline, including idle and gaps with no data. Assign a synthetic project and verify its dashboard. Overlapping agent time must not inflate foreground totals.

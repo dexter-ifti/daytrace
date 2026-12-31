@@ -1,8 +1,6 @@
 ---
-import { getImage } from "astro:assets";
-import video from "./walkthrough.mp4?url";
+import Video from "./Video.astro";
 import still from "./walkthrough.png";
-const poster = await getImage({ src: still, format: "webp", quality: 90 });
 ---
 
 <section class="split" id="walkthrough">
@@ -19,27 +17,11 @@ const poster = await getImage({ src: still, format: "webp", quality: 90 });
       and music, with no narration.
     </p>
   </div>
-  <video
-    controls
-    playsinline
-    preload="none"
-    width="720"
-    height="720"
-    poster={poster.src}
-    aria-label="DayTrace walkthrough, 74 seconds, music only"
-  >
-    <source src={video} type="video/mp4" />
-    <a href={video}>Watch the DayTrace walkthrough</a>
-  </video>
+  <div>
+    <Video
+      id="S_pGabe0i9M"
+      still={still}
+      label="DayTrace walkthrough, 74 seconds, music only"
+    />
+  </div>
 </section>
-<style>
-  video {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: 15px;
-  }
-</style>

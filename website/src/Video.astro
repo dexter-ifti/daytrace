@@ -1,0 +1,96 @@
+---
+// YouTube loads only after the visitor presses play. Without JavaScript the link opens YouTube.
+import { getImage } from "astro:assets";
+import { Play } from "@lucide/astro";
+interface Props {
+  id: string;
+  still: ImageMetadata;
+  label: string;
+}
+const { id, still, label } = Astro.props;
+const poster = await getImage({ src: still, format: "webp", quality: 90 });
+---
+
+<a
+  class="video"
+  href={"https://www.youtube.com/watch?v=" + id}
+  data-video={id}
+  aria-label={"Play video. " + label}
+  style={`aspect-ratio: ${still.width} / ${still.height}`}
+>
+  <img
+    src={poster.src}
+    alt=""
+    width={still.width}
+    height={still.height}
+    loading="lazy"
+  />
+  <span class="play">
+    <Play size={26} fill="currentColor" />
+  </span>
+</a>
+<p class="note">
+  Plays from YouTube. Nothing loads from YouTube until you press play.
+</p>
+<style>
+  .video {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 15px;
+  }
+  .video img,
+  .video :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .play {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    color: #fff;
+    background: #2563e0;
+    border-radius: 50%;
+  }
+  .note {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+</style>
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "a[data-video]",
+  ))
+    link.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const frame = document.createElement("iframe");
+      frame.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        link.dataset.video +
+        "?autoplay=1&rel=0&playsinline=1";
+      frame.title = link
+        .getAttribute("aria-label")!
+        .replace("Play video. ", "");
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      // The site sends no referrer. YouTube refuses to play embeds without one.
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      const box = document.createElement("div");
+      box.className = link.className;
+      for (const { name, value } of link.attributes)
+        if (name === "style" || name.startsWith("data-astro"))
+          box.setAttribute(name, value);
+      box.append(frame);
+      link.replaceWith(box);
+      frame.focus();
+    });
+</script>

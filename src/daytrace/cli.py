@@ -14,6 +14,8 @@ from .core import Error, Paths
 from .ipc import request
 from .privacy import startup
 
+LOGIN_HINT = "To keep recording after you log in again run systemctl --user enable daytrace.service"
+
 
 def probe(*args):
     try:
@@ -152,6 +154,7 @@ def doctor():
                     collector == "connected",
                     "Check extension and service, then wait 15 seconds and retry.",
                 ),
+                (login != "disabled", LOGIN_HINT + "."),
                 (
                     all(
                         agents[k]["configuration"] not in ("partial", "outdated", "unreadable")
@@ -297,6 +300,8 @@ def run():
         return subprocess.call(["systemctl", "--user", args.verb, "daytrace.service"])
     else:
         print(json.dumps(request(args.action), indent=2))
+        if args.action == "resume" and startup() == "disabled":
+            print(LOGIN_HINT, file=sys.stderr)
     return 0
 
 

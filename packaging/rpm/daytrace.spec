@@ -4,7 +4,7 @@
 %endif
 Name: daytrace
 Version: 0.2.0
-Release: 0.5.rc5%{?dist}
+Release: 0.6.rc6%{?dist}
 Summary: Local desktop activity and agent session tracker
 License: MIT
 URL: https://daytrace.xyz
@@ -22,6 +22,8 @@ Requires: timezone
 %else
 Requires: gtk4
 Requires: libadwaita >= 1.4
+# Supplies the cairo typelib. GNOME Shell pulls it in, other desktops do not.
+Requires: gobject-introspection
 Requires: tzdata
 %endif
 Requires: systemd

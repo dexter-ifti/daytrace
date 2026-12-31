@@ -4,7 +4,7 @@ Update Python version, spec release, RPM guard, PKGBUILD version, AppStream, gui
 
 The checks workflow runs on main, PRs, manual dispatch and version tags. It has read-only repository access. The bundle requires all test and transaction jobs. Review coverage and skips, verify staged archives and keep native observations separate. A tag alone cannot publish.
 
-For an approved candidate use a fresh directory and the successful run for the exact approved commit. Replace RUN_ID and TAG with reviewed values. Check the tag resolves to the same commit. Never move a published tag.
+For an approved candidate use a fresh directory and the successful run for the exact approved commit. Replace RUN_ID and TAG with reviewed values. Check the tag resolves to the same commit. Never move a published tag. Download links and filenames in the README and guides point at the newest published release. Change them in the last commit before tagging, never earlier, because main is public.
 
 ```sh
 gh run download "$RUN_ID" -n release -D reviewed
