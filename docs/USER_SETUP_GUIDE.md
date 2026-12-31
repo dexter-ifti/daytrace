@@ -13,14 +13,14 @@ Look for Shell 48, 49, 50 or 51, wayland and Python 3.12 or newer. Stock Ubuntu 
 
 ## Download and verify
 
-Open [RC6 assets](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.6). In a new folder save SHA256SUMS and one of the following files. Use the named archive for a local install. GitHub's automatic source links and the Python wheel are different files.
+Open [RC5 assets](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5). In a new folder save SHA256SUMS and one of the following files. Use the named archive for a local install. GitHub's automatic source links and the Python wheel are different files.
 
-- Fedora — daytrace-0.2.0-0.6.rc6.fc44.noarch.rpm
-- Ubuntu and Debian 13 — daytrace_0.2.0rc6-1_all.deb
-- RHEL 10 family — daytrace-0.2.0-0.6.rc6.el10.noarch.rpm
-- openSUSE — daytrace-0.2.0-0.6.rc6.suse.noarch.rpm
-- Arch — daytrace-0.2.0rc6-1-any.pkg.tar.zst
-- Local — daytrace-0.2.0rc6.tar.gz
+- Fedora — daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
+- Ubuntu and Debian 13 — daytrace_0.2.0rc5-1_all.deb
+- RHEL 10 family — daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
+- openSUSE — daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
+- Arch — daytrace-0.2.0rc5-1-any.pkg.tar.zst
+- Local — daytrace-0.2.0rc5.tar.gz
 
 Open a terminal in that folder. This checks downloaded files for corruption. Packages are unsigned and the checksum list comes from the same release.
 
@@ -33,13 +33,13 @@ Require OK for each file you chose. Stop if a filename is missing or fails. Down
 ### Fedora
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.6.rc6.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
 ```
 
 ### Ubuntu
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc6-1_all.deb
+sudo apt install ./daytrace_0.2.0rc5-1_all.deb
 ```
 
 Debian 13 uses the same package and command.
@@ -49,7 +49,7 @@ Debian 13 uses the same package and command.
 For RHEL 10, AlmaLinux, Rocky and CentOS Stream.
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.6.rc6.el10.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
 ```
 
 ### openSUSE
@@ -57,13 +57,13 @@ sudo dnf install ./daytrace-0.2.0-0.6.rc6.el10.noarch.rpm
 For Tumbleweed and Leap 16. The flag is needed because packages are unsigned, so verify the checksum first.
 
 ```sh
-sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.6.rc6.suse.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
 ```
 
 ### Arch
 
 ```sh
-sudo pacman -U ./daytrace-0.2.0rc6-1-any.pkg.tar.zst
+sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst
 ```
 
 ### Local archive
@@ -71,8 +71,8 @@ sudo pacman -U ./daytrace-0.2.0rc6-1-any.pkg.tar.zst
 Install dependencies with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita gobject-introspection` on Fedora or `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0` on Ubuntu. Keep the extracted directory for removal.
 
 ```sh
-tar xf daytrace-0.2.0rc6.tar.gz
-cd daytrace-0.2.0rc6
+tar xf daytrace-0.2.0rc5.tar.gz
+cd daytrace-0.2.0rc5
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -90,7 +90,7 @@ daytrace --version
 daytrace doctor
 ```
 
-Check for 0.2.0rc6, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. The service runs until you log out. The next step makes it start at login. Fresh profiles start paused. Prior consent persists.
+Check for 0.2.0rc5, running and database ok. Search Activities for DayTrace or run `daytrace ui`. Closing the window leaves the service running. The service runs until you log out. The next step makes it start at login. Fresh profiles start paused. Prior consent persists.
 
 ## Configure before recording
 
@@ -105,7 +105,7 @@ gnome-extensions enable daytrace@daytrace.xyz
 gnome-extensions info daytrace@daytrace.xyz
 ```
 
-When ready to store app identifiers, durations, idle intervals and opted-in session metadata, press Enable in DayTrace and keep **Start DayTrace when I log in** ticked. In a terminal use `daytrace resume` and `systemctl --user enable daytrace.service`. Without login start, recording stops when you log out or restart. Settings can change it later. Switch between two non-excluded applications, leave each open for 15 seconds, then run `daytrace doctor`. Expect collector connected. Open Timeline and press Ctrl+R. A heartbeat can arrive while paused. Verify actual intervals. Run `daytrace pause` to stop recording.
+When ready to store app identifiers, durations, idle intervals and opted-in session metadata, press Enable in DayTrace or run `daytrace resume`. Then run `systemctl --user enable daytrace.service` so it starts at login. From RC6 the Enable dialog offers this. Without login start, recording stops when you log out or restart. Settings can change it later. Switch between two non-excluded applications, leave each open for 15 seconds, then run `daytrace doctor`. Expect collector connected. Open Timeline and press Ctrl+R. A heartbeat can arrive while paused. Verify actual intervals. Run `daytrace pause` to stop recording.
 
 ![Timeline example with synthetic data](https://raw.githubusercontent.com/dexter-ifti/daytrace/main/docs/screenshots/timeline-dark.png)
 

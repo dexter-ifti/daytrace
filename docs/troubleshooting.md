@@ -6,7 +6,7 @@ Run `daytrace doctor`, `systemctl --user status daytrace.service` and `journalct
 
 ## Recording stopped after a restart
 
-The service was not set to start at login. Choose Start at login in Overview or run `systemctl --user enable daytrace.service`, then `daytrace service start`. Time while it was off stays without data.
+The service was not set to start at login. Turn on Start service on login in Settings or run `systemctl --user enable daytrace.service`, then `daytrace service start`. Time while it was off stays without data.
 
 ## Missing observations
 

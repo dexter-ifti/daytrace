@@ -8,9 +8,9 @@
 
 DayTrace is a privacy-first Linux activity tracker that helps developers understand desktop activity, project time and AI coding agent sessions.
 
-**Public testing candidate · v0.2.0-rc.6** — RC2 recorded several days of activity on a real GNOME Wayland desktop. Every package is tested in containers with a headless GNOME Shell. No distribution has finished the full desktop checklist yet, so [reports help](docs/BETA_TESTING.md). Back up existing data before upgrading.
+**Public testing candidate · v0.2.0-rc.5** — RC2 recorded several days of activity on a real GNOME Wayland desktop. Every package is tested in containers with a headless GNOME Shell. No distribution has finished the full desktop checklist yet, so [reports help](docs/BETA_TESTING.md). Back up existing data before upgrading.
 
-[Website](https://daytrace.xyz) · [Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.6) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
+[Website](https://daytrace.xyz) · [Download from GitHub Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5) · [Quick start](QUICKSTART.md) · [Setup and removal](docs/USER_SETUP_GUIDE.md) · [Report compatibility](docs/BETA_TESTING.md)
 
 ![Overview with synthetic data](docs/screenshots/overview.png)
 
@@ -36,21 +36,21 @@ Download one package and SHA256SUMS from the release into an empty directory. Ru
 ### Fedora Workstation
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.6.rc6.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
 ```
 
 ### Ubuntu and Debian 13
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc6-1_all.deb
+sudo apt install ./daytrace_0.2.0rc5-1_all.deb
 ```
 
 ### RHEL 10 family, openSUSE and Arch
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.6.rc6.el10.noarch.rpm
-sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.6.rc6.suse.noarch.rpm
-sudo pacman -U ./daytrace-0.2.0rc6-1-any.pkg.tar.zst
+sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm
+sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst
 ```
 
 For a user-local archive, upgrades or removal see [installation](docs/install.md).
@@ -59,7 +59,7 @@ For a user-local archive, upgrades or removal see [installation](docs/install.md
 
 1. Save work, sign out and back in. Run `daytrace service start` and open DayTrace from Activities.
 2. Review Settings and exclusions. The extension is bundled. Enable DayTrace in GNOME Extensions.
-3. Press Enable in DayTrace and keep **Start DayTrace when I log in** ticked. In a terminal use `daytrace resume` and `systemctl --user enable daytrace.service`. Without login start, recording stops when you log out or restart. Switch apps, wait 15 seconds and run `daytrace doctor`. Look for a connected collector and refresh Timeline with Ctrl+R.
+3. Press Enable in DayTrace or run `daytrace resume`. Then run `systemctl --user enable daytrace.service` so it starts at login. From RC6 the Enable dialog offers this. Without login start, recording stops when you log out or restart. Switch apps, wait 15 seconds and run `daytrace doctor`. Look for a connected collector and refresh Timeline with Ctrl+R.
 4. Optionally run `daytrace integrations setup claude` or `daytrace integrations setup codex` once to [record agent sessions](docs/agents.md). Pause with `daytrace pause`.
 
 ## Privacy

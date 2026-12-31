@@ -64,9 +64,9 @@ git diff -- src/release.json
 
 Edit the authoritative repository setup guide, extension guide, compatibility matrix and changelog first. [The guide adapter](src/guide.ts) extracts named sections, sanitizes rendered Markdown and separates commands for different providers. Add entries to its sections array for new anchors and navigation. Update selectors if upstream headings or the desktop configuration paragraph change. Preserve the distinction between enabling the extension and consenting to recording. Review each copied command and remove any remote image references. The product tour uses both screenshot themes from docs/screenshots. Replace only with real GTK captures using synthetic data.
 
-The home page plays src/walkthrough.mp4 and shows src/walkthrough.png until the visitor presses play. Use H.264 with AAC audio, keep it to a few megabytes, move the index to the front with ffmpeg's `-movflags +faststart` and strip metadata. If the length changes, update the wording in [Walkthrough](src/Walkthrough.astro).
+The home page shows the [walkthrough](https://youtube.com/shorts/S_pGabe0i9M) and the download page shows the [installation video](https://youtu.be/0JHdyRcbCQM). [Video](src/Video.astro) displays a local still and contacts YouTube only after the visitor presses play. Keep it that way, because the privacy page promises it. To replace a video, change its ID in [Walkthrough](src/Walkthrough.astro) or [Install](src/Install.astro) and update the length in the text.
 
-The download page plays src/install.mp4 the same way, with src/install.png as the still and src/install.vtt as captions. The narration, captions and commands must match the setup guide, so replace all three together when an installation step changes. If the length changes, update the wording in [Install](src/Install.astro).
+The narration, captions and commands in the installation video must match the setup guide. src/install.vtt holds its English captions for uploading to YouTube.
 
 Vite may warn about /traces.svg while resolving CSS. Astro writes that SVG later during static route generation. Confirm dist/traces.svg is present in the finished output.
 
