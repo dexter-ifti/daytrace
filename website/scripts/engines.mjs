@@ -14,6 +14,7 @@ for (const engine of [firefox, webkit]) {
       "/privacy/",
       "/download/",
       "/changelog/",
+      "/brand/",
     ]) {
       await page.goto((process.env.TEST_URL || "http://127.0.0.1:4321") + path);
       await page.evaluate(() => document.fonts.ready);

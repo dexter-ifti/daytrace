@@ -5,6 +5,8 @@ The home page persuades through the native product. Three colored traces bend ar
 
 Use ink `#090b10` with near-white text `#f6f6f7`. Pair blue `#83b6ff` for desktop time with mint `#58dfc1` and iris `#b09afd` for concurrent agent activity.
 
+The mint, blue and iris traces are the project signature. Use them behind the logo and tagline on the README banner, release and social images and video stills. Keep all three colors together and keep text clear of the dense lines.
+
 ## Typography
 
 Use Instrument Sans at 16px for body text, tabular times and monospace shell examples.

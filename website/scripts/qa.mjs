@@ -28,6 +28,7 @@ try {
       "/docs/",
       "/privacy/",
       "/changelog/",
+      "/brand/",
     ]) {
       const url = base + route;
       await page.goto(url);
