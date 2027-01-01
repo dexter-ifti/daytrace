@@ -1,6 +1,6 @@
-# Install RC5
+# Install RC6
 
-Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.5) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (48–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
+Use one method only. From [Releases](https://github.com/dexter-ifti/daytrace/releases/tag/v0.2.0-rc.6) save your package and SHA256SUMS together in a new directory. Run commands there. Confirm [compatibility](compatibility.md) with `gnome-shell --version` (48–51) and `echo "$XDG_SESSION_TYPE"` (wayland). Check for exactly one OK per downloaded artifact.
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
@@ -9,26 +9,26 @@ sha256sum --ignore-missing -c SHA256SUMS
 Fedora 44 target, unsigned local package
 
 ```sh
-sudo dnf install ./daytrace-0.2.0-0.5.rc5.fc44.noarch.rpm
+sudo dnf install ./daytrace-0.2.0-0.6.rc6.fc44.noarch.rpm
 ```
 
 Ubuntu 26.04 target
 
 ```sh
-sudo apt install ./daytrace_0.2.0rc5-1_all.deb
+sudo apt install ./daytrace_0.2.0rc6-1_all.deb
 ```
 
 Debian 13 uses the same DEB. Other targets
 
-- RHEL 10, AlmaLinux, Rocky or CentOS Stream `sudo dnf install ./daytrace-0.2.0-0.5.rc5.el10.noarch.rpm`
-- openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.5.rc5.suse.noarch.rpm`
-- Arch `sudo pacman -U ./daytrace-0.2.0rc5-1-any.pkg.tar.zst`
+- RHEL 10, AlmaLinux, Rocky or CentOS Stream `sudo dnf install ./daytrace-0.2.0-0.6.rc6.el10.noarch.rpm`
+- openSUSE Tumbleweed or Leap 16 `sudo zypper install --allow-unsigned-rpm ./daytrace-0.2.0-0.6.rc6.suse.noarch.rpm`
+- Arch `sudo pacman -U ./daytrace-0.2.0rc6-1-any.pkg.tar.zst`
 
 For local installation use the Python source distribution. Install prerequisites on Fedora with `sudo dnf install python3 python3-gobject python3-cairo gtk4 libadwaita gobject-introspection` or Ubuntu with `sudo apt install python3 python3-gi-cairo gir1.2-adw-1 gir1.2-gtk-4.0`. Use the default desktop data search path.
 
 ```sh
-tar xf daytrace-0.2.0rc5.tar.gz
-cd daytrace-0.2.0rc5
+tar xf daytrace-0.2.0rc6.tar.gz
+cd daytrace-0.2.0rc6
 /usr/bin/python3 scripts/install.py --check && /usr/bin/python3 scripts/install.py
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -45,7 +45,7 @@ daytrace doctor
 daytrace ui
 ```
 
-Alternatively open DayTrace in Activities. Check service running and database ok. A fresh profile stays paused. Existing consent persists. Review privacy before enabling the extension and resuming. Run `systemctl --user enable daytrace.service` or, from RC6, tick the login option when you enable tracking. Otherwise recording stops when you log out or restart. If dependencies fail use the distribution packages above. For file conflicts use the matching installer to remove the old version. Never overwrite edited files.
+Alternatively open DayTrace in Activities. Check service running and database ok. A fresh profile stays paused. Existing consent persists. Review privacy before enabling the extension and resuming. Keep the login option ticked when you enable tracking, or run `systemctl --user enable daytrace.service`. Otherwise recording stops when you log out or restart. If dependencies fail use the distribution packages above. For file conflicts use the matching installer to remove the old version. Never overwrite edited files.
 
 ## Build packages
 
