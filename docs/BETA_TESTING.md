@@ -1,4 +1,4 @@
-# Test DayTrace 0.2.0 RC5
+# Test DayTrace 0.2.0 RC6
 
 We need successful installs as well as failures. Use a disposable GNOME Wayland login, synthetic projects and harmless test apps. Leave titles off. Use [Quickstart](../QUICKSTART.md) or the [full setup guide](USER_SETUP_GUIDE.md). Back up any existing profile first. Skip anything unsafe or unavailable.
 
